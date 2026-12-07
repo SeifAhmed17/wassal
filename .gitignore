@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+dist/
+node_modules/
+*.user
+.vs/
+
+# Local database of the console version
+*.db
+
+# Secrets: never commit (connection strings, deploy passwords)
+deploy/api-settings.json
+*.publishsettings
+appsettings.Production.json
+.env*
+.claude/settings.local.json
