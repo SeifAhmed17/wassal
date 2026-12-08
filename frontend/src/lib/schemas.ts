@@ -5,6 +5,16 @@ import * as yup from "yup";
 /** Digits only: spaces, dashes and a leading + removed, as the server stores phones. */
 export const cleanPhone = (raw: string) => raw.trim().replace(/[\s-]/g, "").replace(/^\+/, "");
 
+/** Whether a search (part of the name or of the mobile) fits a customer; an empty search fits all. */
+export function customerMatches(customer: { name: string; phone: string }, search: string) {
+  const term = search.trim().toLowerCase();
+  if (!term) return true;
+  const digits = cleanPhone(search);
+  return (
+    customer.name.toLowerCase().includes(term) || (digits !== "" && customer.phone.includes(digits))
+  );
+}
+
 /** The first broken rule's message, or null when the value passes. */
 export function firstError(schema: { validateSync: (value: unknown) => unknown }, value: unknown) {
   try {

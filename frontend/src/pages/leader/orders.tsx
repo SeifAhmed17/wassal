@@ -16,10 +16,12 @@ import { Loading } from "@/components/app/loading";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
 import { cairoYmd, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
+import { customerMatches } from "@/lib/schemas";
 import type { OrderStatus, OrderView } from "@/lib/types";
 import { EditOrderDialog, FixAmountDialog, NewOrderDialog } from "./order-form";
 
@@ -66,6 +68,7 @@ export function OrdersPage() {
   const [date, setDate] = useState(today);
   const [status, setStatus] = useState("");
   const [riderId, setRiderId] = useState("");
+  const [customer, setCustomer] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
   const riders = useRiders();
   const map = useMapData();
@@ -103,7 +106,7 @@ export function OrdersPage() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
           <Label htmlFor="orders-day">Day</Label>
           <DatePicker id="orders-day" value={date} max={today} onChange={setDate} />
@@ -140,12 +143,24 @@ export function OrdersPage() {
             ))}
           </select>
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="orders-customer">Customer</Label>
+          <Input
+            id="orders-customer"
+            type="search"
+            placeholder="Name or mobile"
+            value={customer}
+            onChange={(e) => setCustomer(e.target.value)}
+          />
+        </div>
       </div>
 
       <Panel>
         <Loading query={orders}>
-          {(list) =>
-            list.length === 0 ? (
+          {(day) => {
+            // The day's orders are few, so the customer search filters them here.
+            const list = day.filter((order) => customerMatches(order.customer, customer));
+            return list.length === 0 ? (
               <EmptyState
                 title="No orders"
                 description="Nothing matches this day and these filters."
@@ -204,8 +219,8 @@ export function OrdersPage() {
                   </tr>
                 ))}
               </Table>
-            )
-          }
+            );
+          }}
         </Loading>
       </Panel>
 

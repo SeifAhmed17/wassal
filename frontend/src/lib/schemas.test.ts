@@ -4,6 +4,7 @@ import {
   assignSchema,
   changePasswordSchema,
   cleanPhone,
+  customerMatches,
   customerSchema,
   editOrderSchema,
   firstError,
@@ -176,5 +177,17 @@ describe("form rules (the server's limits)", () => {
     expect(firstError(salesRangeSchema, { from: "2026-12-07", to: "2026-12-01" })).toBe(
       "The last day must be on or after the first.",
     );
+  });
+});
+
+describe("customerMatches", () => {
+  const customer = { name: "Seif Ahmed", phone: "01119470160" };
+  it("fits part of the name, in any case, or part of the mobile", () => {
+    expect(customerMatches(customer, "")).toBe(true);
+    expect(customerMatches(customer, "  seif ")).toBe(true);
+    expect(customerMatches(customer, "AHMED")).toBe(true);
+    expect(customerMatches(customer, "0111 947")).toBe(true);
+    expect(customerMatches(customer, "Marwan")).toBe(false);
+    expect(customerMatches(customer, "0100")).toBe(false);
   });
 });
