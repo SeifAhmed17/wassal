@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ThemeToggle } from "@/components/app/theme";
 
 /** Shared split-screen layout for authentication and account access pages. */
 export function AuthCard({
@@ -50,7 +49,6 @@ export function AuthCard({
                 <img src="/favicon.svg" alt="" className="size-11 shrink-0 shadow-sm" />
                 <span className="text-xl font-bold tracking-tight">Wassal</span>
               </div>
-              <ThemeToggle />
             </div>
             <div>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-[2rem]">{title}</h1>

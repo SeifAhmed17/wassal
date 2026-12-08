@@ -5,7 +5,6 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Guard, Home } from "@/components/app/guard";
 import { Shell } from "@/components/app/shell";
-import { ThemeProvider, ThemeToggle, useTheme } from "@/components/app/theme";
 import { AnimatedButtonLabel, buttonVariants } from "@/components/ui/button";
 import { ApiError, errorMessage } from "@/lib/api";
 import { AuthProvider } from "@/lib/auth";
@@ -51,10 +50,7 @@ const queryClient: QueryClient = new QueryClient({
 
 function NotFound() {
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-20 text-sm">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-20 text-sm">
       <h1 className="bg-gradient-to-r from-primary to-muted-foreground bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
         404 Not Found
       </h1>
@@ -76,15 +72,6 @@ function NotFound() {
 }
 
 export function App() {
-  return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
-  );
-}
-
-function AppContent() {
-  const { theme } = useTheme();
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -128,7 +115,6 @@ function AppContent() {
         <ToastContainer
           position="top-right"
           closeButton
-          theme={theme}
           toastClassName="!rounded-xl !border !border-border !bg-card !text-foreground !shadow-lg"
           progressClassName="!bg-primary"
         />
