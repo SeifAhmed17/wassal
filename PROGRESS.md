@@ -4,7 +4,17 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-fifth update): the backend self-test is gone, at Seif's request ("we want to keep it as simple as we can"). Merged into `main`, not deployed yet, like the density removal before it._
+_2026-12-08 (twenty-sixth update): New order now lists matching customers as the mobile is typed, at Seif's request. Merged into `main`, not deployed yet._
+
+- **Before:** nothing showed until the whole mobile was typed and Find pressed.
+- **Now:** after every key, up to 6 customers whose mobile starts with what is typed (or whose name contains it) appear under the field, each with name, mobile and area. Picking one fills in the order exactly as Find does. No match says so, and Find still adds a new customer.
+- **Backend:** unchanged; it uses the customer search that was already there.
+- **Docs:** the SRS order-form rule says the list shows while typing.
+- **Checked locally in the browser:** "01000000" lists the 6 demo customers; "01000000003" lists only Sara Mahmoud; picking Mona Ali fills Sakkala, her address, a 29 EGP fee and "2 earlier orders". `npm run check` passes 33 tests.
+
+### Twenty-fifth update (2026-12-08): self-test removed
+
+_The backend self-test is gone, at Seif's request ("we want to keep it as simple as we can")._
 
 - **Removed:** `backend/Tests/SelfTest.cs`, the `--test` switch in `Program.cs`, and `MapData.BuildGraph`, which only the self-test used.
 - **Still there:**
@@ -328,7 +338,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The date-picker fix on the live site (deployed 2026-12-08)
     - [x] Density removed from the code, the API, the self-test and the docs (Seif, 2026-12-08)
     - [x] Self-test removed (Seif, 2026-12-08): `SelfTest.cs`, `--test`, `MapData.BuildGraph`. The API check and the frontend tests stay
-    - [!] The density and self-test removals on the live site — wait on Seif's go-ahead to deploy
+    - [x] New order lists matching customers while the mobile is typed (Seif, 2026-12-08)
+    - [!] The density and self-test removals and the customer list on the live site — wait on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -385,7 +396,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the density and self-test removals on the live site, then walk through it on a phone. This waits on Seif:
+Put the density and self-test removals and the customer list on the live site, then walk through it on a phone. This waits on Seif:
 
 - Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
