@@ -11,6 +11,7 @@ import { ChangePasswordPage } from "@/pages/change-password";
 import { LoginPage } from "@/pages/login";
 // Page imports
 import { MapPage } from "@/pages/leader/map";
+import { TripPage } from "@/pages/rider/trip";
 
 // The same message twice (a failing refetch every 30 s) updates one toast instead of stacking.
 const showError = (error: unknown) => {
@@ -64,6 +65,7 @@ export function App() {
                 </Guard>
               }
             >
+              <Route path="/trip" element={<TripPage />} />
               {/* Rider pages */}
             </Route>
             <Route
