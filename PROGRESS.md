@@ -4,11 +4,12 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-third update): Rider money as delivery fees is live; the login page has a new photo with no badge and no credit line._
+_2026-12-08 (forty-third update): Rider money as delivery fees is live; the login page has a new photo with no badge and no credit line; the sidebar logo has no tagline._
 
 - **Deployed:** `main` at the merge of #30, at Seif's "انشر".
   - Checked over HTTPS, without logging in: the served app says "earned in delivery fees", and the API description gives `fees` for both rider reports. Open orders still need a login (401), and `http://` still sends to `https://`.
   - The uncommitted `CustomerConfiguration.cs` line went out again; it changes nothing in the database.
+- **Sidebar (Seif):** the "Deliveries in Hurghada" line under the logo is gone; only the W and "Wassal" are left. Seen locally on a computer.
 - **Login page (Seif):**
   - **New photo:** a drone shot over Hurghada's coast and the Red Sea, by Bahaa Mourad on Unsplash. The Unsplash License lets anyone use it free, with no credit required, so the page shows none. It loads from Unsplash's image server, as the old one loaded from Wikimedia.
   - **Removed:** the "Local deliveries, made simple" badge and the photo credit line. The old photo needed that credit (CC BY-SA), which is why it was swapped rather than just un-credited.
@@ -562,7 +563,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Reports → Rider money shows delivery fees, like Today (Seif, 2026-12-08). API check and browser check
     - [x] Rider money as delivery fees on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] Login page: a new Hurghada photo that needs no credit, no badge, no credit line (Seif, 2026-12-08). Seen locally on computer and phone sizes
-    - [!] The new login photo on the live site: waiting for Seif's "go"
+    - [x] No "Deliveries in Hurghada" under the sidebar logo (Seif, 2026-12-08). Seen locally
+    - [!] The new login photo and the sidebar without its tagline on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
