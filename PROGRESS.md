@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-eighth update): no descriptions under section titles, and the Orders filters say "All" (Seif)._
+_2026-12-08 (forty-ninth update): Orders has a Customer filter (Seif)._
+
+- **Orders → Customer:** a fourth filter beside Day, Status and Rider. Type part of a customer's name or mobile, and the day's list shows only that customer's orders. Empty shows everyone.
+  - It filters the day's orders in the page (a day has few orders), so the server is unchanged. The match ignores capitals, spaces and dashes in the mobile.
+  - On a computer the four filters sit on one line; on a phone they stack.
+- **Checked:**
+  - `npm run check` passes 38 tests (one new, for the name-or-mobile match); `npm run build` passes.
+  - In the browser, as the local leader: part of a test customer's mobile left only his 4 orders; a name that matches nobody showed "No orders".
+- [!] **Not on the live site yet** (with the three changes below): Seif asked to push and update the live site; that is the next step.
+
+### Forty-eighth update (2026-12-08): no section descriptions; the Orders filters say "All"
+
+_No descriptions under section titles, and the Orders filters say "All" (Seif)._
 
 - **Section descriptions removed** (the grey line under a section title):
   - Reports: "Rider money" and "Daily sales".
@@ -16,7 +28,6 @@ _2026-12-08 (forty-eighth update): no descriptions under section titles, and the
 - **Checked:**
   - `npm run check` passes 37 tests; `npm run build` passes.
   - In the browser, as the local leader: Reports and Map have no section descriptions; Orders shows "All" in both filters.
-- [!] **Not on the live site yet** (with dark mode and "Delivery management" removed, below): waiting for Seif's "go".
 
 ### Forty-seventh update (2026-12-08): dark mode is gone entirely
 
@@ -627,7 +638,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] No "Delivery management" anywhere: login logo, top bar, footer (Seif, 2026-12-08). Seen locally
     - [x] Dark mode removed entirely: the switch, the theme code and the dark colours (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] No descriptions under section titles; the Orders filters say "All" (Seif, 2026-12-08). Seen locally
-    - [!] These three on the live site: waiting for Seif's "go"
+    - [x] Orders has a Customer filter, by part of the name or the mobile (Seif, 2026-12-08). Unit test and browser check
+    - [!] These four on the live site: next, at Seif's request
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
