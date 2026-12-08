@@ -4,7 +4,14 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifteenth update): pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization and a new README are merged into `main` through pull request #2: https://github.com/SeifAhmed17/wassal/pull/2. From now on Claude merges its own pull requests into `main` (Seif, 2026-12-08)._
+_2026-12-08 (sixteenth update): Seif decided not to limit repeated login attempts for now._
+
+- Limiting login attempts: deferred by Seif ("not now"). Both final reviews recommend it before going live.
+- The `wassal-web` branch is deleted on GitHub; everything is in `main`.
+
+### Fifteenth update (2026-12-08): files reorganized
+
+_Pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization and a new README are merged into `main` through pull request #2: https://github.com/SeifAhmed17/wassal/pull/2. From now on Claude merges its own pull requests into `main` (Seif, 2026-12-08)._
 
 - **`README.md`** at the root: what Wassal is, the folder map, and how to run it, pointing to the SRS for the one-time setup.
 
@@ -196,7 +203,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Files reorganized (Seif, 2026-12-08): `Models/` one file per table, `Data/Configurations/` one EF configuration per table, the backend split into folders by job, the SRS moved into `docs/`. Checked: same database SQL, same API description, self-test, every leader page in the browser
   - [x] Pull request #1 merged into `main` on 2026-12-08: https://github.com/SeifAhmed17/wassal/pull/1
   - [x] Pull request #2 merged into `main`: the files reorganization and the README: https://github.com/SeifAhmed17/wassal/pull/2
-  - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
+  - [ ] Limit repeated login attempts — deferred by Seif on 2026-12-08 ("not now"); recommended by both final reviews
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
     - [ ] Then: run the deploy, and walk through the live link on a phone (spec section 8)
@@ -245,5 +252,4 @@ Deploy to MonsterASP and walk through the live link on a phone. This waits on Se
 - Check whether the MonsterASP plan allows a second site and a second database.
 - Create the `wassal` site and its SQL Server database.
 - Put the site's `.publishsettings` file and `api-settings.json` (from `deploy/api-settings.example.json`) in `d:\ds-project\deploy\`. Both stay out of git.
-- Decide on limiting repeated login attempts before going live.
 - Confirm the deadline, team size and what must be handed in.
