@@ -18,8 +18,11 @@ import type { OrderView } from "@/lib/types";
 /** The server sorts by area; this keeps that order and groups the orders under each area. */
 function byArea(orders: OrderView[]) {
   const groups = new Map<string, OrderView[]>();
-  for (const order of orders)
-    groups.set(order.placeName, [...(groups.get(order.placeName) ?? []), order]);
+  for (const order of orders) {
+    const rows = groups.get(order.placeName);
+    if (rows) rows.push(order);
+    else groups.set(order.placeName, [order]);
+  }
   return [...groups];
 }
 
@@ -35,15 +38,15 @@ export function AssignPage() {
   const [picked, setPicked] = useState<number[]>([]);
   const [riderId, setRiderId] = useState("");
   const active = riders.data?.filter((rider) => rider.active) ?? [];
-  const riderName = active.find((rider) => rider.id === riderId)?.name ?? "";
-  const problem = firstError(assignSchema, { orderIds: picked, riderId });
+  const openIds = new Set(open.data?.map((order) => order.id));
+  const chosen = picked.filter((id) => openIds.has(id));
+  const rider = active.find((r) => r.id === riderId);
+  const riderName = rider?.name ?? "";
+  const chosenRider = rider?.id ?? "";
+  const problem = firstError(assignSchema, { orderIds: chosen, riderId: chosenRider });
 
   const assign = useMutation({
     mutationFn: (body: { orderIds: number[]; riderId: string }) => api.post("/orders/assign", body),
-    onSuccess: (_data, body) => {
-      toast.success(`${plural(body.orderIds.length)} handed to ${riderName}.`);
-      setPicked([]);
-    },
   });
 
   const pick = (ids: number[], on: boolean) =>
@@ -78,17 +81,30 @@ export function AssignPage() {
         <SubmitButton
           loading={assign.isPending}
           disabled={problem !== null}
-          onClick={() => assign.mutate({ orderIds: picked, riderId })}
+          onClick={() => {
+            // The name is read now, so changing the dropdown while the request runs cannot change the toast.
+            const name = riderName;
+            const count = chosen.length;
+            assign.mutate(
+              { orderIds: chosen, riderId: chosenRider },
+              {
+                onSuccess: () => {
+                  toast.success(`${plural(count)} handed to ${name}.`);
+                  setPicked([]);
+                },
+              },
+            );
+          }}
         >
           <Send aria-hidden /> Assign
         </SubmitButton>
-        {picked.length > 0 && (
+        {chosen.length > 0 && (
           <Button variant="ghost" onClick={() => setPicked([])}>
             Clear
           </Button>
         )}
         <p className="w-full text-sm text-muted-foreground">
-          {problem ?? `${plural(picked.length)} for ${riderName}.`}
+          {problem ?? `${plural(chosen.length)} for ${riderName}.`}
         </p>
       </Panel>
 
