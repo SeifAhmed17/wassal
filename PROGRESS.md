@@ -4,12 +4,24 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-fifth update): Seif's customer-address line is committed._
+_2026-12-08 (forty-sixth update): "Delivery management" is gone from every page (Seif)._
+
+- **Removed in three places:**
+  - Under the logo on the login page: now only the W and "Wassal".
+  - Under the page name in the top bar ("Delivery management · Hurghada"): now only the page name.
+  - In the footer ("Delivery management for Hurghada, Egypt"): now only "© 2026 Wassal".
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes, and the built app no longer contains the phrase.
+  - In the browser, locally: the top bar and the footer on Today (as the leader), and the login page.
+- [!] **Not on the live site yet:** waiting for Seif's "go".
+
+### Forty-fifth update (2026-12-08): Seif's customer-address line is committed
+
+_Seif's customer-address line is committed._
 
 - **Committed:** `backend/Data/Configurations/CustomerConfiguration.cs` marks the customer's address as required. Seif wrote it ("بتاعي") and asked for it to be committed.
 - **Database:** nothing to migrate. The address was already required (a non-null `string`), and EF finds no change against the last migration.
 - **Live site:** it already has this line (it went out with the last four deploys), so live and `main` match.
-- **Everything merged into `main` is on the live site.**
 
 ### Forty-fourth update (2026-12-08): the new login photo and the sidebar without its tagline are live
 
@@ -585,6 +597,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] No "Deliveries in Hurghada" under the sidebar logo (Seif, 2026-12-08). Seen locally
     - [x] The new login photo and the sidebar without its tagline on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] The customer's address marked required in `CustomerConfiguration.cs` (Seif's line, committed 2026-12-08). No migration needed; already on the live site
+    - [x] No "Delivery management" anywhere: login logo, top bar, footer (Seif, 2026-12-08). Seen locally
+    - [!] That on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
