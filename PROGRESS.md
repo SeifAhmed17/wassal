@@ -4,7 +4,21 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (seventeenth update): the database is ready on MonsterASP. The website is the last thing the deploy waits for._
+_2026-12-08 (eighteenth update): Wassal is live at http://wassal.tryasp.net/, but over plain HTTP only, so the login is not kept yet. The folder is now `d:\wassal`, with a Visual Studio solution._
+
+- **Deployed** with `deploy/deploy.ps1` (Seif's publish profile copied into the git-ignored `deploy/`):
+  - The app, the icons and the manifest load; the page itself is never cached.
+  - Swagger is at `/swagger` with all 36 endpoints; the API refuses calls without a login (401).
+  - The first start filled the database: 15 areas, 22 roads, 7 customers, 7 orders, both roles, and the first leader, who must change the password at first login.
+  - The production settings file was deleted after the publish; the deploy log held no password and was deleted too.
+- **HTTPS does not work** on `wassal.tryasp.net` (the secure connection fails). The login cookie is marked Secure, so browsers drop it on HTTP: logging in works, but a reload or 15 minutes later asks for the password again. Seif turns on SSL for the site in the MonsterASP panel; nothing in the code changes.
+- **Not done by Claude:** logging in on the live site. Claude never types a password into a live site; the first login (and the forced password change) is Seif's.
+- **Visual Studio:** `Wassal.slnx` at the root opens the backend in Visual Studio 2026 (F5 runs the API on 5250). The frontend shows in Solution Explorer's Folder View.
+- **Folder renamed** from `d:\ds-project` to `d:\wassal`, at Seif's request.
+
+### Seventeenth update (2026-12-08): the MonsterASP database
+
+_The database is ready on MonsterASP. The website is the last thing the deploy waits for._
 
 - **Database on MonsterASP**, made by Seif: SQL Server 2025 (version 17.0), free plan, EU, remote access on.
   - Connected from this machine, and the login is allowed to create tables.
@@ -111,7 +125,9 @@ _The web app is finished and pushed to GitHub (branch `wassal-web`), with pull r
 
 ## How to run
 
-The backend, from `d:\ds-project` (needs the .NET 10 SDK and SQL Server):
+In Visual Studio 2026: open `Wassal.slnx` and press F5 for the API.
+
+The backend, from `d:\wassal` (needs the .NET 10 SDK and SQL Server):
 
 - **Settings, once per machine:** user secrets in `backend/` (never a file in the repo):
   - `ConnectionStrings:DefaultConnection`
@@ -123,14 +139,14 @@ The backend, from `d:\ds-project` (needs the .NET 10 SDK and SQL Server):
 - `dotnet run --project backend -- --test`: the self-test, which needs no database.
 - `powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
 
-The frontend, from `d:\ds-project\frontend` (needs Node):
+The frontend, from `d:\wassal\frontend` (needs Node):
 
 - `npm install`, once.
 - `npm run dev`: the site on `http://localhost:5174`. It passes `/api` to the backend on 5250, so start the backend first.
 - `npm run check`: formatting, lint, types and the 26 tests.
 - `npm run build`: the production files in `frontend/dist`.
 
-The deploy, from `d:\ds-project` (needs the two files Seif keeps out of git in `deploy/`: the MonsterASP `.publishsettings` and `api-settings.json`, copied from `api-settings.example.json`):
+The deploy, from `d:\wassal` (needs the two files Seif keeps out of git in `deploy/`: the MonsterASP `.publishsettings` and `api-settings.json`, copied from `api-settings.example.json`):
 
 - `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1 -BuildOnly`: builds the whole site into `%TEMP%\wassal-site` without publishing. Run it with `dotnet Wassal.dll` from that folder.
 - `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1`: builds and publishes to MonsterASP.
@@ -218,8 +234,10 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [ ] Limit repeated login attempts — deferred by Seif on 2026-12-08 ("not now"); recommended by both final reviews
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [x] Database on MonsterASP (Seif, 2026-12-08): connected, the migration applied, 14 empty tables; settings in the git-ignored `deploy/api-settings.json`
-  - [!] Website on MonsterASP — blocked on Seif: create the site and put its `.publishsettings` file in `deploy/`
-    - [ ] Then: run the deploy, and walk through the live link on a phone (spec section 8)
+  - [x] Website on MonsterASP: deployed to http://wassal.tryasp.net/ (2026-12-08). Checked: pages, Swagger (36 endpoints), 401 without a login, manifest, page not cached, the first-start data in the database
+  - [!] HTTPS on the site — blocked on Seif: turn on SSL for `wassal.tryasp.net` in the MonsterASP panel. Until then the login is not kept across reloads
+  - [ ] Walk through the live link on a phone (spec section 8). Seif logs in first as `leader@wassal.app` (password in `deploy/api-settings.json`) and changes the password
+  - [x] Visual Studio solution `Wassal.slnx`, and the folder renamed to `d:\wassal`
   - [x] SRS checked against the built code, PDF made again (13 pages)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
 - [ ] Prepare the demo / presentation
@@ -229,6 +247,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | File | What it is |
 |---|---|
 | `README.md` | What Wassal is, the folder map, how to run it |
+| `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
 | `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
 | `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
@@ -260,8 +279,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Deploy to MonsterASP and walk through the live link on a phone. This waits on Seif:
+Turn on HTTPS for the site, then walk through the live link on a phone. This waits on Seif:
 
-- Create the `wassal` website in the MonsterASP panel (the database is done).
-- Download its `.publishsettings` file (Web Deploy) into `d:\ds-project\deploy\`. It stays out of git.
+- Turn on SSL for `wassal.tryasp.net` in the MonsterASP panel.
+- Log in at http://wassal.tryasp.net/ as `leader@wassal.app`; the password is in `d:\wassal\deploy\api-settings.json`. The app asks for a new one.
 - Confirm the deadline, team size and what must be handed in.

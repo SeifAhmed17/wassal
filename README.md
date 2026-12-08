@@ -40,6 +40,7 @@ PROGRESS.md               What is done, what is left, what is blocked
 
 The one-time setup (the .NET user secrets, the database) is in [docs/SRS.md, section 12](docs/SRS.md#12-running-it). After that:
 
+- In Visual Studio 2026: open `Wassal.slnx` and press F5 for the API.
 - `dotnet run --project backend`: the API on http://localhost:5250, with Swagger at `/swagger`.
 - `npm install`, then `npm run dev`, in `frontend/`: the app on http://localhost:5174. It passes `/api` to the API, so start the API first.
 - `dotnet run --project backend -- --test` and `npm run check` in `frontend/`: the checks.
