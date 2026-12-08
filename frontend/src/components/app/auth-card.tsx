@@ -71,9 +71,7 @@ export function AuthCard({
           <div className="mx-auto w-full max-w-md">
             <div className="mb-9 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-                  <FiTruck className="size-5" aria-hidden />
-                </span>
+                <img src="/favicon.svg" alt="" className="size-11 shrink-0 shadow-sm" />
                 <span>
                   <span className="block text-xl font-bold tracking-tight">Wassal</span>
                   <span className="block text-xs text-muted-foreground">Delivery management</span>

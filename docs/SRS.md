@@ -40,7 +40,7 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 | User | Device | What Wassal does for them |
 |---|---|---|
 | Rider | Phone | Shows his orders and a good order to deliver them in, one stop at a time, with the customer's address, a call button and a Google Maps button. He marks each order "Delivered" with the money collected, or "Not delivered" with a reason. He sees everything he has ever delivered, and his orders the leader cancelled |
-| Leader | Computer, and it works on a phone too | Takes orders and sees the delivery fee straight away, hands orders out to riders, and follows the day: what is waiting, what is out, what came back, and how much each rider collected. Creates and manages the accounts |
+| Leader | Computer, and it works on a phone too | Takes orders and sees the delivery fee straight away, hands orders out to riders, and follows the day: what is waiting, what is out, what came back, and how much each rider earned in delivery fees. Creates and manages the accounts |
 
 There is no sign-up and no app for customers: customers order by phone, and the leader creates every account.
 
@@ -157,7 +157,7 @@ Only the leader fixes mistakes:
 
 ### FR10 — Following the day (leader)
 
-- **Today:** four numbers (waiting, sent back, with riders, delivered today) and a table of the active riders with their orders in hand, delivered today and collected today.
+- **Today:** four numbers (waiting, sent back, with riders, delivered today) and a table of the active riders with their orders in hand, delivered today and their delivery fees today (the rider's own money, not the order money).
 - **Rider money:** for any chosen day, each rider's deliveries and the money he collected.
 - **Daily sales:** for a range of days (the last 30 by default, at most 366), the orders delivered each day and their value: price plus fee, prepaid orders included. Days with no sales show 0.
 - **Orders:** the orders made on a chosen day, filtered by state and by rider.
@@ -269,7 +269,7 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 | `AspNet…` | Accounts and roles, made by ASP.NET Core Identity |
 
 - Times are stored in UTC and shown in Egypt's time.
-- Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state, and a move that no longer fits (delivering a cancelled order, undoing a delivery twice) is refused with 409. Assigning an order that is already with a rider moves it, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant.
+- Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state, and a move that no longer fits (delivering a cancelled order, undoing a delivery twice) is refused with 409. An order that is already with a rider cannot be assigned again, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant.
 - Two EF Core migrations: `InitialCreate` makes the tables, and `SentBackBy` adds who sent an order back. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
 - One SQL Server database on MonsterASP is shared by the live site and every teammate, so whatever a teammate adds while trying the app shows on the live site at once. Until that database exists, development uses a local one.
 
@@ -302,7 +302,7 @@ Status codes: 400 wrong input, 401 not logged in, 403 not allowed, 404 not found
 ### NFR2 — The money is safe
 
 - A prepaid order always stores 0 collected.
-- A money move (deliver, not delivered, cancel, undo delivered, fix amount, assign) is checked against the order's current state, and a move that no longer fits is refused with 409. Assigning an order that is already with a rider moves it, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant. Editing an order's details from two screens opened at different times is not caught: the last save wins (section 6).
+- A money move (deliver, not delivered, cancel, undo delivered, fix amount, assign) is checked against the order's current state, and a move that no longer fits is refused with 409. An order that is already with a rider cannot be assigned again, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant. Editing an order's details from two screens opened at different times is not caught: the last save wins (section 6).
 - A refused request changes nothing, and assigning is all or nothing.
 
 ### NFR3 — Clear input rules

@@ -62,7 +62,7 @@ export function TodayPage() {
     <>
       <PageHeader
         title="Today"
-        description={`${fmtDay(cairoYmd())} · Review today's workload, delivery progress, and rider collections.`}
+        description={`${fmtDay(cairoYmd())} · Review today's workload, delivery progress, and each rider's delivery fees.`}
       />
       <Loading query={query}>
         {(today) => (
@@ -98,7 +98,7 @@ export function TodayPage() {
                       <Th>Rider</Th>
                       <Th right>Orders in hand</Th>
                       <Th right>Delivered today</Th>
-                      <Th right>Collected today</Th>
+                      <Th right>Delivery fees today</Th>
                     </>
                   }
                 >
@@ -108,7 +108,7 @@ export function TodayPage() {
                       <Td right>{rider.inHand}</Td>
                       <Td right>{rider.delivered}</Td>
                       <Td right className="font-semibold">
-                        {fmtEGP(rider.collected)}
+                        {fmtEGP(rider.fees)}
                       </Td>
                     </tr>
                   ))}

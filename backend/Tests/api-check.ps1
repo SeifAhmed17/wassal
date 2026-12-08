@@ -86,6 +86,7 @@ Expect ($atShop.deliveryFee -eq 0) 'the leader can set the fee, here 0 for free 
 # 4. Assigning, and the trip
 $ids = @($cash.id, $prepaid.id, $atShop.id)
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = $ids; riderId = $r1.Id }).Status -eq 204) 'three orders assigned to rider 1'
+Expect ((Call POST '/orders/assign' $leader @{ orderIds = @($cash.id); riderId = $r2.Id }).Status -eq 409) 'an order already with rider 1 cannot be assigned to rider 2'
 Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r2.Token @{ collectedAmount = 197 }).Status -eq 404) 'rider 2 gets 404 on rider 1''s order'
 $trip = (Call GET '/my/trip' $r1.Token).Body
 Expect ($null -eq $trip.trip -and $trip.waiting.Count -eq 3) 'before starting: no trip, three waiting orders'
@@ -105,7 +106,7 @@ Expect ($null -eq (Call GET '/my/trip' $r1.Token).Body.trip) 'with nothing left 
 
 # 6. Money
 $row = (Call GET '/reports/today' $leader).Body.riders | Where-Object { $_.id -eq $r1.Id }
-Expect ($row.delivered -eq 2 -and $row.collected -eq 197 -and $row.inHand -eq 0) 'today: rider 1 delivered 2 and collected 197'
+Expect ($row.delivered -eq 2 -and $row.fees -eq ($cash.deliveryFee + $prepaid.deliveryFee) -and $row.inHand -eq 0) 'today: rider 1 delivered 2 and earned their two delivery fees, prepaid one included'
 $day = (Call GET '/reports/riders' $leader).Body | Where-Object { $_.id -eq $r1.Id }
 Expect ($day.delivered -eq 2 -and $day.collected -eq 197) 'rider money for today matches'
 $sales = (Call GET '/reports/daily-sales' $leader).Body

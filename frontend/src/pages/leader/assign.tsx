@@ -27,7 +27,7 @@ function byArea(orders: OrderView[]) {
 }
 
 const plural = (n: number) => `${n} order${n === 1 ? "" : "s"}`;
-const checkbox = "size-5 accent-primary";
+const checkbox = "size-5 accent-primary disabled:cursor-not-allowed disabled:opacity-40";
 
 export function AssignPage() {
   const open = useQuery({
@@ -40,8 +40,9 @@ export function AssignPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const active = riders.data?.filter((rider) => rider.active) ?? [];
-  const openIds = new Set(open.data?.map((order) => order.id));
-  const chosen = picked.filter((id) => openIds.has(id));
+  // Only waiting orders can be picked: one already with a rider stays with him.
+  const waitingIds = new Set(open.data?.filter((order) => !order.rider).map((order) => order.id));
+  const chosen = picked.filter((id) => waitingIds.has(id));
   const rider = active.find((r) => r.id === riderId);
   const riderName = rider?.name ?? "";
   const chosenRider = rider?.id ?? "";
@@ -60,7 +61,7 @@ export function AssignPage() {
     <>
       <PageHeader
         title="Assign"
-        description="Every order that is waiting or out with a rider, by area. Tick orders, pick a rider, assign. Orders already with a rider move to the one you pick."
+        description="Every order that is waiting or out with a rider, by area. Tick waiting orders, pick a rider, assign. Orders already with a rider cannot be picked."
       />
 
       <Panel className="mb-4 flex flex-wrap items-end gap-3 p-4">
@@ -146,9 +147,8 @@ export function AssignPage() {
                   }
                 >
                   {groups.flatMap(([area, rows]) => {
-                    const ids = orders
-                      .filter((order) => order.placeName === area)
-                      .map((order) => order.id);
+                    const inArea = orders.filter((order) => order.placeName === area);
+                    const ids = inArea.filter((order) => !order.rider).map((order) => order.id);
                     return [
                       <tr key={`area-${area}`} className="bg-muted">
                         <Td>
@@ -156,12 +156,13 @@ export function AssignPage() {
                             type="checkbox"
                             className={checkbox}
                             aria-label={`Pick every order in ${area}`}
-                            checked={ids.every((id) => picked.includes(id))}
+                            checked={ids.length > 0 && ids.every((id) => picked.includes(id))}
+                            disabled={ids.length === 0}
                             onChange={(e) => pick(ids, e.target.checked)}
                           />
                         </Td>
                         <Td colSpan={5} className="font-semibold">
-                          {area} · {plural(ids.length)}
+                          {area} · {plural(inArea.length)}
                         </Td>
                       </tr>,
                       ...rows.map((order) => (
@@ -170,8 +171,14 @@ export function AssignPage() {
                             <input
                               type="checkbox"
                               className={checkbox}
-                              aria-label={`Pick the order for ${order.customer.name}`}
-                              checked={picked.includes(order.id)}
+                              aria-label={
+                                order.rider
+                                  ? `The order for ${order.customer.name} is already with ${order.rider.name}`
+                                  : `Pick the order for ${order.customer.name}`
+                              }
+                              title={order.rider ? `Already with ${order.rider.name}` : undefined}
+                              checked={!order.rider && picked.includes(order.id)}
+                              disabled={order.rider !== null}
                               onChange={(e) => pick([order.id], e.target.checked)}
                             />
                           </Td>

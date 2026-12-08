@@ -4,7 +4,25 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-eighth update): Seif confirmed that local runs use the live database on purpose._
+_2026-12-08 (thirty-ninth update): Seif's four requests: Reports dates on one line, the rider's delivery fees on Today, one logo, and no assigning an order twice._
+
+- **Reports:**
+  - "Day" sits on the same line as its box.
+  - The daily sales range is two boxes, **From** and **To**, each with its label on the same line. On a phone the To box drops to a second line, with its label.
+- **Today:** the riders' last column is now **Delivery fees today**: the sum of the delivery fees of the orders each rider delivered today, prepaid ones included. The order money is left out. The page's subtitle and the SRS say the same.
+- **One logo:** the green **W** of the site icon is now the logo in the sidebar, the phone header and the login page (the truck badge is gone). The phone home-screen icons were blue; they are now the same green W.
+- **Assign:** an order already with a rider can't be ticked (its box is greyed out). An area with only such orders can't be ticked either. The server refuses it too (409), so a second open tab can't do it.
+  - To give such an order to another rider, he sends it back first ("Not delivered" with a reason), and it waits on Assign again.
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - The API check passes on the local `Wassal` database, with a new check: an order with rider 1 can't be assigned to rider 2. Today's fees for rider 1 are his two delivery fees.
+  - In the browser, as the local leader: Today, Reports (computer and phone sizes) and Assign.
+- [!] **Not on the live site yet:** waiting for Seif's "go".
+- **Open question for Seif:** Reports → "Rider money" still shows the money each rider **collected**. Should it show delivery fees too, like Today?
+
+### Thirty-eighth update (2026-12-08): local runs use the live database on purpose
+
+_Seif confirmed that local runs use the live database on purpose._
 
 - **Decision:** on this computer, the backend's local database setting points at the live MonsterASP database, and `npm run dev` sends `/api` to the live site. Both are on purpose: the team works on the shared live data.
 - **What it means:**
@@ -452,7 +470,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
   - [x] Implementation plans: backend (13 tasks) and frontend with deploy (18 tasks), checked against the design and against each other
   - [x] Backend: moved into `backend/`, SQL Server with EF Core and one migration, Identity, JWT and refresh tokens, 7 controllers, Swagger. Exercised by the self-test and `api-check.ps1` (42 checks) on the local database
   - [x] Login and accounts: two roles, first leader from the server settings, forced password change, disable, password reset. Exercised with curl and `api-check.ps1`
-  - [x] Orders: assign, move, cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes. Every rule in the self-test; the API paths in `api-check.ps1`
+  - [x] Orders: assign (an order already with a rider is refused), cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes. Every rule in the self-test; the API paths in `api-check.ps1`
   - [x] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history. Exercised against the API
   - [x] Delivery fee: 15 + 2 × km, stored with each order, settings in `appsettings.json`. In the self-test; the quote gives 97 for Makadi (41 km)
   - [x] Rider trip (`TripPlanner.cs`) and its brute-force check: 30 random sets, always between the best and twice the best
@@ -460,7 +478,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
   - [x] Checked in the browser, locally: the full walk-through against the API (see the update above)
     - [x] Accounts: add riders; forced password change at first login
     - [x] New order: known mobile fills in, unknown mobile saves the customer; fee and km shown
-    - [x] Assign across areas, move to another rider
+    - [x] Assign across areas
     - [x] Rider trip: next stop, stop numbers on the map, route drawn, km total
     - [x] Delivered (cash, amount changed), prepaid, stop ticked
     - [x] Not delivered with a reason; leader toast; reason on Assign and Orders
@@ -485,6 +503,12 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Mohamed's redesign builds again (type fix in `button.tsx`), and the sidebar's bottom holds only Log out (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] Mohamed's redesign on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] Local runs use the live database on purpose (Seif, 2026-12-08). The API check runs only against the local `Wassal` database
+    - [x] Reports: "Day" on its box's line; the sales range is two boxes, From and To (Seif, 2026-12-08). Seen locally on computer and phone sizes
+    - [x] Today shows each rider's delivery fees, not the order money (Seif, 2026-12-08). API check and browser check
+    - [x] One logo, the green W of the site icon, in the app and the home-screen icons (Seif, 2026-12-08). Seen locally
+    - [x] Assign: an order already with a rider can't be ticked, and the server refuses it (Seif, 2026-12-08). API check and browser check
+    - [!] These four on the live site: waiting for Seif's "go"
+    - [ ] Reports → Rider money: collected money or delivery fees? Waiting for Seif
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
