@@ -4,9 +4,37 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twelfth update): the backend is built and checked end to end on a local database. The frontend is next._
+_2026-12-08 (thirteenth update): the frontend is built and checked in the browser against the local API. Left: the deploy script, the SRS check, and a final review._
 
-- **Backend built**, in `backend/`, on the branch `wassal-web` (not pushed yet). Each of the 12 build steps was written by a fresh helper and then checked by a separate reviewer before the next one started:
+- **Frontend built**, in `frontend/` (React, TypeScript, Tailwind, the HHMS look). Each of the 15 build steps was written by a fresh helper, then checked by a separate reviewer:
+  - Rider pages for the phone: login, the forced password change, My Trip with the map, Delivered / Not delivered, History, Account.
+  - Leader pages: Today, Orders (add, edit, cancel, undo delivered, fix amount), Assign (grouped by area), Customers, Reports, Accounts, the Map (shortest route, Prim and Kruskal).
+  - Toasts when something changes: "New order for you" for a rider, "An order was sent back" for the leader. The pages refresh every 30 seconds and when the window regains focus.
+  - App icon and manifest, so a rider can add Wassal to the phone's home screen.
+- **Fixed after review:**
+  - Assign page: an order delivered or cancelled while it was ticked was still sent, and the server then refused the whole batch. It is now dropped from the selection.
+  - New order: a slow fee quote could overwrite a newer one, and a failed quote left the old fee showing.
+- **Checked:**
+  - `npm run check`: 25 tests pass, with no lint or type errors.
+  - The production build contains no server address and stores no login token.
+- **Walked through in the browser** (riders at phone size, 375 × 812), against the local API. Every step worked:
+  - Two new riders added, and each was forced to change the password at first login.
+  - New order for a known mobile: the details filled in, with a 21 EGP fee for 3 km. New order for an unknown mobile: the customer was saved with the order.
+  - Orders assigned in three areas, then one moved to the other rider.
+  - The trip: the next stop shown large, the map's numbers matching the list, the route drawn, 82 km in all.
+  - A cash delivery with the amount changed once. A prepaid delivery: "collect nothing".
+  - "Not delivered" with a reason: the leader got the toast and saw the reason on Assign and Orders.
+  - Cancel, Undo delivered and Fix amount. Today and Reports agreed with what was done (765 EGP collected, 966 EGP in sales).
+  - A rider opening a leader page is refused. A disabled rider is logged out on reload.
+  - Map: Shop to Makadi 41 km; Prim and Kruskal both 76 km with 14 roads.
+- **Not seen directly:**
+  - The first leader's own first login: that password was already changed during the backend checks. The same rule was seen for the new riders.
+  - The 15-minute logout without a reload.
+  - Closing the browser: the login cookie lasts 7 days and full reloads kept the session, but the browser was not actually closed.
+
+### Twelfth update (2026-12-08): the backend
+
+- **Backend built**, in `backend/`, on the branch `wassal-web`, pushed to GitHub (`SeifAhmed17/wassal`, branch `wassal-web`; `main` still holds only the console version). Each of the 12 build steps was written by a fresh helper and then checked by a separate reviewer before the next one started:
   - Login with a refresh token in a cookie, and a forced password change on first login. The leader creates, disables, enables and resets accounts.
   - The map, the shortest route and the cheapest network. Customers. Orders: quote, add (with a new customer), edit, assign, cancel, delete, and the leader's fixes. The rider's trip, delivering, "not delivered" with a reason, and history. Reports: the leader's day, each rider's money, daily sales.
   - **Exercised:**
@@ -36,6 +64,13 @@ The backend, from `d:\ds-project` (needs the .NET 10 SDK and SQL Server):
 - `dotnet run --project backend`: the API on `http://localhost:5250`, with Swagger at `/swagger`.
 - `dotnet run --project backend -- --test`: the self-test, which needs no database.
 - `powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
+
+The frontend, from `d:\ds-project\frontend` (needs Node):
+
+- `npm install`, once.
+- `npm run dev`: the site on `http://localhost:5174`. It passes `/api` to the backend on 5250, so start the backend first.
+- `npm run check`: formatting, lint, types and the 25 tests.
+- `npm run build`: the production files in `frontend/dist`.
 
 The console version, which predates the web app, is in the first commit on `main` (`38b8332`).
 
@@ -99,8 +134,20 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history. Exercised against the API
   - [x] Delivery fee: 15 + 2 × km, stored with each order, settings in `appsettings.json`. In the self-test; the quote gives 97 for Makadi (41 km)
   - [x] Rider trip (`TripPlanner.cs`) and its brute-force check: 30 random sets, always between the best and twice the best
-  - [ ] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map
-  - [ ] Checked in the browser, locally
+  - [x] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map. 15 steps, each reviewed; 25 tests
+  - [x] Checked in the browser, locally: the full walk-through against the API (see the update above)
+    - [x] Accounts: add riders; forced password change at first login
+    - [x] New order: known mobile fills in, unknown mobile saves the customer; fee and km shown
+    - [x] Assign across areas, move to another rider
+    - [x] Rider trip: next stop, stop numbers on the map, route drawn, km total
+    - [x] Delivered (cash, amount changed), prepaid, stop ticked
+    - [x] Not delivered with a reason; leader toast; reason on Assign and Orders
+    - [x] Cancel, Undo delivered, Fix amount; Today and Reports agree
+    - [x] Rider refused on a leader page; disabled rider logged out on reload
+    - [x] Map: 41 km to Makadi; Prim and Kruskal 76 km, 14 roads
+    - [x] "New order for you" during a trip; the order waits for the next trip
+    - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
+  - [ ] Final review of the whole frontend, then push
   - [ ] Limit repeated login attempts before going live (recommended by the final review; Seif decides)
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
   - [ ] SRS checked against the built code, PDF made again (frontend plan, task 18)
@@ -119,6 +166,9 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
 | `backend/SelfTest.cs` | The checks behind `--test` |
 | `backend/api-check.ps1` | End-to-end check against the running API (local only) |
+| `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
+| `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
+| `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
 | `SRS.md` | Requirements document for the team (the source) |
 | `SRS.pdf` | The same document as a 13-page PDF, made from `SRS.md` by `docs/srs/build-pdf.py` |
 | `docs/srs/` | The SRS diagrams and the script that makes the PDF |
@@ -136,4 +186,4 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Build the frontend (18 steps, same way: a fresh helper per step, then a review). The browser walk-through and the deploy come after it; the deploy waits on Seif's MonsterASP site and database.
+Write the deploy script and check the SRS against the built code (frontend steps 17 and 18), then a final review of the whole frontend and a push. The real deploy waits on Seif's MonsterASP site and database.
