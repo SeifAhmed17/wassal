@@ -8,7 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, onSessionEnded, refreshSession, setAccessToken } from "./api";
+import { toast } from "sonner";
+import { AuthCard } from "@/components/app/auth-card";
+import { Button } from "@/components/ui/button";
+import { ApiError, api, onSessionEnded, refreshSession, setAccessToken } from "./api";
 import type { Me, Role, TokenResponse } from "./types";
 
 /** Where each role lands after logging in. */
@@ -30,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
+  // The first refresh failed for a reason other than "no session": the cookie may still be good.
+  const [unreachable, setUnreachable] = useState(false);
 
   const startSession = useCallback((tokens: TokenResponse) => {
     setAccessToken(tokens.accessToken);
@@ -43,13 +48,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   // On page load the refresh cookie, if still good, logs the user straight back in.
-  useEffect(() => {
-    onSessionEnded(endSession);
+  const restore = useCallback(() => {
+    setUnreachable(false);
     refreshSession()
       .then(startSession)
-      .catch(() => setUser(null))
+      .catch((failure: unknown) => {
+        if (failure instanceof ApiError && failure.status === 401) setUser(null);
+        else setUnreachable(true);
+      })
       .finally(() => setReady(true));
-  }, [startSession, endSession]);
+  }, [startSession]);
+
+  useEffect(() => {
+    onSessionEnded(endSession);
+    restore();
+  }, [endSession, restore]);
 
   const value = useMemo<Auth>(
     () => ({
@@ -61,12 +74,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         startSession(data);
       },
       logout: async () => {
-        await api.post("/auth/logout").catch(() => undefined);
+        try {
+          await api.post("/auth/logout");
+        } catch (failure) {
+          // No answer: the server still holds the session, so keep it rather than pretend.
+          if (failure instanceof ApiError && failure.status === 0) {
+            toast.error("Couldn't log out. Check your connection and try again.");
+            return;
+          }
+        }
         endSession();
       },
     }),
     [user, ready, startSession, endSession],
   );
+
+  if (unreachable) {
+    return (
+      <AuthCard title="Can't reach Wassal" description="Check your connection, then try again.">
+        <Button className="w-full" onClick={restore}>
+          Try again
+        </Button>
+      </AuthCard>
+    );
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

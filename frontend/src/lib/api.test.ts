@@ -52,6 +52,19 @@ describe("api", () => {
     expect(ended).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the session when the refresh fails without a 401", async () => {
+    const ended = vi.fn();
+    onSessionEnded(ended);
+    for (const status of [0, 503]) {
+      api.defaults.adapter = (config) =>
+        config.url === "/auth/refresh" && status === 0
+          ? Promise.reject(new AxiosError("Network Error", "ERR_NETWORK", config))
+          : reply(config, config.url === "/auth/refresh" ? status : 401);
+      await expect(api.get("/my/trip")).rejects.toMatchObject({ status });
+    }
+    expect(ended).not.toHaveBeenCalled();
+  });
+
   it("does not refresh when the login itself is refused", async () => {
     let refreshCalls = 0;
     api.defaults.adapter = (config) => {

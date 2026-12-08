@@ -31,8 +31,9 @@ const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({ onError: showError }),
   mutationCache: new MutationCache({
     onError: showError,
-    // Any change can move numbers on other pages, so every page reloads its data after one.
-    onSuccess: () => queryClient.invalidateQueries(),
+    // Any change can move numbers on other pages, and a refused one means the screen is stale,
+    // so every page reloads its data after either.
+    onSettled: () => queryClient.invalidateQueries(),
   }),
   defaultOptions: {
     queries: {

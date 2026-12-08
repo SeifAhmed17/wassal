@@ -68,13 +68,15 @@ let refreshing: Promise<TokenResponse> | null = null;
 /**
  * POST /auth/refresh, shared: every request that fails while one is running waits for it.
  * The server rotates the cookie on each use, so two refreshes at once would log the user out.
- * ponytail: two browser tabs refreshing in the same instant still race; one goes to /login.
- * Add a BroadcastChannel lock if that is ever seen.
+ * A Web Lock makes other tabs wait their turn, so the second one refreshes with the new cookie.
+ * ponytail: browsers without navigator.locks (and jsdom) skip the lock, so two tabs can still race.
  */
 export function refreshSession() {
-  refreshing ??= api
-    .post<TokenResponse>("/auth/refresh")
-    .then(({ data }) => {
+  const refresh = async () => (await api.post<TokenResponse>("/auth/refresh")).data;
+  const run = async (): Promise<TokenResponse> =>
+    navigator.locks ? await navigator.locks.request("wassal-refresh", refresh) : refresh();
+  refreshing ??= run()
+    .then((data) => {
       accessToken = data.accessToken;
       return data;
     })
@@ -100,7 +102,9 @@ api.interceptors.response.use(undefined, async (error: unknown) => {
   ) {
     try {
       await refreshSession();
-    } catch {
+    } catch (failure) {
+      // Only a refused refresh ends the session; a dropped connection or a 5xx must not.
+      if (!(failure instanceof ApiError && failure.status === 401)) throw failure;
       accessToken = null;
       sessionEnded();
       throw new ApiError(401, { title: "Your session ended. Log in again." });
