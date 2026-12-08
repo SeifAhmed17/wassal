@@ -4,15 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-fourth update): the new login photo and the sidebar without its tagline are live, at Seif's "انشر"._
+_2026-12-08 (forty-fifth update): Seif's customer-address line is committed._
+
+- **Committed:** `backend/Data/Configurations/CustomerConfiguration.cs` marks the customer's address as required. Seif wrote it ("بتاعي") and asked for it to be committed.
+- **Database:** nothing to migrate. The address was already required (a non-null `string`), and EF finds no change against the last migration.
+- **Live site:** it already has this line (it went out with the last four deploys), so live and `main` match.
+- **Everything merged into `main` is on the live site.**
+
+### Forty-fourth update (2026-12-08): the new login photo and the sidebar without its tagline are live
+
+_The new login photo and the sidebar without its tagline are live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #32, with `deploy\deploy.ps1`.
 - **Checked over HTTPS, without logging in:**
   - The served app uses the new Unsplash photo, and Unsplash serves it (200, a JPEG).
   - The old Wikimedia photo, the "Local deliveries, made simple" badge, the photo credit and "Deliveries in Hurghada" are all gone.
   - Rider money's delivery fees and Add customer are still there. Open orders still need a login (401), and `http://` still sends to `https://`.
-- [!] The uncommitted `CustomerConfiguration.cs` line went out again. It changes nothing in the database.
-- **Everything merged into `main` is on the live site.**
+- The `CustomerConfiguration.cs` line, uncommitted then, went out again. It changes nothing in the database.
 
 ### Forty-third update (2026-12-08): Rider money live; new login photo; no sidebar tagline
 
@@ -576,6 +584,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Login page: a new Hurghada photo that needs no credit, no badge, no credit line (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] No "Deliveries in Hurghada" under the sidebar logo (Seif, 2026-12-08). Seen locally
     - [x] The new login photo and the sidebar without its tagline on the live site (deployed 2026-12-08; the served app checked over HTTPS)
+    - [x] The customer's address marked required in `CustomerConfiguration.cs` (Seif's line, committed 2026-12-08). No migration needed; already on the live site
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
