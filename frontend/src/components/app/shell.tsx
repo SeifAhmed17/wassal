@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { LeaderWatcher, RiderWatcher } from "@/components/app/watchers";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import type { Role } from "@/lib/types";
@@ -105,6 +106,7 @@ function NavMenu({ onNavigate }: { onNavigate: () => void }) {
 
 /** The frame of every page after login: a sidebar on a computer, a menu button and side menu on a phone. */
 export function Shell() {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -151,6 +153,8 @@ export function Shell() {
           <Outlet />
         </main>
       </div>
+      {user?.role === "Rider" && <RiderWatcher />}
+      {user?.role === "Leader" && <LeaderWatcher />}
     </div>
   );
 }
