@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { EmptyState, InlineAlert, PageHeader, Panel } from "@/components/app/common";
+import { DatePicker } from "@/components/app/date-picker";
 import { Loading } from "@/components/app/loading";
 import { Table, Td, Th } from "@/components/app/table";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { get } from "@/lib/api";
-import { addDaysYmd, cairoYmd, clampDay, fmtDay, fmtEGP } from "@/lib/format";
+import { addDaysYmd, cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
 import { firstError, salesRangeSchema } from "@/lib/schemas";
 import type { RiderMoney, SalesDay } from "@/lib/types";
 
@@ -16,8 +16,7 @@ export function ReportsPage() {
   const [from, setFrom] = useState(addDaysYmd(today, -29));
   const [to, setTo] = useState(today);
   const problem = firstError(salesRangeSchema, { from, to });
-  // The pickers only offer days that make a range: from ≤ to ≤ today, at most 366 days.
-  // A day typed outside them is brought back in when the field is left.
+  // The calendars only offer days that make a range: from ≤ to ≤ today, at most 366 days.
   const fromMin = addDaysYmd(to, -365);
   const yearOn = addDaysYmd(from, 365);
   const toMax = yearOn < today ? yearOn : today;
@@ -46,14 +45,7 @@ export function ReportsPage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="money-day">Day</Label>
-            <Input
-              id="money-day"
-              type="date"
-              value={day}
-              max={today}
-              onChange={(e) => setDay(e.target.value || today)}
-              onBlur={() => setDay(clampDay(day, "", today))}
-            />
+            <DatePicker id="money-day" value={day} max={today} onChange={setDay} />
           </div>
         </div>
         <Panel>
@@ -72,27 +64,11 @@ export function ReportsPage() {
           <div className="flex gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="sales-from">From</Label>
-              <Input
-                id="sales-from"
-                type="date"
-                value={from}
-                min={fromMin}
-                max={to}
-                onChange={(e) => setFrom(e.target.value || from)}
-                onBlur={() => setFrom(clampDay(from, fromMin, to))}
-              />
+              <DatePicker id="sales-from" value={from} min={fromMin} max={to} onChange={setFrom} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="sales-to">To</Label>
-              <Input
-                id="sales-to"
-                type="date"
-                value={to}
-                min={from}
-                max={toMax}
-                onChange={(e) => setTo(e.target.value || to)}
-                onBlur={() => setTo(clampDay(to, from, toMax))}
-              />
+              <DatePicker id="sales-to" value={to} min={from} max={toMax} onChange={setTo} />
             </div>
           </div>
         </div>

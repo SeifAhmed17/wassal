@@ -4,7 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirtieth update): the calendar fix is on the live site, at Seif's "انشر"._
+_2026-12-08 (thirty-first update): the app has its own calendar, rounded like the site's lists, in place of the browser's, at Seif's request ("smooth and rounded, like the rest of the site"). Merged into `main`, not deployed yet._
+
+- **Why:** the browser's calendar can only change colour, not shape, so the light-only fix was not what Seif meant.
+- **New:** `components/app/date-picker.tsx`. The field looks like the other fields and shows "09 Nov 2026". It opens a rounded panel with the same corners, border, shadow and blue hover as the lists: the month with arrows, the days, and Today.
+- **Only allowed days can be picked.** Days outside the range are greyed out, and the arrows stop at the range. So the old snap-back code for typed days (`clampDay`) and its test are gone.
+- **Used on:** Orders (Day) and Reports (Day, From, To).
+- **Phone:** From and To fit side by side, and the To calendar opens leftwards so it stays on screen.
+- **Closes** on a pick, on Escape, or on a tap outside. The focus goes back to the field.
+- **Checked in the browser, locally:**
+  - Desktop: picking 7 Dec on Orders showed that day's orders.
+  - Phone size: Reports From and To open in the right place; the From calendar opens on November.
+  - Escape and a tap outside both close it.
+  - `npm run check` passes 33 tests, one of them for the calendar.
+
+### Thirtieth update (2026-12-08): the calendar fix is live
+
+_The calendar fix is on the live site, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #16, with `deploy\deploy.ps1`.
 - **Checked over HTTPS, without logging in:** the served stylesheet holds the light-only line and the app's blue; the customer list is still in the app; customers still need a login (401); `http://` still sends to `https://`.
@@ -378,7 +394,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] New order lists matching customers while the mobile is typed (Seif, 2026-12-08)
     - [x] The density and self-test removals and the customer list on the live site (deployed 2026-12-08; checked over HTTPS)
     - [x] The calendar fix on the live site (deployed 2026-12-08; the served stylesheet checked over HTTPS)
-    - [!] The open calendar looks light on a dark-mode device — waits on Seif to look on his device
+    - [x] The app's own calendar, rounded like the lists, on Orders and Reports (Seif, 2026-12-08). Seen locally on desktop and phone size
+    - [!] The app's own calendar on the live site — waits on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -436,8 +453,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Walk through the live site on a phone. This waits on Seif:
+Put the new calendar on the live site, then walk through it on a phone. This waits on Seif:
 
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
