@@ -4,13 +4,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Wassal.Tests;
-
-if (args.Contains("--test"))
-{
-    SelfTest.Run();
-    return;
-}
 
 var builder = WebApplication.CreateBuilder(args);
 

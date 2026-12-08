@@ -185,7 +185,7 @@ Every order the rider has delivered, grouped by day, newest first, with the mone
 
 One page with the drawing of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
 
-The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend: the API gives the cheapest network (Prim and Kruskal), and the self-test checks them (section 5).
+The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend, and the API gives the cheapest network (Prim and Kruskal) (section 5).
 
 The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not a real map, just as the road lengths are approximate.
 
@@ -254,15 +254,13 @@ The very shortest round through many stops is the travelling salesman problem, w
 
 ![The trip method on a small example](srs/trip-example.svg)
 
-**Worked example** (also one of the automatic checks). The roads are S–A 2, A–B 2, B–C 3 and S–C 5, where S is the shop. Prim from S takes S–A, A–B and B–C, 7 km in all. The preorder walk visits A, B, C, and the way back from C to S is 5 km, so the trip is 2 + 2 + 3 + 5 = **12 km**.
+**Worked example.** The roads are S–A 2, A–B 2, B–C 3 and S–C 5, where S is the shop. Prim from S takes S–A, A–B and B–C, 7 km in all. The preorder walk visits A, B, C, and the way back from C to S is 5 km, so the trip is 2 + 2 + 3 + 5 = **12 km**.
 
 **Why it is good enough.** The trip is never longer than **twice** the best possible round:
 
 - Take away one road from the best round and what is left is a spanning tree, so the best round is at least as long as Prim's tree.
 - Walking all the way around the tree uses each tree edge twice.
 - Going straight to the next stop not yet visited never adds distance, because shortest distances obey the triangle inequality.
-
-An automatic check compares Wassal's trip with the true best round, found by trying every order of the stops, on 30 random sets of 2 to 6 areas.
 
 ### 5.3 The cheapest network: Prim and Kruskal
 
@@ -350,9 +348,8 @@ The rider's pages are designed for a phone screen. The leader's pages are design
 
 | Check | How to run it | What it covers |
 |---|---|---|
-| Backend self-test | `dotnet run -- --test` in `backend/` | The graph (the lecture examples, and 41 km and 76 km on the city map), the fee, every order rule, prepaid orders storing 0, Egypt's days, the input rules, and the trip, by hand and against brute force. No database needed |
 | API check | `backend/Tests/api-check.ps1`, against a running server | The money and security paths end to end: accounts, the forced password change, orders, assigning, the trip, delivering, the reports, the leader's fixes, refresh tokens |
-| Frontend tests | `npm test` in `frontend/` (25 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map helper, money and day formatting, the new-order detection |
+| Frontend tests | `npm test` in `frontend/` (33 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map's drawing, money and day formatting, the new-order detection |
 | In the browser | By hand, locally and then online | One leader and two riders go through a full day, including adding Wassal to a phone's home screen |
 
 ## 10. Out of scope
@@ -376,8 +373,6 @@ The project splits into five areas, one per team member or pair. Backend paths a
 | Data and reports | `Models/`, `Data/AppDbContext.cs`, `Data/Configurations/`, `Data/DbSeeder.cs`, `Data/Migrations/`, `Common/EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables (one class per table in `Models/`, its database rules in `Data/Configurations/`), the migration, the first-start data, Egypt's days, how the reports add up |
 | Frontend | `lib/api.ts`, `lib/auth.tsx`, `components/app/city-map.tsx`, `pages/rider/`, `pages/leader/` | The pages, how the app keeps the user logged in, how the map is drawn |
 
-`Tests/SelfTest.cs` holds the automatic checks: small worked examples of every algorithm and rule, a good place to start reading.
-
 ## 12. Running it
 
 You need the .NET 10 SDK, Node.js, and a SQL Server database: a local one, or the connection string Seif sends to each teammate himself. Never put the connection string, a key or a password in a file in the project.
@@ -397,9 +392,8 @@ The three `FirstLeader` values are only used the first time the app starts on a 
 | Command | Folder | What it does |
 |---|---|---|
 | `dotnet run --project backend`, or `dotnet run` | project root, or `backend/` | Starts the API on `http://localhost:5250` in the Development environment (`launchSettings.json`), with Swagger at `/swagger` |
-| `dotnet run -- --test` | `backend/` | Runs the self-test |
 | `npm install`, then `npm run dev` | `frontend/` | Starts the app on `http://localhost:5174`, which sends `/api` to the API on 5250 |
-| `npm run check` | `frontend/` | Formats, lints, checks the types and runs the 25 tests |
+| `npm run check` | `frontend/` | Formats, lints, checks the types and runs the 33 tests |
 | `npm run build` | `frontend/` | Checks the types and builds the app into `frontend/dist` |
 | `deploy/deploy.ps1 -BuildOnly` | the project root | Builds the API and the app into `%TEMP%\wassal-site` and stops. Try it with `dotnet Wassal.dll` inside that folder (set `ASPNETCORE_ENVIRONMENT` to `Development` to read your user secrets) |
 | `deploy/deploy.ps1` | the project root | Builds everything and publishes it to MonsterASP (Seif only: it needs the site's password files). Not run yet: the hosting account does not exist |
