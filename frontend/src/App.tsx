@@ -13,6 +13,7 @@ import { LoginPage } from "@/pages/login";
 import { AssignPage } from "@/pages/leader/assign";
 import { CustomersPage } from "@/pages/leader/customers";
 import { OrdersPage } from "@/pages/leader/orders";
+import { ReportsPage } from "@/pages/leader/reports";
 import { TodayPage } from "@/pages/leader/today";
 import { AccountPage } from "@/pages/rider/account";
 import { HistoryPage } from "@/pages/rider/history";
@@ -88,6 +89,7 @@ export function App() {
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/assign" element={<AssignPage />} />
               <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
               {/* Leader pages */}
             </Route>
             <Route path="*" element={<NotFound />} />
