@@ -9,8 +9,9 @@ $ErrorActionPreference = 'Stop'
 
 function Invoke-Step([scriptblock]$Command, [string]$Failure) {
     $ErrorActionPreference = 'Continue'
+    $global:LASTEXITCODE = 0
     & $Command
-    if ($LASTEXITCODE) { throw "$Failure (exit code $LASTEXITCODE)" }
+    if (-not $? -or $LASTEXITCODE) { throw "$Failure (exit code $LASTEXITCODE)" }
 }
 
 $here = $PSScriptRoot
@@ -36,14 +37,29 @@ Copy-Item (Join-Path $repo 'frontend\dist\*') $wwwroot -Recurse -Force
 # 3. Stop here to try the site locally
 if ($BuildOnly) { Write-Host "Built in $out"; return }
 
-# 4. The server's secrets, written only into the publish folder
+# 4. Check everything that can fail before any secret is written
 $settingsPath = Join-Path $here 'api-settings.json'
 if (-not (Test-Path $settingsPath)) {
     throw "Missing $settingsPath. Copy api-settings.example.json to api-settings.json and fill it in."
 }
+$profileFile = Get-ChildItem $here -Filter *.publishsettings | Select-Object -First 1
+if (-not $profileFile) { throw "Put the site's .publishsettings file (MonsterASP panel) in $here." }
+$publish = ([xml](Get-Content $profileFile.FullName -Raw)).publishData.publishProfile |
+    Where-Object { $_.publishMethod -eq 'MSDeploy' } | Select-Object -First 1
+if (-not $publish) { throw "$($profileFile.Name) has no MSDeploy publish profile." }
+$msdeploy = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
+if (-not (Test-Path $msdeploy)) { throw "Web Deploy is not installed: $msdeploy" }
+$server = $publish.publishUrl
+if ($server -notmatch ':\d+$') { $server = "${server}:8172" }
+$site = $publish.msdeploySite
+
+# 5. The server's secrets, written only into the publish folder and always removed afterwards
 $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json
 foreach ($key in 'ConnectionString', 'FirstLeaderName', 'FirstLeaderEmail', 'FirstLeaderPassword') {
     if (-not $settings.$key) { throw "api-settings.json: $key is empty." }
+}
+if ($settings.JwtKey -and [Text.Encoding]::UTF8.GetByteCount($settings.JwtKey) -lt 32) {
+    throw 'api-settings.json: JwtKey is shorter than 32 bytes. Use a longer one, or leave it empty to get a generated key.'
 }
 if (-not $settings.JwtKey) {
     $bytes = New-Object byte[] 48
@@ -62,19 +78,15 @@ $production = @{
     }
     MigrateDatabaseOnStartup = $true
 }
-$production | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'appsettings.Production.json') -Encoding utf8
+$productionFile = Join-Path $out 'appsettings.Production.json'
 
-# 5. Web Deploy with the MonsterASP publish profile
-$profileFile = Get-ChildItem $here -Filter *.publishsettings | Select-Object -First 1
-if (-not $profileFile) { throw "Put the site's .publishsettings file (MonsterASP panel) in $here." }
-$publish = ([xml](Get-Content $profileFile.FullName -Raw)).publishData.publishProfile |
-    Where-Object { $_.publishMethod -eq 'MSDeploy' } | Select-Object -First 1
-$msdeploy = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
-if (-not (Test-Path $msdeploy)) { throw "Web Deploy is not installed: $msdeploy" }
-$server = $publish.publishUrl
-if ($server -notmatch ':\d+$') { $server = "${server}:8172" }
-$site = $publish.msdeploySite
-Invoke-Step {
-    & $msdeploy -verb:sync "-source:contentPath=$out" "-dest:contentPath=$site,computerName=https://$server/msdeploy.axd?site=$site,userName=$($publish.userName),password=$($publish.userPWD),authType=Basic" -allowUntrusted -enableRule:AppOffline
-} 'Web Deploy failed'
+# 6. Web Deploy with the MonsterASP publish profile
+try {
+    $production | ConvertTo-Json -Depth 4 | Set-Content $productionFile -Encoding utf8
+    Invoke-Step {
+        & $msdeploy -verb:sync "-source:contentPath=$out" "-dest:contentPath=$site,computerName=https://$server/msdeploy.axd?site=$site,userName=$($publish.userName),password=$($publish.userPWD),authType=Basic" -allowUntrusted -enableRule:AppOffline
+    } 'Web Deploy failed'
+} finally {
+    Remove-Item $productionFile -Force -ErrorAction SilentlyContinue
+}
 Write-Host "Deployed to $($publish.destinationAppUrl)"
