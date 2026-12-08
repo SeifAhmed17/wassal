@@ -1,4 +1,4 @@
-"""Makes SRS.pdf from SRS.md: the markdown becomes an HTML page, and Chrome (or Edge) prints it.
+"""Makes docs/SRS.pdf from docs/SRS.md: the markdown becomes an HTML page, and Chrome (or Edge) prints it.
 
 Run from anywhere:  py docs/srs/build-pdf.py
 Needs the markdown package once:  py -m pip install --user markdown
@@ -9,7 +9,7 @@ import tempfile
 
 import markdown
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+DOCS = pathlib.Path(__file__).resolve().parents[1]  # the docs folder, where SRS.md lives
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -45,11 +45,11 @@ strong { color: #111827; }
 
 
 def main() -> None:
-    text = (ROOT / "SRS.md").read_text(encoding="utf-8")
+    text = (DOCS / "SRS.md").read_text(encoding="utf-8")
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     page = (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        f'<base href="{ROOT.as_uri()}/"><title>Wassal — Software Requirements Specification</title>'
+        f'<base href="{DOCS.as_uri()}/"><title>Wassal — Software Requirements Specification</title>'
         f"<style>{CSS}</style></head><body>{body}</body></html>"
     )
     browser = next((b for b in BROWSERS if pathlib.Path(b).exists()), None)
@@ -61,10 +61,10 @@ def main() -> None:
         html.write_text(page, encoding="utf-8")
         subprocess.run(
             [browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-             f"--user-data-dir={tmp}", f"--print-to-pdf={ROOT / 'SRS.pdf'}", html.as_uri()],
+             f"--user-data-dir={tmp}", f"--print-to-pdf={DOCS / 'SRS.pdf'}", html.as_uri()],
             check=True, capture_output=True,
         )
-    print("Wrote", ROOT / "SRS.pdf")
+    print("Wrote", DOCS / "SRS.pdf")
 
 
 if __name__ == "__main__":

@@ -153,7 +153,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Wassal.Data.AppUser", b =>
+            modelBuilder.Entity("Wassal.Models.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -227,7 +227,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Wassal.Data.Customer", b =>
+            modelBuilder.Entity("Wassal.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -263,7 +263,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("Wassal.Data.Order", b =>
+            modelBuilder.Entity("Wassal.Models.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -347,7 +347,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("Wassal.Data.Place", b =>
+            modelBuilder.Entity("Wassal.Models.Place", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
@@ -362,7 +362,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("Places");
                 });
 
-            modelBuilder.Entity("Wassal.Data.RefreshToken", b =>
+            modelBuilder.Entity("Wassal.Models.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -391,7 +391,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("Wassal.Data.Road", b =>
+            modelBuilder.Entity("Wassal.Models.Road", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -417,7 +417,7 @@ namespace Wassal.Data.Migrations
                     b.ToTable("Roads");
                 });
 
-            modelBuilder.Entity("Wassal.Data.Trip", b =>
+            modelBuilder.Entity("Wassal.Models.Trip", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -449,7 +449,7 @@ namespace Wassal.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -458,7 +458,7 @@ namespace Wassal.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -473,7 +473,7 @@ namespace Wassal.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -482,42 +482,42 @@ namespace Wassal.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Wassal.Data.Customer", b =>
+            modelBuilder.Entity("Wassal.Models.Customer", b =>
                 {
-                    b.HasOne("Wassal.Data.Place", null)
+                    b.HasOne("Wassal.Models.Place", null)
                         .WithMany()
                         .HasForeignKey("PlaceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Wassal.Data.Order", b =>
+            modelBuilder.Entity("Wassal.Models.Order", b =>
                 {
-                    b.HasOne("Wassal.Data.Customer", "Customer")
+                    b.HasOne("Wassal.Models.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Wassal.Data.Place", null)
+                    b.HasOne("Wassal.Models.Place", null)
                         .WithMany()
                         .HasForeignKey("PlaceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Wassal.Data.AppUser", "Rider")
+                    b.HasOne("Wassal.Models.AppUser", "Rider")
                         .WithMany()
                         .HasForeignKey("RiderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Wassal.Data.Trip", null)
+                    b.HasOne("Wassal.Models.Trip", null)
                         .WithMany()
                         .HasForeignKey("TripId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -527,33 +527,33 @@ namespace Wassal.Data.Migrations
                     b.Navigation("Rider");
                 });
 
-            modelBuilder.Entity("Wassal.Data.RefreshToken", b =>
+            modelBuilder.Entity("Wassal.Models.RefreshToken", b =>
                 {
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Wassal.Data.Road", b =>
+            modelBuilder.Entity("Wassal.Models.Road", b =>
                 {
-                    b.HasOne("Wassal.Data.Place", null)
+                    b.HasOne("Wassal.Models.Place", null)
                         .WithMany()
                         .HasForeignKey("FromPlaceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Wassal.Data.Place", null)
+                    b.HasOne("Wassal.Models.Place", null)
                         .WithMany()
                         .HasForeignKey("ToPlaceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Wassal.Data.Trip", b =>
+            modelBuilder.Entity("Wassal.Models.Trip", b =>
                 {
-                    b.HasOne("Wassal.Data.AppUser", null)
+                    b.HasOne("Wassal.Models.AppUser", null)
                         .WithMany()
                         .HasForeignKey("RiderId")
                         .OnDelete(DeleteBehavior.Restrict)

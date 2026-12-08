@@ -1,7 +1,7 @@
 # End-to-end check of the Wassal API against a running server (dotnet run --project backend).
 # Covers the money and security paths. Each run adds two riders, a customer and three orders,
 # so run it on the local database only.
-# Usage: powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword <password>
+# Usage: powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword <password>
 param(
     [Parameter(Mandatory = $true)] [string] $LeaderEmail,
     [Parameter(Mandatory = $true)] [string] $LeaderPassword,

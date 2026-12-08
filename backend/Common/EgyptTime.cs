@@ -1,4 +1,4 @@
-namespace Wassal;
+namespace Wassal.Common;
 
 /// <summary>
 /// "A day" in Wassal is a day in Egypt, whatever the server's own clock is.

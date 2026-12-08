@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
-namespace Wassal;
+namespace Wassal.Common;
 
 /// <summary>Adds the "Authorize" button to Swagger and marks which endpoints need a token.</summary>
 public static class OpenApiSetup

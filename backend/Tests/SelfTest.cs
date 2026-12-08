@@ -1,6 +1,4 @@
-using Wassal.Data;
-
-namespace Wassal;
+namespace Wassal.Tests;
 
 /// <summary>Run with: dotnet run --project backend -- --test. Stops at the first check that fails.</summary>
 public static class SelfTest

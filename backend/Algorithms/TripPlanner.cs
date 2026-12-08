@@ -1,4 +1,4 @@
-namespace Wassal;
+namespace Wassal.Algorithms;
 
 /// <summary>One leg of a trip: the shortest road from one stop to the next.</summary>
 public record TripLeg(int From, int To, List<int> Places, int Km);

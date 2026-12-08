@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Wassal.Data;
 
-namespace Wassal;
+namespace Wassal.Services;
 
 /// <summary>
 /// The city map, built once. The map never changes while the app runs, and Graph only
