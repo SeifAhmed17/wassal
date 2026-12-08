@@ -4,7 +4,15 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-seventh update): the density removal, the self-test removal and the customer list in New order are on the live site, at Seif's "انشر"._
+_2026-12-08 (twenty-eighth update): the SRS no longer compares Wassal with the console program, at Seif's request ("شيله")._
+
+- **Removed:** section 1.3, the table of version 1.0 (the console program) against Wassal, and the sentence under it. Terms is now section 1.3.
+- **Kept:** the status line still says version 1.0 of the SRS described the console program and is in the git history; section 5.4 still says what was removed and why.
+- **PDF:** rebuilt, 13 pages; its text no longer has the table.
+
+### Twenty-seventh update (2026-12-08): the latest changes are live
+
+_The density removal, the self-test removal and the customer list in New order are on the live site, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #13, with `deploy\deploy.ps1` (10 files changed on the server).
 - **Checked over HTTPS, without logging in:**
@@ -368,6 +376,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
   - [ ] Walk through the live link on a phone (spec section 8). Seif logs in as `leader@wassal.app`
   - [x] Visual Studio solution `Wassal.slnx`, and the folder renamed to `d:\wassal`
   - [x] SRS checked against the built code, PDF made again (13 pages)
+  - [x] SRS without the comparison with the console program (Seif, 2026-12-08); PDF rebuilt, 13 pages
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
 - [ ] Prepare the demo / presentation
 
