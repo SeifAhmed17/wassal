@@ -19,7 +19,7 @@ backend/                  The API: ASP.NET Core on .NET 10, SQL Server, EF Core
   Services/               CityMap (the map kept in memory, the fee), TokenService (login tokens)
   Common/                 Errors, input rules, Cairo time, the Swagger setup
   Dtos/                   OrderView: how an order is sent to the app
-  Tests/                  SelfTest.cs (dotnet run -- --test), api-check.ps1 (end to end, local only)
+  Tests/                  api-check.ps1 (end to end, local only)
   Program.cs              Startup
 frontend/                 The app: React 19, TypeScript, Tailwind, built with Vite
   src/pages/              Login and password pages
@@ -45,6 +45,6 @@ The one-time setup (the .NET user secrets, the database) is in [docs/SRS.md, sec
 - In Visual Studio 2026: open `Wassal.slnx` and press F5 for the API.
 - `dotnet run --project backend`: the API on http://localhost:5250, with Swagger at `/swagger`.
 - `npm install`, then `npm run dev`, in `frontend/`: the app on http://localhost:5174. It passes `/api` to the API, so start the API first.
-- `dotnet run --project backend -- --test` and `npm run check` in `frontend/`: the checks.
+- `npm run check` in `frontend/`: the checks.
 
 Connection strings, keys and passwords never go in a file in the repo.

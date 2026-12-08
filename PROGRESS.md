@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-fourth update): density is gone from the whole project, at Seif's request. Merged into `main`, not deployed yet._
+_2026-12-08 (twenty-fifth update): the backend self-test is gone, at Seif's request ("we want to keep it as simple as we can"). Merged into `main`, not deployed yet, like the density removal before it._
+
+- **Removed:** `backend/Tests/SelfTest.cs`, the `--test` switch in `Program.cs`, and `MapData.BuildGraph`, which only the self-test used.
+- **Still there:**
+  - `backend/Tests/api-check.ps1`: the end-to-end check against the local API (accounts, orders, money, tokens).
+  - The frontend's 33 tests (`npm run check`).
+- **Lost with it:** the automatic check that the rider's trip is never longer than twice the best possible round. The SRS still explains why that holds; it no longer claims a check proves it.
+- **Docs:** README, the SRS (testing table, the commands, section 5) and this file no longer mention the self-test. The SRS's frontend test count is corrected to 33.
+- **Checked:** the backend builds with 0 warnings; the API check passes on the local server; `npm run check` passes 33 tests.
+
+### Twenty-fourth update (2026-12-08): density removed
+
+_Density is gone from the whole project, at Seif's request._
 
 - **Why:** the map is set once and never changes, so its density was always the same 0.21. Seif: "شيلها طالما ملهاش لازمة".
 - **Removed:**
@@ -222,7 +234,6 @@ The backend, from `d:\wassal` (needs the .NET 10 SDK and SQL Server):
   The exact commands are in the SRS, section 12.
 - `dotnet ef database update --project backend`: creates the tables. The first start seeds the map, 7 customers, 7 orders and the first leader.
 - `dotnet run --project backend`: the API on `http://localhost:5250`, with Swagger at `/swagger`.
-- `dotnet run --project backend -- --test`: the self-test, which needs no database.
 - `powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
 
 The frontend, from `d:\wassal\frontend` (needs Node):
@@ -316,7 +327,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Date pickers offer only days that work, and a typed day outside them snaps back (Borha's report, 2026-12-08)
     - [x] The date-picker fix on the live site (deployed 2026-12-08)
     - [x] Density removed from the code, the API, the self-test and the docs (Seif, 2026-12-08)
-    - [!] The density removal on the live site — waits on Seif's go-ahead to deploy
+    - [x] Self-test removed (Seif, 2026-12-08): `SelfTest.cs`, `--test`, `MapData.BuildGraph`. The API check and the frontend tests stay
+    - [!] The density and self-test removals on the live site — wait on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -342,7 +354,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 |---|---|
 | `README.md` | What Wassal is, the folder map, how to run it |
 | `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
-| `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
+| `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule |
 | `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
 | `backend/Data/` | `AppDbContext.cs`, the seed (`DbSeeder.cs`, `MapData.cs`), `Configurations/` (one EF configuration per table), `Migrations/` |
@@ -350,7 +362,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 | `backend/Services/` | `CityMap.cs`: the map loaded once from the database, and the fee quote. `TokenService.cs`: the login tokens |
 | `backend/Common/` | Errors, input rules, Cairo time, the Swagger setup |
 | `backend/Dtos/` | `OrderView.cs`: how an order is sent to the app |
-| `backend/Tests/` | `SelfTest.cs`, the checks behind `--test`; `api-check.ps1`, the end-to-end check against the running API (local only) |
+| `backend/Tests/` | `api-check.ps1`, the end-to-end check against the running API (local only) |
 | `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
 | `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
 | `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
@@ -373,7 +385,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the density removal on the live site, then walk through it on a phone. This waits on Seif:
+Put the density and self-test removals on the live site, then walk through it on a phone. This waits on Seif:
 
 - Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.

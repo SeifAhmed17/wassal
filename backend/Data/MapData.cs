@@ -3,7 +3,7 @@ namespace Wassal.Data;
 /// <summary>
 /// The city map: 15 areas and 22 roads. The distances are rough made-up numbers,
 /// not measured from a real map. Place 0 is the shop: every delivery starts there.
-/// Used by the database seeder and by the self-test.
+/// Used by the database seeder.
 /// </summary>
 public static class MapData
 {
@@ -28,13 +28,6 @@ public static class MapData
         ("Hurghada University", "Senzo Mall", 8), ("Senzo Mall", "Sahl Hasheesh", 9),
         ("Sahl Hasheesh", "Makadi", 12),
     });
-
-    public static Graph BuildGraph()
-    {
-        var graph = new Graph(Places);
-        foreach (Edge road in Roads) graph.AddRoad(road.From, road.To, road.Km);
-        return graph;
-    }
 
     private static Edge[] Build((string from, string to, int km)[] roads) =>
         roads.Select(r => new Edge(Array.IndexOf(Places, r.from), Array.IndexOf(Places, r.to), r.km)).ToArray();
