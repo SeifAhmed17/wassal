@@ -158,7 +158,7 @@ Only the leader fixes mistakes:
 ### FR10 — Following the day (leader)
 
 - **Today:** four numbers (waiting, sent back, with riders, delivered today) and a table of the active riders with their orders in hand, delivered today and their delivery fees today (the rider's own money, not the order money).
-- **Rider money:** for any chosen day, each rider's deliveries and the money he collected.
+- **Rider money:** for any chosen day, each rider's deliveries and his delivery fees (the rider's own money, not the order money).
 - **Daily sales:** for a range of days (the last 30 by default, at most 366), the orders delivered each day and their value: price plus fee, prepaid orders included. Days with no sales show 0.
 - **Orders:** the orders made on a chosen day, filtered by state and by rider.
 - "A day" always means a day in Egypt's time, whatever the server's clock says.
