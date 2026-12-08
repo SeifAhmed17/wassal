@@ -4,7 +4,7 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fourteenth update): the web app is finished and pushed to GitHub (branch `wassal-web`). Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
+_2026-12-08 (fourteenth update): the web app is finished and pushed to GitHub (branch `wassal-web`), with pull request #1 open into `main` for review: https://github.com/SeifAhmed17/wassal/pull/1. Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
 
 - **Deploy script written**: `deploy/deploy.ps1` builds the API and the app together and publishes them to MonsterASP with Web Deploy.
   - Tried with `-BuildOnly`: the built site ran on this machine and served the app, the icons and the API.
@@ -172,7 +172,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
-  - [x] Pushed to GitHub, branch `wassal-web`; `main` untouched
+  - [x] Pushed to GitHub, branch `wassal-web`
+  - [~] Pull request #1 into `main`, open for review (no CI on the repo): https://github.com/SeifAhmed17/wassal/pull/1
   - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
