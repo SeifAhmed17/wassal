@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FiSend as Send, FiX as X } from "react-icons/fi";
+import { FiChevronDown as ChevronDown, FiSend as Send, FiX as X } from "react-icons/fi";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { EmptyState, PageHeader, Pager, Panel, SubmitButton } from "@/components/app/common";
@@ -10,6 +10,7 @@ import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
 import { useRiders } from "@/lib/queries";
 import { assignSchema, firstError } from "@/lib/schemas";
@@ -39,6 +40,8 @@ export function AssignPage() {
   const [riderId, setRiderId] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  // Areas start closed: the leader opens the ones he wants to look into.
+  const [openAreas, setOpenAreas] = useState<string[]>([]);
   const active = riders.data?.filter((rider) => rider.active) ?? [];
   // Only waiting orders can be picked: one already with a rider stays with him.
   const waitingIds = new Set(open.data?.filter((order) => !order.rider).map((order) => order.id));
@@ -56,6 +59,8 @@ export function AssignPage() {
     setPicked((now) =>
       on ? [...new Set([...now, ...ids])] : now.filter((id) => !ids.includes(id)),
     );
+  const toggleArea = (area: string) =>
+    setOpenAreas((now) => (now.includes(area) ? now.filter((a) => a !== area) : [...now, area]));
 
   return (
     <>
@@ -105,21 +110,16 @@ export function AssignPage() {
             Clear
           </Button>
         )}
-        <p className="w-full text-sm text-muted-foreground">
-          {problem ?? `${plural(chosen.length)} for ${riderName}.`}
-        </p>
       </Panel>
 
       <Panel>
         <Loading query={open}>
           {(orders) => {
-            const pageCount = Math.max(1, Math.ceil(orders.length / pageSize));
+            // Each area is one row of the table, so the pages count areas.
+            const areas = byArea(orders);
+            const pageCount = Math.max(1, Math.ceil(areas.length / pageSize));
             const currentPage = Math.min(page, pageCount);
-            const visibleOrders = orders.slice(
-              (currentPage - 1) * pageSize,
-              currentPage * pageSize,
-            );
-            const groups = byArea(visibleOrders);
+            const groups = areas.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
             return orders.length === 0 ? (
               <EmptyState
@@ -144,8 +144,8 @@ export function AssignPage() {
                   }
                 >
                   {groups.flatMap(([area, rows]) => {
-                    const inArea = orders.filter((order) => order.placeName === area);
-                    const ids = inArea.filter((order) => !order.rider).map((order) => order.id);
+                    const ids = rows.filter((order) => !order.rider).map((order) => order.id);
+                    const isOpen = openAreas.includes(area);
                     return [
                       <tr key={`area-${area}`} className="bg-muted">
                         <Td>
@@ -158,11 +158,25 @@ export function AssignPage() {
                             onChange={(e) => pick(ids, e.target.checked)}
                           />
                         </Td>
-                        <Td colSpan={5} className="font-semibold">
-                          {area} · {plural(inArea.length)}
+                        <Td colSpan={5} className="p-0">
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            onClick={() => toggleArea(area)}
+                            className="flex w-full items-center gap-2 px-4 py-3 text-left font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+                          >
+                            <ChevronDown
+                              aria-hidden
+                              className={cn(
+                                "size-4 shrink-0 transition-transform",
+                                !isOpen && "-rotate-90",
+                              )}
+                            />
+                            {area} · {plural(rows.length)}
+                          </button>
                         </Td>
                       </tr>,
-                      ...rows.map((order) => (
+                      ...(isOpen ? rows : []).map((order) => (
                         <tr key={order.id}>
                           <Td>
                             <input
@@ -211,7 +225,7 @@ export function AssignPage() {
                 <Pager
                   page={currentPage}
                   pageSize={pageSize}
-                  totalCount={orders.length}
+                  totalCount={areas.length}
                   onPage={setPage}
                   onPageSizeChange={(size) => {
                     setPageSize(size);

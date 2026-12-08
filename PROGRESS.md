@@ -4,10 +4,29 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifty-first update): the line under the title stays on the login-type pages (Seif: "سيبه")._
+_2026-12-08 (fifty-second update): Reports gets day ranges and filters, Assign's areas open and close, table rows are centred, and the footer moves into the sidebar (Seif)._
+
+- **Reports → Rider money:** From and To boxes, like Daily sales (today by default), and an Area filter.
+- **Reports → Daily sales:** Rider and Area filters beside From and To.
+  - Every filter starts at "All". Both reports check the range the same way on the server: the start not after the end, at most 366 days.
+- **Assign:**
+  - Each area is one row that opens to show its orders. All areas start closed; the area's tick box still picks all its waiting orders. The pages now count areas.
+  - The line under the Assign button ("Choose a rider.", "Tick at least one order.", "2 orders for …") is gone.
+- **Every table:** the cells of a row share one centre line (Customers' edit and delete buttons, Assign's tick boxes and times).
+- **No footer:** "© 2026 Wassal" sits under Log out in the sidebar and the phone menu. It hides when the sidebar is narrowed.
+- **Forms:** the password hint and the red field errors start in line with the field's label.
+- **Also in `main`, not recorded before (#41):** button text sits in the middle of every button (it was 4.4 px off centre; now 0.4 px), and the Accounts field is just "Email".
+- **Checked:**
+  - `npm run check` passes 38 tests; `npm run build` passes.
+  - The API check passed with four new checks: a week of rider money, a range that runs backwards (refused), one area, and one rider with one area.
+  - In the browser, as the local leader: the Area filter cut Rider money to one rider; the Rider filter cut Daily sales to his orders; an Assign area opened and was ticked whole; every cell of a Customers row has the same centre; the password hint starts at the label's edge; on a phone nothing scrolls sideways.
+- **Not live yet:** #41 and this update wait for Seif's "انشر".
+
+### Fifty-first update (2026-12-08): the line under the title stays on the login-type pages
+
+_The line under the title stays on the login-type pages (Seif: "سيبه")._
 
 - **Decision:** the login, change-password, register and "can't reach Wassal" pages keep the line under their title, because it tells the user what to do. Nothing changed in the app.
-- **Everything merged into `main` is on the live site.**
 
 ### Fiftieth update (2026-12-08): everything is pushed and live
 
@@ -661,6 +680,11 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] No descriptions under section titles; the Orders filters say "All" (Seif, 2026-12-08). Seen locally
     - [x] Orders has a Customer filter, by part of the name or the mobile (Seif, 2026-12-08). Unit test and browser check
     - [x] These four on the live site (deployed 2026-12-08; the served app checked over HTTPS)
+    - [x] Button text in the middle of every button; the Accounts field says just "Email" (Seif, 2026-12-08). Measured in the browser
+    - [x] Reports: Rider money has From, To and Area; Daily sales has Rider and Area (Seif, 2026-12-08). API check and browser check
+    - [x] Assign: areas open and close; no hint line under the button (Seif, 2026-12-08). Browser check
+    - [x] Table cells centred in their row; password hint and field errors in line with the labels; no footer, the © line in the sidebar (Seif, 2026-12-08). Browser check on computer and phone sizes
+    - [!] These on the live site — waiting for Seif's "انشر"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)

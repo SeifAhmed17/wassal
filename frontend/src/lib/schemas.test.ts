@@ -12,7 +12,7 @@ import {
   newOrderSchema,
   notDeliveredSchema,
   resetPasswordSchema,
-  salesRangeSchema,
+  dayRangeSchema,
   userSchema,
 } from "./schemas";
 
@@ -168,13 +168,13 @@ describe("form rules (the server's limits)", () => {
     expect(firstError(assignSchema, { orderIds: ids(2), riderId: "r1" })).toBeNull();
   });
 
-  it("a sales range runs forwards and covers at most 366 days", () => {
-    expect(salesRangeSchema.isValidSync({ from: "2026-11-08", to: "2026-12-07" })).toBe(true);
-    expect(salesRangeSchema.isValidSync({ from: "2025-12-07", to: "2026-12-07" })).toBe(true);
-    expect(firstError(salesRangeSchema, { from: "2025-12-06", to: "2026-12-07" })).toBe(
+  it("a day range runs forwards and covers at most 366 days", () => {
+    expect(dayRangeSchema.isValidSync({ from: "2026-11-08", to: "2026-12-07" })).toBe(true);
+    expect(dayRangeSchema.isValidSync({ from: "2025-12-07", to: "2026-12-07" })).toBe(true);
+    expect(firstError(dayRangeSchema, { from: "2025-12-06", to: "2026-12-07" })).toBe(
       "Pick at most 366 days.",
     );
-    expect(firstError(salesRangeSchema, { from: "2026-12-07", to: "2026-12-01" })).toBe(
+    expect(firstError(dayRangeSchema, { from: "2026-12-07", to: "2026-12-01" })).toBe(
       "The last day must be on or after the first.",
     );
   });

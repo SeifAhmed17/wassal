@@ -161,7 +161,7 @@ export const assignSchema = yup.object({
 const DAY_MS = 86_400_000;
 
 /** The server allows from ≤ to and at most 366 days counting both ends. */
-export const salesRangeSchema = yup.object({
+export const dayRangeSchema = yup.object({
   from: yup.string().required("Pick the first day."),
   to: yup
     .string()

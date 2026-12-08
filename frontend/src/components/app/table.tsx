@@ -57,6 +57,9 @@ export function Th({ right, className, ...props }: ComponentProps<"th"> & { righ
 
 export function Td({ right, className, ...props }: ComponentProps<"td"> & { right?: boolean }) {
   return (
-    <td className={cn("px-4 py-3 align-top", right && "text-right tnum", className)} {...props} />
+    <td
+      className={cn("px-4 py-3 align-middle", right && "text-right tnum", className)}
+      {...props}
+    />
   );
 }

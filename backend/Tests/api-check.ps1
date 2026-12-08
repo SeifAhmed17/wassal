@@ -111,6 +111,15 @@ $day = (Call GET '/reports/riders' $leader).Body | Where-Object { $_.id -eq $r1.
 Expect ($day.delivered -eq 2 -and $day.fees -eq $row.fees) 'rider money for today matches: the same delivery fees'
 $sales = (Call GET '/reports/daily-sales' $leader).Body
 Expect ($sales.Count -eq 30 -and $sales[-1].orders -ge 2) 'daily sales: 30 days, today has the deliveries'
+$today = $sales[-1].date
+$week = [DateTime]::ParseExact($today, 'yyyy-MM-dd', $null).AddDays(-6).ToString('yyyy-MM-dd')
+$span = (Call GET "/reports/riders?from=$week&to=$today" $leader).Body | Where-Object { $_.id -eq $r1.Id }
+Expect ($span.delivered -eq 2 -and $span.fees -eq $row.fees) 'rider money over the last week counts the same two deliveries'
+Expect ((Call GET "/reports/riders?from=$today&to=$week" $leader).Status -eq 400) 'a range that runs backwards is refused'
+$area = (Call GET '/reports/riders?placeId=2' $leader).Body | Where-Object { $_.id -eq $r1.Id }
+Expect ($area.delivered -eq 1 -and $area.fees -eq $prepaid.deliveryFee) 'rider money for one area counts only the delivery there'
+$mine = (Call GET "/reports/daily-sales?riderId=$($r1.Id)&placeId=13" $leader).Body
+Expect ($mine.Count -eq 30 -and $mine[-1].orders -eq 1 -and $mine[-1].sales -eq ($cash.price + $cash.deliveryFee)) 'daily sales for one rider and one area: just the cash order'
 
 # 7. The leader's fixes
 Expect ((Call PUT "/orders/$($cash.id)/amount" $leader @{ collectedAmount = 190 }).Body.collectedAmount -eq 190) 'the leader fixes a wrong amount'

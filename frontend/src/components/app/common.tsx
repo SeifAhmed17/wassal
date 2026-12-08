@@ -75,7 +75,7 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
 export function FieldError({ messages }: { messages?: string[] | undefined }) {
   if (!messages?.length) return null;
   return (
-    <p className="mt-1 flex items-start gap-1 text-sm text-destructive" role="alert">
+    <p className="mt-1 flex items-start gap-1 px-2 text-sm text-destructive" role="alert">
       <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       {messages.join(" ")}
     </p>
