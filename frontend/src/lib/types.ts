@@ -85,5 +85,5 @@ export type TodayReport = {
   deliveredToday: number;
   riders: { id: string; name: string; inHand: number; delivered: number; fees: number }[];
 };
-export type RiderMoney = { id: string; name: string; delivered: number; collected: number };
+export type RiderMoney = { id: string; name: string; delivered: number; fees: number };
 export type SalesDay = { date: string; orders: number; sales: number };

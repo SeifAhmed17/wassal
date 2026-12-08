@@ -108,7 +108,7 @@ Expect ($null -eq (Call GET '/my/trip' $r1.Token).Body.trip) 'with nothing left 
 $row = (Call GET '/reports/today' $leader).Body.riders | Where-Object { $_.id -eq $r1.Id }
 Expect ($row.delivered -eq 2 -and $row.fees -eq ($cash.deliveryFee + $prepaid.deliveryFee) -and $row.inHand -eq 0) 'today: rider 1 delivered 2 and earned their two delivery fees, prepaid one included'
 $day = (Call GET '/reports/riders' $leader).Body | Where-Object { $_.id -eq $r1.Id }
-Expect ($day.delivered -eq 2 -and $day.collected -eq 197) 'rider money for today matches'
+Expect ($day.delivered -eq 2 -and $day.fees -eq $row.fees) 'rider money for today matches: the same delivery fees'
 $sales = (Call GET '/reports/daily-sales' $leader).Body
 Expect ($sales.Count -eq 30 -and $sales[-1].orders -ge 2) 'daily sales: 30 days, today has the deliveries'
 

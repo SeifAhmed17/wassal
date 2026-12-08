@@ -4,13 +4,25 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-first update): no page descriptions and Add customer beside the search are live, at Seif's "انشر"._
+_2026-12-08 (forty-second update): Reports → Rider money shows delivery fees, like Today (Seif's answer: "رسوم التوصيل")._
+
+- **Reports → Rider money:** the last column is now **Delivery fees**: for the chosen day, the sum of the delivery fees of the orders each rider delivered, prepaid ones included. The order money is left out. The total row adds them up.
+  - `GET /reports/riders` returns `fees` instead of `collected`. The SRS says the same.
+- **Not changed:** the rider's own History still shows the money he **collected** each day, and the leader still fixes the collected amount on an order. Those are the cash in the rider's hands.
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - The API check passes on the local `Wassal` database: rider 1's fees on Reports match his fees on Today.
+  - In the browser, as the local leader: Rider money shows "Delivery fees", 126 EGP for each test rider (97 + 29), the same as Today.
+- [!] **Not on the live site yet:** waiting for Seif's "go".
+
+### Forty-first update (2026-12-08): no page descriptions and Add customer are live
+
+_No page descriptions and Add customer beside the search are live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #28, with `deploy\deploy.ps1`.
 - **Checked over HTTPS, without logging in:** the served app has none of the old page descriptions and still has Add customer, "Delivery fees today" and the locked orders on Assign. The API description loads, open orders still need a login (401), and `http://` still sends to `https://`.
 - [!] **The uncommitted `CustomerConfiguration.cs` line went out again** (the customer's address marked required). It changes nothing in the database. It will go out with every deploy until Seif commits or deletes it.
 - **Everything merged into `main` is on the live site.**
-- **Still open for Seif:** Reports → "Rider money" shows the money each rider **collected**. Should it show delivery fees, like Today?
 
 ### Fortieth update (2026-12-08): #27 live, no page descriptions, Add customer beside the search
 
@@ -532,7 +544,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] These four on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] No description line under any page title; Add customer beside the customer search (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] These two on the live site (deployed 2026-12-08; the served app checked over HTTPS)
-    - [ ] Reports → Rider money: collected money or delivery fees? Waiting for Seif
+    - [x] Reports → Rider money shows delivery fees, like Today (Seif, 2026-12-08). API check and browser check
+    - [!] Rider money as delivery fees on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)

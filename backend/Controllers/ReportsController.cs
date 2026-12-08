@@ -12,7 +12,7 @@ public class ReportsController(AppDbContext db, UserManager<AppUser> users) : Co
 {
     public record RiderToday(Guid Id, string Name, int InHand, int Delivered, int Fees);
     public record TodayView(int Waiting, int SentBack, int WithRiders, int DeliveredToday, List<RiderToday> Riders);
-    public record RiderDay(Guid Id, string Name, int Delivered, int Collected);
+    public record RiderDay(Guid Id, string Name, int Delivered, int Fees);
     public record SalesDay(DateOnly Date, int Orders, int Sales);
 
     /// <summary>The leader's first page: what is waiting, what is out, and each active rider's day (his delivery fees, not the order money).</summary>
@@ -42,19 +42,19 @@ public class ReportsController(AppDbContext db, UserManager<AppUser> users) : Co
                 delivered.Where(d => d.RiderId == r.Id).Sum(d => d.DeliveryFee))).ToList());
     }
 
-    /// <summary>Each rider's deliveries and money on one Cairo day, disabled riders included.</summary>
+    /// <summary>Each rider's deliveries and delivery fees (not the order money) on one Cairo day, disabled riders included.</summary>
     [HttpGet("riders")]
     public async Task<List<RiderDay>> Riders(string? date)
     {
         var (from, to) = EgyptTime.UtcRange(Input.Day(date, EgyptTime.Today()));
         var delivered = await db.Orders.Where(o => o.DeliveredAt >= from && o.DeliveredAt < to && o.RiderId != null)
-            .Select(o => new { RiderId = o.RiderId!.Value, o.CollectedAmount }).ToListAsync();
+            .Select(o => new { RiderId = o.RiderId!.Value, o.DeliveryFee }).ToListAsync();
         List<Guid> ids = delivered.Select(d => d.RiderId).Distinct().ToList();
         Dictionary<Guid, string> names = await db.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
 
         return delivered
             .GroupBy(d => d.RiderId)
-            .Select(g => new RiderDay(g.Key, names[g.Key], g.Count(), g.Sum(d => d.CollectedAmount ?? 0)))
+            .Select(g => new RiderDay(g.Key, names[g.Key], g.Count(), g.Sum(d => d.DeliveryFee)))
             .OrderBy(r => r.Name)
             .ToList();
     }

@@ -40,7 +40,7 @@ export function ReportsPage() {
           <div>
             <h2 className="text-xl font-semibold">Rider money</h2>
             <p className="text-sm text-muted-foreground">
-              What each rider delivered and collected.
+              What each rider delivered and earned in delivery fees.
             </p>
           </div>
           <div className="flex items-center gap-1">
@@ -93,21 +93,21 @@ export function ReportsPage() {
 function RiderMoneyTable({ rows }: { rows: RiderMoney[] }) {
   if (rows.length === 0) return <EmptyState title="No deliveries that day" />;
   const delivered = rows.reduce((sum, row) => sum + row.delivered, 0);
-  const collected = rows.reduce((sum, row) => sum + row.collected, 0);
+  const fees = rows.reduce((sum, row) => sum + row.fees, 0);
   return (
     <Table
       head={
         <>
           <Th>Rider</Th>
           <Th right>Delivered</Th>
-          <Th right>Collected</Th>
+          <Th right>Delivery fees</Th>
         </>
       }
       footer={
         <tr className="bg-muted/60 font-semibold">
           <Td>Total</Td>
           <Td right>{delivered}</Td>
-          <Td right>{fmtEGP(collected)}</Td>
+          <Td right>{fmtEGP(fees)}</Td>
         </tr>
       }
     >
@@ -115,7 +115,7 @@ function RiderMoneyTable({ rows }: { rows: RiderMoney[] }) {
         <tr key={row.id}>
           <Td className="font-medium">{row.name}</Td>
           <Td right>{row.delivered}</Td>
-          <Td right>{fmtEGP(row.collected)}</Td>
+          <Td right>{fmtEGP(row.fees)}</Td>
         </tr>
       ))}
     </Table>
