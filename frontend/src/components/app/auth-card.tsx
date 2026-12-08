@@ -48,10 +48,7 @@ export function AuthCard({
             <div className="mb-9 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img src="/favicon.svg" alt="" className="size-11 shrink-0 shadow-sm" />
-                <span>
-                  <span className="block text-xl font-bold tracking-tight">Wassal</span>
-                  <span className="block text-xs text-muted-foreground">Delivery management</span>
-                </span>
+                <span className="text-xl font-bold tracking-tight">Wassal</span>
               </div>
               <ThemeToggle />
             </div>

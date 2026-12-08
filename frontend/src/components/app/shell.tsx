@@ -258,10 +258,9 @@ export function Shell() {
             >
               {sidebarOpen ? <ChevronLeft aria-hidden /> : <ChevronRight aria-hidden />}
             </Button>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{currentPage?.label ?? "Dashboard"}</p>
-              <p className="text-xs text-muted-foreground">Delivery management · Hurghada</p>
-            </div>
+            <p className="min-w-0 truncate text-sm font-semibold">
+              {currentPage?.label ?? "Dashboard"}
+            </p>
           </div>
           <div className="hidden items-center gap-3 lg:flex">
             <ThemeToggle />
@@ -284,10 +283,9 @@ export function Shell() {
           <Outlet />
         </main>
         <footer className="mt-auto border-t border-border bg-card px-4 py-4 sm:px-6 lg:px-10">
-          <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} Wassal</p>
-            <p>Delivery management for Hurghada, Egypt</p>
-          </div>
+          <p className="mx-auto w-full max-w-7xl text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Wassal
+          </p>
         </footer>
       </div>
       {user?.role === "Rider" && <RiderWatcher />}
