@@ -4,7 +4,18 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-first update): the app has its own calendar, rounded like the site's lists, in place of the browser's, at Seif's request ("smooth and rounded, like the rest of the site"). Merged into `main`, not deployed yet._
+_2026-12-08 (thirty-second update): the app's own calendar is on the live site, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #18, with `deploy\deploy.ps1`.
+- **Checked over HTTPS, without logging in:**
+  - The served app holds the new calendar and its month arrows, and no browser date field is left.
+  - The customer list is still there.
+  - Customers still need a login (401), and `http://` still sends to `https://`.
+- **Everything merged into `main` is on the live site.** What is left is Seif's phone walk-through, the calendar included.
+
+### Thirty-first update (2026-12-08): the app's own calendar
+
+_The app has its own calendar, rounded like the site's lists, in place of the browser's, at Seif's request ("smooth and rounded, like the rest of the site")._
 
 - **Why:** the browser's calendar can only change colour, not shape, so the light-only fix was not what Seif meant.
 - **New:** `components/app/date-picker.tsx`. The field looks like the other fields and shows "09 Nov 2026". It opens a rounded panel with the same corners, border, shadow and blue hover as the lists: the month with arrows, the days, and Today.
@@ -395,7 +406,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The density and self-test removals and the customer list on the live site (deployed 2026-12-08; checked over HTTPS)
     - [x] The calendar fix on the live site (deployed 2026-12-08; the served stylesheet checked over HTTPS)
     - [x] The app's own calendar, rounded like the lists, on Orders and Reports (Seif, 2026-12-08). Seen locally on desktop and phone size
-    - [!] The app's own calendar on the live site — waits on Seif's go-ahead to deploy
+    - [x] The app's own calendar on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -453,9 +464,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the new calendar on the live site, then walk through it on a phone. This waits on Seif:
+Walk through the live site on a phone, the new calendar included. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
