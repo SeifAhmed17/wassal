@@ -1,4 +1,12 @@
-import { FONT, MAP_SIZE, PLACE_POSITIONS, SEA_PATH, labelAt, roadKey } from "@/lib/map-layout";
+import {
+  FONT,
+  MAP_CENTER,
+  MAP_SIZE,
+  PLACE_POSITIONS,
+  SEA_PATH,
+  labelAt,
+  roadKey,
+} from "@/lib/map-layout";
 import type { Place, Road } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,15 +37,15 @@ export function CityMap({
       viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
       className={cn("mx-auto h-auto w-full max-w-md", className)}
       role="img"
-      aria-label="Map of the delivery areas of Hurghada"
+      aria-label={`Map of Hurghada delivery areas centered near ${MAP_CENTER.latitude}, ${MAP_CENTER.longitude}`}
     >
-      <path d={SEA_PATH} className="fill-sky-100" />
+      <path d={SEA_PATH} className="fill-teal-tint" />
       <text
         x={345}
         y={80}
         textAnchor="middle"
         fontSize={FONT.km}
-        className="fill-sky-600 font-medium tracking-[0.3em]"
+        className="fill-primary font-medium tracking-[0.3em]"
       >
         RED SEA
       </text>
@@ -54,7 +62,7 @@ export function CityMap({
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              className={on ? "stroke-primary" : "stroke-slate-300"}
+              className={on ? "stroke-primary" : "stroke-border-strong"}
               strokeWidth={on ? 6 : 2.5}
               strokeLinecap="round"
             />
@@ -66,8 +74,8 @@ export function CityMap({
               paintOrder="stroke"
               fontSize={FONT.km}
               className={cn(
-                "stroke-white [stroke-width:4px]",
-                on ? "fill-primary font-semibold" : "fill-slate-500",
+                "stroke-card [stroke-width:4px]",
+                on ? "fill-primary font-semibold" : "fill-muted-foreground",
               )}
             >
               {road.km}
@@ -91,14 +99,14 @@ export function CityMap({
               r={big ? 15 : 9}
               strokeWidth={big ? 0 : 2}
               className={cn(
-                "stroke-slate-600",
+                "stroke-fg-secondary",
                 shop
-                  ? "fill-amber-500"
+                  ? "fill-accent"
                   : stop
                     ? stop.done
-                      ? "fill-slate-400"
+                      ? "fill-disabled"
                       : "fill-primary"
-                    : "fill-white",
+                    : "fill-card",
               )}
             />
             {stop && (
@@ -107,7 +115,7 @@ export function CityMap({
                 y={at.y}
                 dy={5}
                 textAnchor="middle"
-                className="fill-white text-[13px] font-bold"
+                className="fill-primary-foreground text-[13px] font-bold"
               >
                 {stop.number}
               </text>
@@ -119,8 +127,8 @@ export function CityMap({
               paintOrder="stroke"
               fontSize={FONT.name}
               className={cn(
-                "stroke-white [stroke-width:4px]",
-                shop ? "fill-amber-700 font-semibold" : "fill-slate-700",
+                "stroke-card [stroke-width:4px]",
+                shop ? "fill-primary font-semibold" : "fill-fg-secondary",
               )}
             >
               {place.name}

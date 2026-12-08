@@ -1,6 +1,8 @@
 /** The drawing's size in SVG units; the text sizes are in the same units. */
 export const MAP_SIZE = { width: 420, height: 740 };
 export const FONT = { name: 16, km: 14 };
+export const MAP_CENTER = { latitude: 27.2578957, longitude: 33.8116067, zoom: 12 };
+export const OPEN_STREET_MAP_URL = `https://www.openstreetmap.org/#map=${MAP_CENTER.zoom}/${MAP_CENTER.latitude}/${MAP_CENTER.longitude}`;
 
 type Side = "above" | "below" | "left" | "right";
 type Spot = { x: number; y: number; label?: Side };

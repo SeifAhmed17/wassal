@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Send } from "lucide-react";
-import { Fragment, useState } from "react";
-import { toast } from "sonner";
-import { EmptyState, PageHeader, Panel, SubmitButton } from "@/components/app/common";
+import { FiSend as Send, FiX as X } from "react-icons/fi";
+import { useState } from "react";
+import { toast } from "react-toastify";
+import { EmptyState, PageHeader, Pager, Panel, SubmitButton } from "@/components/app/common";
 import { selectClass } from "@/components/app/field";
 import { Loading } from "@/components/app/loading";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -37,6 +37,8 @@ export function AssignPage() {
   const riders = useRiders();
   const [picked, setPicked] = useState<number[]>([]);
   const [riderId, setRiderId] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const active = riders.data?.filter((rider) => rider.active) ?? [];
   const openIds = new Set(open.data?.map((order) => order.id));
   const chosen = picked.filter((id) => openIds.has(id));
@@ -81,6 +83,7 @@ export function AssignPage() {
         <SubmitButton
           loading={assign.isPending}
           disabled={problem !== null}
+          animatedLabel="Assign"
           onClick={() => {
             // The name is read now, so changing the dropdown while the request runs cannot change the toast.
             const name = riderName;
@@ -96,10 +99,11 @@ export function AssignPage() {
             );
           }}
         >
-          <Send aria-hidden /> Assign
+          <Send aria-hidden />
         </SubmitButton>
         {chosen.length > 0 && (
           <Button variant="ghost" onClick={() => setPicked([])}>
+            <X aria-hidden />
             Clear
           </Button>
         )}
@@ -110,32 +114,43 @@ export function AssignPage() {
 
       <Panel>
         <Loading query={open}>
-          {(orders) =>
-            orders.length === 0 ? (
+          {(orders) => {
+            const pageCount = Math.max(1, Math.ceil(orders.length / pageSize));
+            const currentPage = Math.min(page, pageCount);
+            const visibleOrders = orders.slice(
+              (currentPage - 1) * pageSize,
+              currentPage * pageSize,
+            );
+            const groups = byArea(visibleOrders);
+
+            return orders.length === 0 ? (
               <EmptyState
                 title="Nothing to assign"
                 description="New orders show up here until they are delivered or cancelled."
               />
             ) : (
-              <Table
-                head={
-                  <>
-                    <Th>
-                      <span className="sr-only">Pick</span>
-                    </Th>
-                    <Th>Customer</Th>
-                    <Th>Order</Th>
-                    <Th right>Total</Th>
-                    <Th>Now</Th>
-                    <Th>Taken</Th>
-                  </>
-                }
-              >
-                {byArea(orders).map(([area, rows]) => {
-                  const ids = rows.map((order) => order.id);
-                  return (
-                    <Fragment key={area}>
-                      <tr className="bg-slate-50">
+              <>
+                <Table
+                  pagination={false}
+                  head={
+                    <>
+                      <Th>
+                        <span className="sr-only">Pick</span>
+                      </Th>
+                      <Th>Customer</Th>
+                      <Th>Order</Th>
+                      <Th right>Total</Th>
+                      <Th>Now</Th>
+                      <Th>Taken</Th>
+                    </>
+                  }
+                >
+                  {groups.flatMap(([area, rows]) => {
+                    const ids = orders
+                      .filter((order) => order.placeName === area)
+                      .map((order) => order.id);
+                    return [
+                      <tr key={`area-${area}`} className="bg-muted">
                         <Td>
                           <input
                             type="checkbox"
@@ -146,10 +161,10 @@ export function AssignPage() {
                           />
                         </Td>
                         <Td colSpan={5} className="font-semibold">
-                          {area} · {plural(rows.length)}
+                          {area} · {plural(ids.length)}
                         </Td>
-                      </tr>
-                      {rows.map((order) => (
+                      </tr>,
+                      ...rows.map((order) => (
                         <tr key={order.id}>
                           <Td>
                             <input
@@ -185,13 +200,23 @@ export function AssignPage() {
                             {fmtDay(cairoYmd(new Date(order.createdAt)))} {fmtTime(order.createdAt)}
                           </Td>
                         </tr>
-                      ))}
-                    </Fragment>
-                  );
-                })}
-              </Table>
-            )
-          }
+                      )),
+                    ];
+                  })}
+                </Table>
+                <Pager
+                  page={currentPage}
+                  pageSize={pageSize}
+                  totalCount={orders.length}
+                  onPage={setPage}
+                  onPageSizeChange={(size) => {
+                    setPageSize(size);
+                    setPage(1);
+                  }}
+                />
+              </>
+            );
+          }}
         </Loading>
       </Panel>
     </>

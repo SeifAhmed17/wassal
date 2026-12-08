@@ -1,6 +1,7 @@
 import { useFormik } from "formik";
+import { FiArrowLeft as ArrowLeft, FiKey as KeyRound, FiLogOut as LogOut } from "react-icons/fi";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { AuthCard } from "@/components/app/auth-card";
 import { SkeletonRows, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/field";
@@ -8,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { api, errorMessage } from "@/lib/api";
 import { LANDING, useAuth } from "@/lib/auth";
-import { changePasswordSchema } from "@/lib/schemas";
+import { changePasswordSchema, NEW_PASSWORD_HINT } from "@/lib/schemas";
 import type { TokenResponse } from "@/lib/types";
 
 export function ChangePasswordPage() {
@@ -54,6 +55,9 @@ export function ChangePasswordPage() {
           <PasswordInput
             id="currentPassword"
             autoComplete="current-password"
+            placeholder={
+              user.mustChangePassword ? "Enter the password you were given" : "Current password"
+            }
             {...form.getFieldProps("currentPassword")}
           />
         </Field>
@@ -61,31 +65,43 @@ export function ChangePasswordPage() {
           <PasswordInput
             id="newPassword"
             autoComplete="new-password"
+            placeholder="Create a new password"
             {...form.getFieldProps("newPassword")}
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-foreground">
-          At least 8 characters, with an upper-case letter, a lower-case letter and a digit.
-        </p>
+        <p className="-mt-2 text-xs text-muted-foreground">{NEW_PASSWORD_HINT}</p>
         <Field form={form} name="confirmPassword" label="New password again">
           <PasswordInput
             id="confirmPassword"
             autoComplete="new-password"
+            placeholder="Repeat your new password"
             {...form.getFieldProps("confirmPassword")}
           />
         </Field>
-        <SubmitButton type="submit" className="w-full" loading={form.isSubmitting}>
-          Change password
+        <SubmitButton
+          type="submit"
+          className="w-full"
+          loading={form.isSubmitting}
+          animatedLabel="Change password"
+        >
+          <KeyRound aria-hidden />
         </SubmitButton>
         {user.mustChangePassword ? (
-          <Button type="button" variant="ghost" className="w-full" onClick={() => void logout()}>
-            Log out
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            animatedLabel="Log out"
+            onClick={() => void logout()}
+          >
+            <LogOut aria-hidden />
           </Button>
         ) : (
           <Link
             to={LANDING[user.role]}
             className={buttonVariants({ variant: "ghost", className: "w-full" })}
           >
+            <ArrowLeft aria-hidden />
             Back
           </Link>
         )}

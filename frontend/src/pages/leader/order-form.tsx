@@ -1,8 +1,14 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useFormik, type FormikProps } from "formik";
-import { Search } from "lucide-react";
+import {
+  FiCheck as Check,
+  FiDollarSign as DollarSign,
+  FiPlus as Plus,
+  FiSearch as Search,
+  FiUser as User,
+} from "react-icons/fi";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
@@ -93,14 +99,24 @@ function OrderFields<T extends OrderFieldValues>({
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field form={form} name="price" label="Price (EGP)">
-          <Input id="price" inputMode="numeric" {...form.getFieldProps("price")} />
+          <Input
+            id="price"
+            inputMode="numeric"
+            placeholder="e.g. 250"
+            {...form.getFieldProps("price")}
+          />
         </Field>
         <Field
           form={form}
           name="deliveryFee"
           label={km === null ? "Delivery fee (EGP)" : `Delivery fee (EGP) · ${km} km from the shop`}
         >
-          <Input id="deliveryFee" inputMode="numeric" {...form.getFieldProps("deliveryFee")} />
+          <Input
+            id="deliveryFee"
+            inputMode="numeric"
+            placeholder="e.g. 20"
+            {...form.getFieldProps("deliveryFee")}
+          />
         </Field>
       </div>
       <label className="flex items-center gap-3 text-sm font-medium">
@@ -111,7 +127,7 @@ function OrderFields<T extends OrderFieldValues>({
         />
         Prepaid: the rider collects nothing
       </label>
-      <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm">
+      <p className="rounded-xl bg-muted px-4 py-3 text-sm">
         Total <span className="font-semibold tnum">{fmtEGP(total)}</span>
         {form.values.prepaid && " · already paid"}
       </p>
@@ -261,9 +277,12 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
                   <button
                     type="button"
                     onClick={() => void choose(customer)}
-                    className="flex w-full flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-left text-sm outline-none hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+                    className="flex w-full flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-left text-sm outline-none hover:bg-primary-tint focus-visible:bg-primary-tint focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
                   >
-                    <span className="font-medium">{customer.name}</span>
+                    <span className="inline-flex items-center gap-2 font-medium">
+                      <User className="size-4 text-muted-foreground" aria-hidden />
+                      {customer.name}
+                    </span>
                     <span className="text-muted-foreground tnum">
                       {customer.phone} · {customer.placeName}
                     </span>
@@ -292,7 +311,7 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
               order.
             </InlineAlert>
             <Field form={form} name="name" label="Customer's name">
-              <Input id="name" {...form.getFieldProps("name")} />
+              <Input id="name" placeholder="Customer name" {...form.getFieldProps("name")} />
             </Field>
           </>
         )}
@@ -304,7 +323,12 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
               km={fee.km}
               onArea={(id) => void fee.load(id)}
             />
-            <DialogButtons onClose={onClose} loading={create.isPending} label="Add order" />
+            <DialogButtons
+              onClose={onClose}
+              loading={create.isPending}
+              label="Add order"
+              icon={<Plus aria-hidden />}
+            />
           </>
         )}
       </form>
@@ -366,7 +390,12 @@ export function EditOrderDialog({
             title="A new area takes the order out of the rider's current trip."
           />
         )}
-        <DialogButtons onClose={onClose} loading={save.isPending} label="Save order" />
+        <DialogButtons
+          onClose={onClose}
+          loading={save.isPending}
+          label="Save order"
+          icon={<Check aria-hidden />}
+        />
       </form>
     </Modal>
   );
@@ -401,10 +430,16 @@ export function FixAmountDialog({ order, onClose }: { order: OrderView; onClose:
             id="collectedAmount"
             inputMode="numeric"
             autoFocus
+            placeholder="Amount in EGP"
             {...form.getFieldProps("collectedAmount")}
           />
         </Field>
-        <DialogButtons onClose={onClose} loading={fix.isPending} label="Save amount" />
+        <DialogButtons
+          onClose={onClose}
+          loading={fix.isPending}
+          label="Save amount"
+          icon={<DollarSign aria-hidden />}
+        />
       </form>
     </Modal>
   );

@@ -44,7 +44,7 @@ The one-time setup (the .NET user secrets, the database) is in [docs/SRS.md, sec
 
 - In Visual Studio 2026: open `Wassal.slnx` and press F5 for the API.
 - `dotnet run --project backend`: the API on http://localhost:5250, with Swagger at `/swagger`.
-- `npm install`, then `npm run dev`, in `frontend/`: the app on http://localhost:5174. It passes `/api` to the API, so start the API first.
+- `npm install`, then `npm run dev`, in `frontend/`: the app on http://localhost:5174. Vite proxies `/api` to the live API at https://wassal.tryasp.net by default. This uses the shared live database; set `VITE_API_PROXY_TARGET=http://localhost:5250` to use a local backend instead.
 - `npm run check` in `frontend/`: the checks.
 
 Connection strings, keys and passwords never go in a file in the repo.

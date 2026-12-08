@@ -1,4 +1,8 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  FiCalendar as CalendarDays,
+  FiChevronLeft as ChevronLeft,
+  FiChevronRight as ChevronRight,
+} from "react-icons/fi";
 import { useEffect, useRef, useState } from "react";
 import { selectClass } from "@/components/app/field";
 import { cairoYmd, fmtDay } from "@/lib/format";
@@ -175,8 +179,9 @@ export function DatePicker({
               <button
                 type="button"
                 onClick={() => pick(today)}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
+                <CalendarDays aria-hidden className="size-4" />
                 Today
               </button>
             </div>

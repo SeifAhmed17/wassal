@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const LOOK: Record<OrderStatus, [string, string]> = {
   New: ["Waiting", "bg-primary-tint text-primary"],
-  WithRider: ["With rider", "bg-slate-100 text-slate-700"],
+  WithRider: ["With rider", "bg-muted text-fg-secondary"],
   Delivered: ["Delivered", "bg-success-tint text-success"],
   Cancelled: ["Cancelled", "bg-destructive-tint text-destructive"],
 };

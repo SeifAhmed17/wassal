@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
+import { FiRefreshCw as RefreshCw } from "react-icons/fi";
 import { AuthCard } from "@/components/app/auth-card";
 import { Button } from "@/components/ui/button";
 import { ApiError, api, onSessionEnded, refreshSession, setAccessToken } from "./api";
@@ -93,8 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (unreachable) {
     return (
       <AuthCard title="Can't reach Wassal" description="Check your connection, then try again.">
-        <Button className="w-full" onClick={restore}>
-          Try again
+        <Button className="w-full" animatedLabel="Try again" onClick={restore}>
+          <RefreshCw aria-hidden />
         </Button>
       </AuthCard>
     );

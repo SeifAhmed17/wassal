@@ -1,9 +1,19 @@
-import { useState, type ReactNode } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2 } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  FiAlertCircle as AlertCircle,
+  FiChevronLeft as ChevronLeft,
+  FiChevronRight as ChevronRight,
+  FiInbox as Inbox,
+  FiLoader as Loader2,
+  FiX as X,
+} from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
+
+const MOBILE_PAGE_SIZES = [5, 10, 15];
+const DESKTOP_PAGE_SIZES = [10, 25, 50, 100];
 
 export function PageHeader({
   title,
@@ -31,7 +41,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-white shadow-sm shadow-slate-900/[0.03]",
+        "rounded-2xl border border-border bg-card shadow-sm shadow-foreground/[0.03]",
         className,
       )}
     >
@@ -101,41 +111,83 @@ export function Pager({
   pageSize,
   totalCount,
   onPage,
+  onPageSizeChange,
 }: {
   page: number;
   pageSize: number;
   totalCount: number;
   onPage: (p: number) => void;
+  onPageSizeChange: (size: number) => void;
 }) {
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(max-width: 639px)").matches ?? false),
+  );
+  const pageSizes = isMobile ? MOBILE_PAGE_SIZES : DESKTOP_PAGE_SIZES;
   const pages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    const media = window.matchMedia?.("(max-width: 639px)");
+    if (!media) return;
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!pageSizes.some((size) => size === pageSize)) onPageSizeChange(10);
+  }, [onPageSizeChange, pageSize, pageSizes]);
+
   if (totalCount === 0) return null;
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-4 text-sm text-muted-foreground">
-      <span className="tnum">
-        {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
-      </span>
-      <div className="flex items-center gap-1">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-          aria-label="Previous page"
-        >
-          <ChevronLeft />
-        </Button>
-        <span className="tnum px-2">
+    <div className="flex flex-col gap-3 border-t border-border px-4 py-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
+        <span className="tnum">
+          Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of{" "}
+          {totalCount}
+        </span>
+        <label className="flex items-center gap-2 whitespace-nowrap">
+          Rows per page
+          <select
+            aria-label="Rows per page"
+            className="h-9 rounded-lg border border-border-strong bg-card py-1 pl-2.5 pr-8 text-sm text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
+            value={pageSize}
+            onChange={(event) => onPageSizeChange(Number(event.target.value))}
+          >
+            {pageSizes.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="flex items-center justify-between gap-2 sm:justify-end">
+        <span className="tnum whitespace-nowrap">
           Page {page} of {pages}
         </span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
-          aria-label="Next page"
-        >
-          <ChevronRight />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => onPage(page - 1)}
+            aria-label="Previous page"
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= pages}
+            onClick={() => onPage(page + 1)}
+            aria-label="Next page"
+          >
+            <ChevronRight />
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -147,6 +199,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  confirmIcon,
   onConfirm,
   destructive = true,
 }: {
@@ -155,6 +208,7 @@ export function ConfirmDialog({
   title: ReactNode;
   description?: ReactNode;
   confirmLabel: string;
+  confirmIcon: ReactNode;
   onConfirm: () => Promise<void> | void;
   destructive?: boolean;
 }) {
@@ -164,11 +218,13 @@ export function ConfirmDialog({
       {description && <p className="text-sm leading-6 text-muted-foreground">{description}</p>}
       <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="outline" autoFocus onClick={() => onOpenChange(false)}>
+          <X aria-hidden />
           Keep it
         </Button>
         <Button
           variant={destructive ? "destructive" : "default"}
           disabled={busy}
+          animatedLabel={confirmLabel}
           onClick={async () => {
             setBusy(true);
             try {
@@ -180,7 +236,7 @@ export function ConfirmDialog({
           }}
         >
           {busy && <Loader2 className="animate-spin" aria-hidden />}
-          {confirmLabel}
+          {confirmIcon}
         </Button>
       </div>
     </Modal>

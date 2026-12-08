@@ -1,17 +1,51 @@
-import type { ComponentProps, ReactNode } from "react";
+import { Children, useState, type ComponentProps, type ReactNode } from "react";
+import { Pager } from "@/components/app/common";
 import { cn } from "@/lib/utils";
 
-/** A plain table that scrolls sideways on a phone. */
-export function Table({ head, children }: { head: ReactNode; children: ReactNode }) {
+/** A responsive table with a capped page size and horizontal scrolling on narrow screens. */
+export function Table({
+  head,
+  children,
+  footer,
+  pagination = true,
+}: {
+  head: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  pagination?: boolean;
+}) {
+  const rows = Children.toArray(children);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-b border-border bg-slate-50/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
-          <tr>{head}</tr>
-        </thead>
-        <tbody className="divide-y divide-border">{children}</tbody>
-      </table>
-    </div>
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="border-b border-border bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>{head}</tr>
+          </thead>
+          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-primary-tint/60">
+            {rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
+          </tbody>
+          {footer && <tfoot className="border-t border-border">{footer}</tfoot>}
+        </table>
+      </div>
+      {pagination && (
+        <Pager
+          page={currentPage}
+          pageSize={pageSize}
+          totalCount={rows.length}
+          onPage={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+        />
+      )}
+    </>
   );
 }
 
