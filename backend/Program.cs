@@ -99,9 +99,19 @@ app.UseSwaggerUI(options =>
 // The built frontend, when deploy.ps1 copied it into wwwroot; otherwise / opens Swagger.
 if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
 {
+    // index.html must be re-checked on every load: a redeploy deletes the old hashed assets it points at.
+    // Hashed assets keep their default caching.
+    var noCacheIndex = new StaticFileOptions
+    {
+        OnPrepareResponse = context =>
+        {
+            if (context.File.Name == "index.html")
+                context.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    };
     app.UseDefaultFiles();
-    app.UseStaticFiles();
-    app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/).*$)}", "index.html");
+    app.UseStaticFiles(noCacheIndex);
+    app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/).*$)}", "index.html", noCacheIndex);
 }
 else
 {
