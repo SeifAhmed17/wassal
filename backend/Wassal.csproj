@@ -8,6 +8,16 @@
     <UserSecretsId>wassal-3f6c1e2a-8d4b-4c7e-9a51-2b7d0e6f9c13</UserSecretsId>
   </PropertyGroup>
 
+  <!-- The project's own folders, usable in every file without a using line -->
+  <ItemGroup>
+    <Using Include="Wassal.Algorithms" />
+    <Using Include="Wassal.Common" />
+    <Using Include="Wassal.Data" />
+    <Using Include="Wassal.Dtos" />
+    <Using Include="Wassal.Models" />
+    <Using Include="Wassal.Services" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.12" />

@@ -66,7 +66,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 4. The rider delivers stop by stop. For each order he presses **Delivered** and confirms the money collected, or **Not delivered** and writes a reason. An order that was not delivered goes back to the leader, who hands it out again or cancels it.
 5. All day long the leader watches the **Today** page: orders waiting, sent back, with riders and delivered, and each rider's money.
 
-![A day at the shop](docs/srs/a-day.svg)
+![A day at the shop](srs/a-day.svg)
 
 ### 2.3 Technology
 
@@ -82,7 +82,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 
 ### 2.4 How the parts fit
 
-![How the parts fit](docs/srs/architecture.svg)
+![How the parts fit](srs/architecture.svg)
 
 - The browser loads the React app from the same site as the API.
 - The app talks to the API in JSON, under `/api/v1`. Each request carries a short-lived access token, and a cookie that page scripts cannot read keeps the user logged in (FR1).
@@ -126,7 +126,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 
 An order is always in one of four states. The arrows show who moves it.
 
-![The life of an order](docs/srs/order-status.svg)
+![The life of an order](srs/order-status.svg)
 
 | State | Meaning |
 |---|---|
@@ -233,12 +233,12 @@ This is the course part of the project, and all of it lives in the map.
 
 | Structure or algorithm | Its job in Wassal | Lecture | File |
 |---|---|---|---|
-| Graph (adjacency matrix) | The city: 15 areas and 22 roads | 4 | `Graph.cs` |
-| Order, size and density | The Map tab: is the city's graph sparse or dense? | 6 | `Graph.cs` |
-| Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Graph.cs` |
-| Prim | The spanning tree that orders a rider's stops; the cheapest network | 4 | `Graph.cs`, `TripPlanner.cs` |
-| Kruskal | The cheapest network, side by side with Prim | 4 | `Graph.cs` |
-| Preorder traversal | Walking Prim's tree gives the order of the stops | 1 | `TripPlanner.cs` |
+| Graph (adjacency matrix) | The city: 15 areas and 22 roads | 4 | `Algorithms/Graph.cs` |
+| Order, size and density | The Map tab: is the city's graph sparse or dense? | 6 | `Algorithms/Graph.cs` |
+| Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
+| Prim | The spanning tree that orders a rider's stops; the cheapest network | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
+| Kruskal | The cheapest network, side by side with Prim | 4 | `Algorithms/Graph.cs` |
+| Preorder traversal | Walking Prim's tree gives the order of the stops | 1 | `Algorithms/TripPlanner.cs` |
 
 The graph and its algorithms are the team's own code, carried over from the console program. Kruskal now sorts the roads with .NET's `List.Sort`, since our own sorting algorithms are gone.
 
@@ -255,7 +255,7 @@ The very shortest round through many stops is the travelling salesman problem, w
 3. **Order.** A preorder walk of the tree from the shop (a stop, then its children in the order Prim added them) gives the order of the stops. After the last stop the rider goes back to the shop.
 4. **Roads.** Between two stops in a row, the road drawn on the map is Dijkstra's shortest route.
 
-![The trip method on a small example](docs/srs/trip-example.svg)
+![The trip method on a small example](srs/trip-example.svg)
 
 **Worked example** (also one of the automatic checks). The roads are S–A 2, A–B 2, B–C 3 and S–C 5, where S is the shop. Prim from S takes S–A, A–B and B–C, 7 km in all. The preorder walk visits A, B, C, and the way back from C to S is 5 km, so the trip is 2 + 2 + 3 + 5 = **12 km**.
 
@@ -358,7 +358,7 @@ The rider's pages are designed for a phone screen. The leader's pages are design
 | Check | How to run it | What it covers |
 |---|---|---|
 | Backend self-test | `dotnet run -- --test` in `backend/` | The graph (the lecture examples, and 41 km and 76 km on the city map), the fee, every order rule, prepaid orders storing 0, Egypt's days, the input rules, and the trip, by hand and against brute force. No database needed |
-| API check | `backend/api-check.ps1`, against a running server | The money and security paths end to end: accounts, the forced password change, orders, assigning, the trip, delivering, the reports, the leader's fixes, refresh tokens |
+| API check | `backend/Tests/api-check.ps1`, against a running server | The money and security paths end to end: accounts, the forced password change, orders, assigning, the trip, delivering, the reports, the leader's fixes, refresh tokens |
 | Frontend tests | `npm test` in `frontend/` (25 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map helper, money and day formatting, the new-order detection |
 | In the browser | By hand, locally and then online | One leader and two riders go through a full day, including adding Wassal to a phone's home screen |
 
@@ -377,13 +377,13 @@ The project splits into five areas, one per team member or pair. Backend paths a
 
 | Area | Files | Be ready to explain |
 |---|---|---|
-| Map and trip | `Graph.cs`, `TripPlanner.cs`, `CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim against Kruskal, density, the trip method and why it is at most twice the best |
-| Orders and customers | `Data/Entities.cs` (the `Order` rules), `OrderView.cs`, `Controllers/OrdersController.cs`, `Controllers/CustomersController.cs`, `Controllers/MyController.cs` | The four states and each move, the fee, why assigning is all or nothing, how a trip is saved and shown |
-| Accounts and security | `Program.cs`, `TokenService.cs`, `Controllers/AuthController.cs`, `Controllers/UsersController.cs`, `AppError.cs`, `Input.cs` | Logging in, the access and refresh tokens, the forced password change, roles, errors and input rules |
-| Data and reports | `Data/AppDbContext.cs`, `Data/DbSeeder.cs`, `Data/Migrations/`, `EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables, the migration, the first-start data, Egypt's days, how the reports add up |
+| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim against Kruskal, density, the trip method and why it is at most twice the best |
+| Orders and customers | `Models/Order.cs` (the order rules), `Models/Customer.cs`, `Dtos/OrderView.cs`, `Controllers/OrdersController.cs`, `Controllers/CustomersController.cs`, `Controllers/MyController.cs` | The four states and each move, the fee, why assigning is all or nothing, how a trip is saved and shown |
+| Accounts and security | `Program.cs`, `Models/AppUser.cs`, `Services/TokenService.cs`, `Controllers/AuthController.cs`, `Controllers/UsersController.cs`, `Common/AppError.cs`, `Common/Input.cs` | Logging in, the access and refresh tokens, the forced password change, roles, errors and input rules |
+| Data and reports | `Models/`, `Data/AppDbContext.cs`, `Data/Configurations/`, `Data/DbSeeder.cs`, `Data/Migrations/`, `Common/EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables (one class per table in `Models/`, its database rules in `Data/Configurations/`), the migration, the first-start data, Egypt's days, how the reports add up |
 | Frontend | `lib/api.ts`, `lib/auth.tsx`, `components/app/city-map.tsx`, `pages/rider/`, `pages/leader/` | The pages, how the app keeps the user logged in, how the map is drawn |
 
-`SelfTest.cs` holds the automatic checks: small worked examples of every algorithm and rule, a good place to start reading.
+`Tests/SelfTest.cs` holds the automatic checks: small worked examples of every algorithm and rule, a good place to start reading.
 
 ## 12. Running it
 

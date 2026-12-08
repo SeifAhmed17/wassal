@@ -1,4 +1,4 @@
-namespace Wassal;
+namespace Wassal.Algorithms;
 
 /// <summary>A road between two places, with its length in km.</summary>
 public record Edge(int From, int To, int Km);

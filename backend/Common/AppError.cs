@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace Wassal;
+namespace Wassal.Common;
 
 /// <summary>
 /// A rule broken by a request, for example "this order is already delivered".

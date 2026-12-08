@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Wassal.Data;
 
-namespace Wassal;
+namespace Wassal.Dtos;
 
 public record CustomerRef(int Id, string Name, string Phone);
 public record PersonRef(Guid Id, string Name);

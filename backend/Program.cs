@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Wassal;
-using Wassal.Data;
+using Wassal.Tests;
 
 if (args.Contains("--test"))
 {

@@ -4,7 +4,25 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fourteenth update): the web app is finished and pushed to GitHub (branch `wassal-web`), with pull request #1 open into `main` for review: https://github.com/SeifAhmed17/wassal/pull/1. Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
+_2026-12-08 (fifteenth update): the files are reorganized, at Seif's request. Nothing the app does has changed._
+
+- **Backend, by folder** (inside `backend/`):
+  - `Models/`: one file per table: `AppUser`, `Customer`, `Order` (with the order rules), `Place`, `RefreshToken`, `Road`, `Trip`, plus `OrderStatus` and `Roles`. Before, all of them sat in one file, `Data/Entities.cs`.
+  - `Data/Configurations/`: one Entity Framework configuration per table (lengths, indexes, foreign keys). `AppDbContext` now just loads them, instead of holding every rule itself.
+  - `Algorithms/`: the course part, `Graph.cs` (Dijkstra, Prim, Kruskal, density) and `TripPlanner.cs`.
+  - `Services/`: `CityMap.cs` and `TokenService.cs`. `Common/`: errors, input rules, Cairo time, the Swagger setup. `Dtos/`: `OrderView.cs`. `Tests/`: `SelfTest.cs` and `api-check.ps1`.
+  - Each folder is its own namespace, usable everywhere without a `using` line (listed once in `Wassal.csproj`).
+- **Root:** the SRS moved into `docs/` (`docs/SRS.md`, `docs/SRS.pdf`), next to its diagrams. The root now holds only `PROGRESS.md`, `.gitignore` and the four folders `backend/`, `frontend/`, `deploy/`, `docs/`.
+- **SRS:** the file paths in its algorithm table and code map now point at the new folders. The PDF was made again (14 pages, because the code map grew).
+- **Checked that nothing changed:**
+  - The SQL that Entity Framework generates for the database is identical before and after, and it finds no change against the migration.
+  - The API's description (`/openapi/v1.json`) is identical before and after.
+  - The self-test passes. The build has no warnings.
+  - In the browser, the leader's saved login came back on its own, and Today, Orders, Assign, Customers, Reports, Map and Accounts all loaded their data (Reports: the same 765 EGP collected as before).
+
+### Fourteenth update (2026-12-08): finished and pushed
+
+_The web app is finished and pushed to GitHub (branch `wassal-web`), with pull request #1 open into `main` for review: https://github.com/SeifAhmed17/wassal/pull/1. Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
 
 - **Deploy script written**: `deploy/deploy.ps1` builds the API and the app together and publishes them to MonsterASP with Web Deploy.
   - Tried with `-BuildOnly`: the built site ran on this machine and served the app, the icons and the API.
@@ -82,7 +100,7 @@ The backend, from `d:\ds-project` (needs the .NET 10 SDK and SQL Server):
 - `dotnet ef database update --project backend`: creates the tables. The first start seeds the map, 7 customers, 7 orders and the first leader.
 - `dotnet run --project backend`: the API on `http://localhost:5250`, with Swagger at `/swagger`.
 - `dotnet run --project backend -- --test`: the self-test, which needs no database.
-- `powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
+- `powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
 
 The frontend, from `d:\ds-project\frontend` (needs Node):
 
@@ -143,7 +161,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] 6. Reports — sort by price or distance with any of five algorithms, shows the number of comparisons
   - [x] SQLite storage — data survives closing and reopening the program
   - [x] Self-test — 36 checks, all pass
-- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `SRS.md` and `SRS.pdf` (13 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Checked against the built code and made again on 2026-12-08
+- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `docs/SRS.md` and `docs/SRS.pdf` (14 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Checked against the built code and made again on 2026-12-08
 - [~] Web app (decided 2026-12-07)
   - [x] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it was agreed again in three:
     - [x] 1. Accounts and login: email, refresh token, the leader role, token lengths in settings
@@ -173,6 +191,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
   - [x] Pushed to GitHub, branch `wassal-web`
+  - [x] Files reorganized (Seif, 2026-12-08): `Models/` one file per table, `Data/Configurations/` one EF configuration per table, the backend split into folders by job, the SRS moved into `docs/`. Checked: same database SQL, same API description, self-test, every leader page in the browser
   - [~] Pull request #1 into `main`, open for review (no CI on the repo): https://github.com/SeifAhmed17/wassal/pull/1
   - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
@@ -187,20 +206,21 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | File | What it is |
 |---|---|
 | `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
-| `backend/Graph.cs` | Adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version) |
-| `backend/TripPlanner.cs` | The rider's trip: Prim's tree from the shop, walked in preorder |
-| `backend/CityMap.cs` | The map loaded once from the database; the fee quote |
-| `backend/Data/` | Tables (`Entities.cs`, with the order rules), `AppDbContext.cs`, the seed, the migration |
+| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
+| `backend/Models/` | One class per table; `Order.cs` holds the order rules |
+| `backend/Data/` | `AppDbContext.cs`, the seed (`DbSeeder.cs`, `MapData.cs`), `Configurations/` (one EF configuration per table), `Migrations/` |
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
-| `backend/SelfTest.cs` | The checks behind `--test` |
-| `backend/api-check.ps1` | End-to-end check against the running API (local only) |
+| `backend/Services/` | `CityMap.cs`: the map loaded once from the database, and the fee quote. `TokenService.cs`: the login tokens |
+| `backend/Common/` | Errors, input rules, Cairo time, the Swagger setup |
+| `backend/Dtos/` | `OrderView.cs`: how an order is sent to the app |
+| `backend/Tests/` | `SelfTest.cs`, the checks behind `--test`; `api-check.ps1`, the end-to-end check against the running API (local only) |
 | `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
 | `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
 | `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
 | `deploy/deploy.ps1` | Builds the API and the app together and publishes them to MonsterASP (`-BuildOnly` to build without publishing) |
 | `deploy/api-settings.example.json` | The shape of the production settings; the real `api-settings.json` stays out of git |
-| `SRS.md` | Requirements document for the team (the source) |
-| `SRS.pdf` | The same document as a 13-page PDF, made from `SRS.md` by `docs/srs/build-pdf.py` |
+| `docs/SRS.md` | Requirements document for the team (the source) |
+| `docs/SRS.pdf` | The same document as a 14-page PDF, made from `docs/SRS.md` by `docs/srs/build-pdf.py` |
 | `docs/srs/` | The SRS diagrams and the script that makes the PDF |
 | `docs/superpowers/` | The design and the two build plans |
 

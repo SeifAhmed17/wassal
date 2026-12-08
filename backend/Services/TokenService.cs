@@ -4,9 +4,8 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Wassal.Data;
 
-namespace Wassal;
+namespace Wassal.Services;
 
 /// <summary>
 /// Access tokens: short JWTs the frontend keeps in memory and sends with every request.

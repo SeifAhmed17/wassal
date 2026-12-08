@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Net.Mail;
 
-namespace Wassal;
+namespace Wassal.Common;
 
 /// <summary>The input limits of the design (section 4.9). Each one returns the cleaned value or throws a 400.</summary>
 public static class Input
