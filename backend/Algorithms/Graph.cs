@@ -6,7 +6,7 @@ public record Edge(int From, int To, int Km);
 /// <summary>
 /// The map: an undirected weighted graph stored as an adjacency matrix.
 /// km[a, b] is the road length between place a and place b, 0 means "no road".
-/// Lectures 4 (MST, Dijkstra) and 6 (density).
+/// Lecture 4: shortest paths (Dijkstra) and minimum spanning trees (Prim, Kruskal).
 /// </summary>
 public class Graph
 {
@@ -24,21 +24,8 @@ public class Graph
     /// <summary>Order = number of vertices |V|.</summary>
     public int Order => Names.Length;
 
-    /// <summary>Size = number of edges |E|.</summary>
-    public int Size { get; private set; }
-
-    /// <summary>Most edges an undirected graph with this many vertices can have: V(V-1)/2.</summary>
-    public int MaxEdges => Order * (Order - 1) / 2;
-
-    /// <summary>Density D = |E| / MaxEdges = 2E / (V(V-1)). Always between 0 and 1.</summary>
-    public double Density => MaxEdges == 0 ? 0 : (double)Size / MaxEdges;
-
-    /// <summary>Sparse when D is below 1/2, dense when above, neither at exactly 1/2 (lecture 6).</summary>
-    public string DensityKind => Density < 0.5 ? "sparse" : Density > 0.5 ? "dense" : "neither";
-
     public void AddRoad(int a, int b, int distance)
     {
-        if (km[a, b] == 0) Size++;
         km[a, b] = distance;
         km[b, a] = distance;
     }

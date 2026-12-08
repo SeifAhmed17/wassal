@@ -26,9 +26,9 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 | Customers | AVL tree, by name | Database table, found by mobile number |
 | Orders | Hash table, by number | Database table, each order with a state and a rider |
 | Reports | Five sorting algorithms compared | Money per rider and daily sales |
-| Map | Graph, Dijkstra, Prim, Kruskal, density | The same, plus the rider's trip (Prim and a preorder walk) |
+| Map | Graph, Dijkstra, Prim, Kruskal, density | Graph, Dijkstra, Prim, Kruskal, plus the rider's trip (Prim and a preorder walk). No density: the map never changes, so it would always be 0.21 |
 
-Section 5.5 explains why the AVL tree, the hash table and the sorting algorithms were removed.
+Section 5.4 explains why the AVL tree, the hash table, the sorting algorithms and density were removed.
 
 ### 1.4 Terms
 
@@ -185,7 +185,7 @@ Every order the rider has delivered, grouped by day, newest first, with the mone
 
 One page with the drawing of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
 
-The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend: the API gives the graph's order, size and density and the cheapest network (Prim and Kruskal), and the self-test checks them (section 5).
+The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend: the API gives the cheapest network (Prim and Kruskal), and the self-test checks them (section 5).
 
 The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not a real map, just as the road lengths are approximate.
 
@@ -232,7 +232,6 @@ This is the course part of the project, and all of it lives in the map.
 | Structure or algorithm | Its job in Wassal | Lecture | File |
 |---|---|---|---|
 | Graph (adjacency matrix) | The city: 15 areas and 22 roads | 4 | `Algorithms/Graph.cs` |
-| Order, size and density | Is the city's graph sparse or dense? Given by the API, not shown in the app | 6 | `Algorithms/Graph.cs` |
 | Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
 | Prim | The spanning tree that orders a rider's stops; the cheapest network (API only) | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
 | Kruskal | The cheapest network, side by side with Prim (API only) | 4 | `Algorithms/Graph.cs` |
@@ -269,13 +268,9 @@ An automatic check compares Wassal's trip with the true best round, found by try
 
 The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 76 km.
 
-### 5.4 Density
+### 5.4 What was removed, and why
 
-Density = 2E / (V(V − 1)) = 2 × 22 / (15 × 14) ≈ 0.21. That is below one half, so the city's graph is sparse.
-
-### 5.5 What was removed, and why
-
-On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. The course topics that remain are lectures 4 and 6 in full, and lecture 1 through the preorder walk.
+On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. On 8 December 2026 density (lecture 6) went too: the map is set once and never changes, so its density was always the same 0.21 and served no purpose. The course topics that remain are lecture 4 in full, and lecture 1 through the preorder walk.
 
 ## 6. Database
 
@@ -375,7 +370,7 @@ The project splits into five areas, one per team member or pair. Backend paths a
 
 | Area | Files | Be ready to explain |
 |---|---|---|
-| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim against Kruskal, density, the trip method and why it is at most twice the best |
+| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim against Kruskal, the trip method and why it is at most twice the best |
 | Orders and customers | `Models/Order.cs` (the order rules), `Models/Customer.cs`, `Dtos/OrderView.cs`, `Controllers/OrdersController.cs`, `Controllers/CustomersController.cs`, `Controllers/MyController.cs` | The four states and each move, the fee, why assigning is all or nothing, how a trip is saved and shown |
 | Accounts and security | `Program.cs`, `Models/AppUser.cs`, `Services/TokenService.cs`, `Controllers/AuthController.cs`, `Controllers/UsersController.cs`, `Common/AppError.cs`, `Common/Input.cs` | Logging in, the access and refresh tokens, the forced password change, roles, errors and input rules |
 | Data and reports | `Models/`, `Data/AppDbContext.cs`, `Data/Configurations/`, `Data/DbSeeder.cs`, `Data/Migrations/`, `Common/EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables (one class per table in `Models/`, its database rules in `Data/Configurations/`), the migration, the first-start data, Egypt's days, how the reports add up |
