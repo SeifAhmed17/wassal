@@ -1,257 +1,444 @@
 # Wassal — web app design
 
-Date: 2026-12-07 · Status: waiting for Seif's review · Decisions taken with Seif in chat on 2026-12-07
+Date: 2026-12-07 · Status: approved by Seif on 2026-12-07 · Decided with Seif in chat on 2026-12-07, in three parts (accounts and login, data and rules, pages). This version replaces the first design, which had no login and kept the AVL tree, the hash table and the sorting algorithms.
 
 ## 1. Goal
 
-Replace the console menu with a web app that is online, the same way HHMS is (`hhms.runasp.net`). The app has to be useful to a real user, not only a course exercise.
+Wassal (وصّل, "deliver it") is an online app for a shop in Hurghada that delivers its orders: a pharmacy, a restaurant or a supermarket. It is used mainly by the **riders, on their phones**, and by their **leader**, the person at the shop who takes the orders and hands them out.
 
-**The user:** a shop in Hurghada that delivers orders, such as a pharmacy, a restaurant or a supermarket, and the employee who takes the orders. The shop has one or two riders.
+| Who | What Wassal does for them |
+|---|---|
+| Rider | Shows his orders and the best order to deliver them in, one stop at a time, with the customer's address, a call button and a Google Maps button. He marks each order delivered with the money he collected, or "not delivered" with a reason. He sees everything he has ever delivered. |
+| Leader | Takes orders (the customer is found by mobile number), sees the delivery fee straight away, hands orders out to riders, and follows the day: what is waiting, what is out, what came back, and how much each rider collected. Creates the accounts. |
 
-**What it does for them:**
+The course structures that remain all live in the map:
 
-| Need | What the app does | Structure |
+| Structure | Its job in Wassal | Lecture |
 |---|---|---|
-| Delivery fee is guessed, customers argue | Fee = base fee + fee per km × shortest distance from the shop | Dijkstra |
-| A rider leaves with several orders and does not know the order of stops | Plans the trip: stop order, the road between stops, total km | Dijkstra + Prim (MST) + preorder traversal |
-| A customer calls about an order | Find it by order number, or find the customer by name | Hash table, AVL tree |
-| The owner wants to know which areas cost the most | Orders sorted by price or distance | Sorting |
+| Graph (adjacency matrix), order, size, density | The city map: 15 areas, 22 roads | 4, 6 |
+| Dijkstra | The distance from the shop, which sets the delivery fee; the shortest route between two areas; the road between two trip stops | 4 |
+| Prim | The minimum spanning tree of a rider's stops, which orders his trip; the cheapest network page | 4 |
+| Kruskal | The cheapest network page, side by side with Prim | 4 |
+| Preorder traversal | Walking the spanning tree gives the order of the stops | 1 |
 
-Two parts serve the course only, and the project says so openly as a "comparison mode": graph density, and choosing between five sorting algorithms for the same report.
+Removed by Seif's choice (2026-12-07): the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). The database now searches and sorts.
 
 ## 2. Decisions
 
 | Decision | Choice |
 |---|---|
-| Frontend | The same technologies as HHMS (section 6) |
-| Backend | ASP.NET Core Web API with controllers, like HHMS |
-| Database | SQL Server with Entity Framework Core and migrations, like HHMS (Seif, 2026-12-07). One database on MonsterASP, shared by the live site and every teammate. Storage only: every table is read whole with `ToList()`, and there is no `Where`, `OrderBy`, `Find` or `First(condition)` on a table anywhere |
+| Name | Wassal, replacing "Hurghada Delivery": the app, the namespace `Wassal`, the SRS, and the address `wassal.runasp.net` if free |
+| Backend | ASP.NET Core Web API with controllers, .NET 10, like HHMS |
+| Database | SQL Server with Entity Framework Core and migrations, like HHMS. One database on MonsterASP shared by the live site and every teammate. The database searches, filters and sorts |
+| Accounts | ASP.NET Core Identity, two roles: `Leader` and `Rider`. Login by email and password. No sign-up |
+| Staying logged in | Short JWT access token plus a refresh token in an HttpOnly cookie (section 4.3). Both lengths are settings |
+| Frontend | The same technologies and look as HHMS (section 6) |
+| Rider pages | Phone first, side menu like HHMS |
+| Leader pages | Computer first, sidebar like HHMS, usable on a phone |
+| UI language | English (kept by Seif after the riders became the main users) |
 | Hosting | Online on MonsterASP, one site serving the API and the app, like HHMS |
-| Drawn visuals | The map only. Customers, orders and reports are tables and forms |
-| Console menu | Removed. `dotnet run -- --test` stays |
-| Login | None. The app has one kind of user |
-| UI language | English, like HHMS and the console version |
-| Name | **Wassal** (وصّل, "deliver it"), replacing "Hurghada Delivery" everywhere: the app, the code namespace, the SRS, the site address (`wassal.runasp.net` if free) |
+| Install | The phone can add Wassal to its home screen like an app. No offline mode |
+| Refresh | Pages refresh by themselves every 30 seconds and when the user comes back to them |
+| Code | GitHub, `SeifAhmed17/wassal`, private |
 
 ## 3. Folders
 
 ```
 ds-project/
   backend/
-    Wassal.csproj                Microsoft.NET.Sdk.Web; namespace `Wassal`
-    Program.cs                   web startup; "--test" runs SelfTest instead
-    DeliveryService.cs           all structures in memory + every read and write
-    TripPlanner.cs               the rider trip algorithm
+    Wassal.csproj            Microsoft.NET.Sdk.Web, namespace Wassal
+    Program.cs               web startup; "--test" runs SelfTest instead
+    Graph.cs                 moved from the root; Edge record moved into it
+    TripPlanner.cs           the trip algorithm (section 5)
+    CityMap.cs               singleton: the Graph loaded once, fee and distance helpers
+    AppError.cs              the error type and its ProblemDetails handler
+    TokenService.cs          access tokens and refresh tokens
+    Input.cs                 input limits of section 4.9
+    EgyptTime.cs             "a day" in Cairo time
+    OrderView.cs             the order as every answer shows it
+    OpenApiSetup.cs          Swagger's bearer button, from HHMS
+    SelfTest.cs              the checks behind --test (section 8)
+    api-check.ps1            end-to-end check of the API against a running server
     Controllers/
-      MapController.cs
-      CustomersController.cs
-      OrdersController.cs
-      ReportsController.cs
-      TripsController.cs
+      AuthController.cs      login, refresh, logout, me, change password
+      UsersController.cs     accounts (leader)
+      MapController.cs       map, route, network
+      CustomersController.cs (leader)
+      OrdersController.cs    (leader)
+      ReportsController.cs   today, riders by day, daily sales (leader)
+      MyController.cs        the rider's orders, trip and history
     Data/
-      AppDbContext.cs            the four tables and their settings
-      DbSeeder.cs                the map, on an empty database
-      Migrations/                generated by `dotnet ef migrations add`
-    Graph.cs AvlTree.cs HashTable.cs Sorting.cs Models.cs SelfTest.cs
-    appsettings.json             delivery fee settings (the connection string is never in a file, section 4.1)
-  frontend/                      React app (section 6)
+      AppDbContext.cs        Identity tables + the six tables below
+      Entities.cs            AppUser, Place, Road, Customer, Order, Trip, RefreshToken
+      DbSeeder.cs            roles, map, first leader, demo customers and orders
+      MapData.cs             the 15 areas and 22 roads, used by the seeder and the self-test
+      Migrations/
+    appsettings.json         fee, token lengths, seeding switches; never a secret
+  frontend/                  React app (section 6)
   deploy/
-    deploy.ps1                   build + Web Deploy to MonsterASP
-  docs/superpowers/specs/        this file
-  PROGRESS.md  SRS.md  SRS.pdf
+    deploy.ps1               build + Web Deploy to MonsterASP
+  docs/superpowers/          this design and the implementation plan
+  PROGRESS.md  SRS.md  SRS.pdf  .gitignore
 ```
 
-The structure files (`Graph.cs`, `AvlTree.cs`, `HashTable.cs`, `Sorting.cs`) move into `backend/` unchanged. The C# moves into its own folder because a web project at the root would pick up the frontend's JSON files as content. `Database.cs` (SQLite) is replaced by `Data/`.
+The console files at the root go: `Program.cs` (menu), `AvlTree.cs`, `HashTable.cs`, `Sorting.cs`, `Database.cs` (SQLite), `Models.cs` and `HurghadaDelivery.csproj`. The first git commit keeps them, so no copy is needed. `Graph.cs` moves into `backend/`, and its Kruskal sorts the edges with `List.Sort` instead of our merge sort.
 
-HHMS's repositories and unit of work are not copied: with four tables, `DeliveryService` already is the one place that reads and writes.
+Controllers use `AppDbContext` directly (scoped per request), with no repository or unit-of-work layer: the queries are short and each controller owns its tables. The order rules live on the `Order` entity (section 4.5), so they are tested without a database.
 
 ## 4. Backend
 
 ### 4.1 Startup (`Program.cs`)
 
-- `--test` in the arguments: run `SelfTest.Run()` and exit, as today.
-- Otherwise build the web app:
-  - `DeliveryService` registered as a **singleton**.
-  - Controllers, ProblemDetails, OpenAPI and Swagger UI at `/swagger`, like HHMS.
-  - When `wwwroot/index.html` exists: serve it, with a fallback to `index.html` for every path that does not start with `api/` (same code as HHMS). Otherwise `/` redirects to `/swagger`.
-- Database: `AddDbContextFactory<AppDbContext>` with `UseSqlServer(ConnectionStrings:DefaultConnection)`.
-  - **One database for everyone** (Seif, 2026-12-07): the SQL Server database on MonsterASP. The live site and every teammate's local copy connect to it, so nobody needs SQL Server on their machine.
-  - The connection string holds the password, so it is in no project file. Each teammate stores it once on their own machine with .NET user secrets: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<string from Seif>"`. Online, the deploy script writes it (section 7).
-  - With no connection string, the app stops at startup with a message that says which command to run.
-- `MigrateDatabaseOnStartup` setting, as in HHMS: when true, pending migrations run at startup. True online. False locally, so a teammate's unfinished migration can never change the shared database; migrations are added and applied by one person.
-- Packages: `Microsoft.EntityFrameworkCore.SqlServer`, `.Design` and `.Tools`, the versions HHMS uses. The SQLite packages are removed.
+- `--test` in the arguments: run `SelfTest.Run()` and exit.
+- Otherwise build the web app, following HHMS's `Program.cs`:
+  - `AddDbContext<AppDbContext>` with `UseSqlServer(ConnectionStrings:DefaultConnection)`.
+  - `AddIdentityCore<AppUser>` with roles (`IdentityRole<Guid>`), unique email, and HHMS's password rules: at least 8 characters, an upper-case letter, a lower-case letter and a digit.
+  - JWT bearer authentication with `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `RoleClaimType = "role"`, `NameClaimType = "sub"`, as in HHMS.
+  - Controllers, ProblemDetails with the `AppError` handler, OpenAPI and Swagger UI at `/swagger` with the bearer button.
+  - When `wwwroot/index.html` exists, serve it with HHMS's fallback for every path not under `api/`. Otherwise `/` redirects to `/swagger`.
+- **Secrets are never in a project file.** Locally each one is a .NET user secret; online the deploy script writes them (section 7). If a needed one is missing the app stops at startup with the exact command to run, for example `dotnet user-secrets set "Jwt:Key" "<at least 32 random characters>"`:
+  - `ConnectionStrings:DefaultConnection`: the shared MonsterASP database. Seif sends it to each teammate himself.
+  - `Jwt:Key`: any 32+ random characters; each machine can have its own.
+  - `FirstLeader:Name`, `FirstLeader:Email`, `FirstLeader:Password`: only needed while the database has no leader (section 4.3).
+- `MigrateDatabaseOnStartup`: true online, false locally, as in HHMS, so a teammate's unfinished migration never touches the shared database.
+- `CityMap` is a singleton. At startup it reads `Places` and `Roads` once and builds the `Graph`. The map never changes while the app runs, and the graph's methods only read it after that, so requests can share it without a lock.
 
-### 4.2 `DeliveryService`
+### 4.2 Settings (`appsettings.json`)
 
-Holds everything the console `Program.cs` held: the `Graph`, the `AvlTree` of customers, and three `HashTable`s (orders by id, customers by id, place name to place id). Loads every table once at startup with `ToList()`, and on every add writes the database and the structure together.
+| Key | Default | Meaning |
+|---|---|---|
+| `Delivery:BaseFee` | 15 | EGP added to every delivery |
+| `Delivery:FeePerKm` | 2 | EGP per km of the shortest distance from the shop |
+| `Auth:AccessTokenMinutes` | 15 | Life of an access token |
+| `Auth:RefreshTokenDays` | 7 | Life of a refresh token, renewed on every use |
+| `Jwt:Issuer`, `Jwt:Audience` | `Wassal` | As in HHMS |
+| `MigrateDatabaseOnStartup` | false | True in the online settings |
+| `SeedDemoData` | true | Add 7 demo customers and 7 orders when there are no customers |
 
-- **One lock** around every public method. ASP.NET answers requests on several threads, and the tree and hash tables are not thread-safe. (`ponytail: one global lock; fine for one shop, per-structure locks if it ever gets real traffic.`)
-- **A new `AppDbContext` for each write**, from the factory, used inside the lock and thrown away. A context is not thread-safe and is meant to live for one unit of work, so the singleton never keeps one.
-- A write is: add the row, `SaveChanges()` (SQL Server gives the new id), then insert into the tree or hash table. If `SaveChanges()` fails, the structures are not touched.
-- **Several copies, one database.** The live site and each teammate's local copy hold their own structures, loaded at startup. So:
-  - A customer or order added in one copy shows up in another only after that copy restarts. This is how the design works (the database is read once, then the structures do the work), and the SRS says so.
-  - Two copies could both accept the same new customer name, since each checks only its own tree. A unique index on `Customers.Name` stops this in the database; the second copy gets a 409, the same as a duplicate found in the tree.
-- Fee settings read once from configuration: `Delivery:BaseFee` (default 15) and `Delivery:FeePerKm` (default 2), whole EGP.
+Fee = `BaseFee + FeePerKm × distance`, whole EGP. The fee is stored on each order, so old orders keep theirs when the settings change.
 
-### 4.3 Data changes
+### 4.3 Accounts and login
 
-- Tables, from the four entities: `Places (Id, Name)`, `Roads (Id, FromPlaceId, ToPlaceId, Km)`, `Customers (Id, Name, Phone, PlaceId)`, `Orders (Id, CustomerId, PlaceId, Price, DistanceKm, DeliveryFee)`. Foreign keys from roads, customers and orders to places, and from orders to customers.
-- `Places.Id` is not an identity column: the map sets the ids 0 to 14 itself, because the graph uses them as matrix indexes. The other three tables use identity ids.
-- A unique index on `Customers.Name`. SQL Server's default collation ignores letter case, which matches the tree.
-- Place 0 is renamed from `Warehouse` to `Shop`. Every trip and every distance starts there.
-- `Order` gets `DeliveryFee`. The fee is stored, so old orders keep their fee when the settings change.
-- One migration, `InitialCreate`. No data needs moving: the database does not exist yet.
-- At startup `DbSeeder` adds the map when `Places` is empty. Then `DeliveryService` adds the 7 demo customers and orders when there are no customers, as the console version did; it does this itself because their distances and fees need Dijkstra.
+**Users.** `AppUser : IdentityUser<Guid>` adds `FullName` and `MustChangePassword`. The email is the user name. It is only a login name: Wassal never sends mail, and the email does not have to be real. Each user has one role, `Leader` or `Rider`.
 
-### 4.4 API
+**First leader.** At startup, `DbSeeder` creates the two roles if missing. If no user has the `Leader` role, it creates one from the `FirstLeader:*` settings, with `MustChangePassword = true`.
 
-All paths start with `/api/v1`. JSON in camelCase. Errors are ProblemDetails, as in HHMS.
+**Login.** `POST /auth/login {email, password}`:
+- Wrong email or wrong password give the same 401, as in HHMS.
+- After a correct password only, a disabled account gets 401 "This account is disabled. Contact your leader."
+- Success returns `{ accessToken, expiresAt, user }` and sets the refresh cookie.
 
-An **order view** is `{ id, customerId, customerName, placeId, placeName, price, distanceKm, deliveryFee }`. The customer name comes from the customers-by-id hash table.
+**Access token.** A JWT signed with `Jwt:Key`, lasting `Auth:AccessTokenMinutes`. Claims: `sub` (user id), `role`, `name`, and `mcp` = true while the user must change his password. The frontend keeps it in memory only, never in storage or a cookie.
 
-**MapController**
+**Refresh token.**
+- 32 random bytes, base64url, sent as the cookie `wassal_refresh`: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/v1/auth`, lasting `Auth:RefreshTokenDays`.
+- The `RefreshTokens` table keeps only its SHA-256 hash, the user and the expiry.
+- `POST /auth/refresh` reads the cookie. If the hash is known, unexpired, and the account is not disabled, it deletes that row, stores a new one, sets the new cookie and returns a new access token. Otherwise it returns 401 and clears the cookie.
+- So a rider who opens Wassal at least once every 7 days never types his password again.
+- Ended by: `POST /auth/logout` (deletes the row and clears the cookie); disabling the account; a password reset by the leader; and a password change. The last three delete every refresh token of that user.
+- `ponytail:` a stolen and already-used refresh token is simply unknown (401); there is no reuse detection across a token family. Add it if accounts ever matter more than a course project.
+
+**Known limit:** a disabled account keeps working until its access token runs out, at most `Auth:AccessTokenMinutes`.
+
+**Must change password.** Every account made by someone else starts with `MustChangePassword = true`: the first leader, a new account, a password reset. While the `mcp` claim is true, every endpoint outside `/api/v1/auth` answers 403 "Change your password first." A small middleware after authentication does this for every `/api` path, so a new endpoint cannot forget it. (A default authorization policy would not work: ASP.NET skips the default policy on endpoints that name a role.) Changing the password clears the flag, deletes the user's refresh tokens and returns a fresh token pair, so the current phone stays logged in.
+
+**Endpoints** (`/api/v1/auth`, any logged-in user unless marked):
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `POST /auth/login` | `{email, password}` | Token pair. No login needed |
+| `POST /auth/refresh` | — (cookie) | Token pair. No login needed |
+| `POST /auth/logout` | — (cookie) | 204 |
+| `GET /auth/me` | — | `{id, name, email, role, mustChangePassword}` |
+| `POST /auth/change-password` | `{currentPassword, newPassword}` | Token pair. 400 when the current password is wrong or the new one breaks the rules |
+
+**Accounts** (`/api/v1/users`, leader only):
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `GET /users` | — | `[{id, name, email, role, active}]`, leaders first, then by name |
+| `POST /users` | `{name, email, role, password}` | 201. 409 when the email exists |
+| `POST /users/{id}/disable` | — | 204. Locks the account out (HHMS's way: lockout until `DateTimeOffset.MaxValue`) and deletes its refresh tokens. 409 for the leader's own account |
+| `POST /users/{id}/enable` | — | 204 |
+| `POST /users/{id}/reset-password` | `{password}` | 204. Sets `MustChangePassword` and deletes the refresh tokens |
+
+A disabled rider keeps his orders. The leader moves them to another rider.
+
+### 4.4 Data
+
+| Table | Columns |
+|---|---|
+| `Places` | `Id` (0 to 14, set by the seeder, not an identity column: the graph uses it as a matrix index), `Name` |
+| `Roads` | `Id`, `FromPlaceId`, `ToPlaceId`, `Km` |
+| `Customers` | `Id`, `Name`, `Phone` (unique index), `PlaceId`, `Address` |
+| `Orders` | `Id`, `CustomerId`, `PlaceId`, `Address`, `Description`, `Price`, `DistanceKm`, `DeliveryFee`, `Prepaid`, `RiderId?`, `TripId?`, `TripStop?`, `CollectedAmount?`, `NotDeliveredReason?`, `CreatedAt`, `DeliveredAt?`, `CancelledAt?`, `RowVersion` |
+| `Trips` | `Id`, `RiderId`, `StartedAt` |
+| `RefreshTokens` | `Id`, `UserId`, `TokenHash` (unique index), `ExpiresAt` |
+
+Plus the Identity tables (`AspNetUsers` with `FullName` and `MustChangePassword`, `AspNetRoles`, `AspNetUserRoles`, and the others Identity creates).
+
+- Place 0 is renamed from `Warehouse` to `Shop`. Every distance and every trip starts there.
+- An order copies the customer's area and address when it is created. Editing the customer later does not change old orders.
+- Times are stored in UTC. "A day" always means a day in Egypt's time (`Africa/Cairo`, falling back to `Egypt Standard Time` on Windows), so the reports are right whatever the server's clock is.
+- `RowVersion` is a SQL Server `rowversion`. If two people change the same order at once, the second save fails and gets 409 "This order was changed by someone else. Reload and try again." This matters because orders carry money.
+- Foreign keys: roads, customers and orders to places; orders to customers; orders and trips to users; orders to trips. Deleting a customer is refused while he has orders, so no cascade is needed.
+- One migration, `InitialCreate`. The database does not exist yet, so nothing moves.
+
+**Seeding** (`DbSeeder`, at every start, each step only when needed): the roles; the map when `Places` is empty (15 places, 22 roads, as in the console version); the first leader; and, when `SeedDemoData` is true and there are no customers, the 7 demo customers of the console version, with fake phones `01000000000` to `01000000006` and made-up addresses, each with one new order.
+
+### 4.5 Orders
+
+**Status** is not a column. It is worked out from the others, so it can never disagree with them:
+
+| Status | When |
+|---|---|
+| `Cancelled` | `CancelledAt` is set |
+| `Delivered` | `DeliveredAt` is set |
+| `WithRider` | `RiderId` is set |
+| `New` | otherwise. If `NotDeliveredReason` is set, the order was sent back by a rider and the reason is shown |
+
+**Rules**, as methods on `Order`. Each one throws a 409 `AppError` when the order is in the wrong state, so the controllers only load, call and save:
+
+| Method | Allowed from | Effect |
+|---|---|---|
+| `Assign(riderId)` | `New`, `WithRider` | Sets the rider; clears `TripId`, `TripStop` and `NotDeliveredReason` |
+| `Cancel(now)` | `New`, `WithRider` | Sets `CancelledAt`; clears the trip |
+| `Deliver(amount, now)` | `WithRider` | Sets `DeliveredAt` and `CollectedAmount`. A prepaid order always stores 0 |
+| `SendBack(reason)` | `WithRider` | Clears the rider and the trip, sets `NotDeliveredReason`, so it is `New` again |
+| `Undeliver()` | `Delivered` | The leader's fix: clears `DeliveredAt` and `CollectedAmount`, back to `WithRider` with the same rider |
+| `FixAmount(amount)` | `Delivered` | The leader's fix for a wrong amount |
+| `Edit(...)` | `New`, `WithRider` | Area, address, description, price, fee, prepaid. A new area means a new distance and fee, and the order leaves its trip |
+| delete | anything but `Delivered` | Removes the row |
+
+The controller adds what the entity cannot know: the rider must be an active user in the `Rider` role; a rider may only touch his own orders.
+
+**Endpoints** (`/api/v1/orders`, leader only):
+
+| Method and path | Body or query | Returns |
+|---|---|---|
+| `GET /orders` | `?date=YYYY-MM-DD` (default today), `status`, `riderId` | Orders created that day, newest first |
+| `GET /orders/open` | — | Every `New` and `WithRider` order, whatever its date, sorted by area then age. Used by the assign page |
+| `GET /orders/quote` | `?placeId=` | `{distanceKm, deliveryFee}`, for the order form. 400 for an unknown area, 409 when the shop has no road to it |
+| `POST /orders` | `{customerId}` or `{newCustomer: {name, phone, placeId, address}}`, plus `{placeId?, address?, description, price, deliveryFee?, prepaid}` | 201 with the order. A new customer and his order are saved together. Area and address default to the customer's; the fee defaults to the formula. 409 when a new customer's phone already exists |
+| `PUT /orders/{id}` | the editable fields | The order |
+| `DELETE /orders/{id}` | — | 204 |
+| `POST /orders/assign` | `{orderIds: [1 to 50], riderId}` | 204. All or nothing: if one order cannot be assigned, none is |
+| `POST /orders/{id}/cancel` | — | The order |
+| `POST /orders/{id}/undeliver` | — | The order |
+| `PUT /orders/{id}/amount` | `{collectedAmount}` | The order |
+
+**An order** in every answer: `{ id, createdAt, status, customer: {id, name, phone}, placeId, placeName, address, description, price, deliveryFee, total, distanceKm, prepaid, rider: {id, name} | null, collectedAmount, deliveredAt, cancelledAt, notDeliveredReason, tripStop }`. `total` is price plus fee.
+
+### 4.6 Customers
+
+`/api/v1/customers`, leader only.
+
+| Method and path | Body or query | Returns |
+|---|---|---|
+| `GET /customers` | `?search=` | Customers whose name contains it or whose phone starts with it, A to Z, at most 100 |
+| `GET /customers/by-phone` | `?phone=` | One customer with his order count, or 404. Used by the order form |
+| `POST /customers` | `{name, phone, placeId, address}` | 201. 409 when the phone exists |
+| `PUT /customers/{id}` | the same | The customer. 409 when the new phone belongs to someone else |
+| `DELETE /customers/{id}` | — | 204. 409 "This customer has orders, so he cannot be deleted." when he has any |
+
+Phones are stored as digits only: spaces, dashes and a leading `+` are removed before saving and searching.
+
+### 4.7 The rider (`MyController`)
+
+`/api/v1/my`, rider only. Every query filters on the logged-in rider's id, so another rider's order answers 404, never 403, and gives nothing away.
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `GET /my/trip` | — | `{ trip, waiting }`, below |
+| `POST /my/trip` | — | Starts a trip (section 5). 409 "You have no orders to deliver." when there are none |
+| `POST /my/orders/{id}/deliver` | `{collectedAmount}` | The order |
+| `POST /my/orders/{id}/not-delivered` | `{reason}` | 204 |
+| `GET /my/history` | — | `[{ date, orders, collected }]`: every delivered order of his, newest day first |
+
+`GET /my/trip`:
+- `trip` is his latest trip, as long as it still has an order that is `WithRider`; otherwise null. It holds `{ id, startedAt, stops: [{ number, placeId, placeName, done, orders }], legs, totalKm }`. Delivered orders stay in their stop, marked done, so the stop numbers never move during the trip. Orders that left the trip (moved, cancelled, sent back) are not shown, and a stop left with none is skipped.
+- `waiting` holds his `WithRider` orders that are not in that trip: the ones handed to him while he was out, or all of them when there is no trip.
+
+`ponytail:` `GET /my/history` returns everything. A shop with a few thousand deliveries per rider is fine; page it by month when it is not.
+
+### 4.8 Map and reports
+
+`/api/v1/map`:
+
+| Method and path | Who | Returns |
+|---|---|---|
+| `GET /map` | Leader and rider (the trip page draws it) | `{ places, roads, order, size, maxEdges, density, densityKind }` |
+| `GET /map/route?from=&to=` | Leader | `{ places: [id, ...], distanceKm }`. 400 for an unknown area, 409 when there is no road between them |
+| `GET /map/network` | Leader | `{ prim: {roads, totalKm}, kruskal: {roads, totalKm} }`, Prim starting from the shop |
+
+`/api/v1/reports`, leader only:
 
 | Method and path | Returns |
 |---|---|
-| `GET /map` | `{ places: [{id, name}], roads: [{from, to, km}], order, size, maxEdges, density, densityKind }` |
-| `GET /map/route?from=&to=` | `{ places: [id, ...], distanceKm }`. 400 when a place does not exist, 404 when there is no route |
-| `GET /map/network` | `{ prim: {roads, totalKm}, kruskal: {roads, totalKm} }`, Prim starting from the shop |
+| `GET /reports/today` | `{ waiting, sentBack, withRiders, deliveredToday, riders: [{ id, name, inHand, delivered, collected }] }`. `waiting` counts every `New` order and `sentBack` the ones among them with a reason. Riders are the active ones |
+| `GET /reports/riders?date=` | `[{ id, name, delivered, collected }]` for that day; every rider who delivered that day, disabled or not |
+| `GET /reports/daily-sales?from=&to=` | `[{ date, orders, sales }]`, one row per day including empty days. `sales` is price plus fee of the orders delivered that day, prepaid ones included. Default: the last 30 days. At most 366 days |
 
-**CustomersController**
+### 4.9 Errors and input limits
 
-| Method and path | Returns |
+Errors are ProblemDetails, as in HHMS: `AppError(status, title, detail)` thrown anywhere becomes `{status, title, detail}`. The frontend shows `detail` in a toast. 400 bad input, 401 not logged in, 403 not allowed, 404 not found, 409 conflict or wrong state. A rejected request never changes the database.
+
+| Field | Rule |
 |---|---|
-| `GET /customers` | Every customer A to Z (in-order walk of the AVL tree): `[{id, name, phone, placeId, placeName}]` |
-| `GET /customers/search?name=` | One customer (AVL search, any letter case), or 404 |
-| `POST /customers` | Body `{name, phone, placeId}`. 201 with the customer, 400 on bad input, 409 when the name exists |
-| `GET /customers/tree` | `{ count, height, balanced, first }` |
+| Person name (customer or user) | Trimmed, 2 to 60 characters |
+| Email | A valid address, at most 100 characters |
+| Password | Identity's rules (section 4.1) |
+| Phone | After cleaning, 7 to 15 digits |
+| Address | Trimmed, 3 to 200 characters |
+| Description | Trimmed, 1 to 200 characters |
+| Price | Whole EGP, 0 to 100,000 |
+| Delivery fee | Whole EGP, 0 to 10,000 |
+| Collected amount | Whole EGP, 0 to 200,000 |
+| Not-delivered reason | Trimmed, 3 to 200 characters |
+| Area | An existing place id, 0 to 14 |
+| Dates | `YYYY-MM-DD`; a range has `from` ≤ `to` and at most 366 days |
+| Assign | 1 to 50 order ids; repeats count once |
 
-**OrdersController**
+## 5. The rider's trip
 
-| Method and path | Returns |
-|---|---|
-| `GET /orders` | Every order, newest first (sorted by id with our merge sort) |
-| `POST /orders` | Body `{customerName, placeId?, price}`. The customer is found by name in the AVL tree. `placeId` defaults to the customer's place. Distance by Dijkstra from the shop, fee from the settings. 201 with the order view, 400 on bad input, 404 when the customer does not exist |
-| `GET /orders/{id}` | `{ order, slot, tableSize }`, or 404 |
-| `GET /orders/table` | `{ tableSize, count, slots: [[id, ...], ...] }` |
+**Starting a trip** (`POST /my/trip`), pressed by the rider at the shop:
 
-**ReportsController**
+1. Take all his `WithRider` orders. Their areas are the stops; several orders to one area make one stop. Orders to the shop's own area (place 0) make stop 0, delivered first as he leaves, at 0 km.
+2. `TripPlanner.Plan(graph, shop, places)`:
+   1. **Distances:** Dijkstra from the shop and from every stop gives the shortest distance and road between every pair.
+   2. **Tree:** a small complete graph on the shop and the stops, weighted by those distances; Prim from the shop gives its minimum spanning tree.
+   3. **Order:** walk the tree in preorder from the shop (a stop, then its children in the order Prim added them), then go back to the shop.
+3. Save a new `Trip`, and on each order its `TripId` and the `TripStop` number of its area. Orders from an older trip of his that were still out are moved into this one.
 
-| Method and path | Returns |
-|---|---|
-| `GET /reports?by=price\|distance&algorithm=selection\|bubble\|insertion\|merge\|quick` | `{ orders: [order view], algorithm, comparisons }`. 400 on an unknown value |
+**Showing a trip** (`GET /my/trip`) rebuilds the legs from the saved stop numbers: shop → stop 1 → … → last stop → shop, each leg's road from Dijkstra's `prev` array. The order was fixed when the trip started, so it does not change while the rider is out. If it were worked out again on every visit it would start from the shop each time and could reorder the stops half-way through.
 
-**TripsController**
+**Guarantee:** the trip is never longer than twice the best possible round trip through the same stops. The spanning tree is shorter than the best round trip; the preorder walk follows each tree edge at most twice; and skipping stops already visited never makes it longer, because shortest-path distances obey the triangle inequality. This is the classic spanning-tree method for the travelling salesman problem.
 
-| Method and path | Returns |
-|---|---|
-| `POST /trips` | Body `{orderIds: [...]}`. Returns `{ stops: [{placeId, placeName, orderIds}], legs: [{from, to, places: [id, ...], km}], totalKm, treeEdges: [{from, to, km}] }`. 400 when the list is empty, longer than 50, or names an order that does not exist |
-
-### 4.5 Input limits
-
-The site is public with no login, so every input is checked on the server:
-
-- Customer name: trimmed, 2 to 40 characters.
-- Phone: digits only, 7 to 15 of them.
-- Price: whole number from 1 to 100,000 EGP.
-- Place: an existing place id (0 to 14).
-- Trip: 1 to 50 order ids; repeated ids count once.
-
-Bad input gets 400 with a message the frontend shows as a toast. A wrong request never changes the database.
-
-## 5. The rider trip (`TripPlanner.cs`)
-
-Input: the selected orders. Output: the order of stops and the road for each leg.
-
-1. **Stops:** the shop, plus each distinct place of the selected orders. Several orders to one place make one stop. An order to the shop itself joins the shop stop.
-2. **Distances:** run Dijkstra from every stop. This gives the shortest distance, and the road, between every pair of stops.
-3. **Tree:** build a small complete graph on the stops, with those distances as edge weights, and run Prim from the shop. This is the MST of the stops.
-4. **Order of stops:** walk the MST in preorder from the shop (visit a stop, then its children in the order Prim added them). Then return to the shop.
-5. **Legs:** each pair of consecutive stops becomes a leg, with its road rebuilt from Dijkstra's `prev` array. The total is the sum of the legs.
-
-**Guarantee:** the trip is never longer than twice the best possible trip. The MST is shorter than the best round trip, the preorder walk uses each tree edge twice, and skipping already-visited stops never makes it longer, because shortest-path distances obey the triangle inequality. This is the standard MST approximation for the travelling salesman problem.
-
-This gives MST a real job in the project and adds a tree traversal from lecture 1. The same `Graph`, `ShortestPaths` and `Prim` are reused; nothing new is added to them.
+`TripPlanner` returns `TripPlan(List<int> Stops, List<TripLeg> Legs, int TotalKm, List<Edge> Tree)` (not `Trip`, which is the table) with `TripLeg(int From, int To, List<int> Places, int Km)`, and offers `Legs(graph, shop, stops)` for rebuilding a saved trip. It uses the existing `ShortestPaths` and `Prim`; `Graph` gains nothing.
 
 ## 6. Frontend
 
 ### 6.1 Technologies (the same as HHMS)
 
-React 19, TypeScript, Vite, Tailwind 4, `react-router-dom`, TanStack Query, `axios`, Formik and Yup, `sonner`, `lucide-react`, `react-icons`, `clsx` and `tailwind-merge`, Vitest and Testing Library, ESLint and Prettier, npm.
+React 19, TypeScript, Vite, Tailwind 4, `react-router-dom` 7, TanStack Query 5, `axios`, Formik and Yup, `sonner`, `lucide-react`, `react-icons`, `clsx` and `tailwind-merge`, Vitest and Testing Library, ESLint and Prettier, npm. Versions as in HHMS's `package.json`.
 
-Not taken from HHMS: `js-cookie` (used there for login only) and the Lovable integration.
+Not taken: `js-cookie` (the server sets the only cookie) and the Lovable integration.
 
 ### 6.2 Look
 
-- `styles.css` copied from HHMS: the same colours, font and radius.
-- UI pieces copied from HHMS: `button`, `input`, `label`, `skeleton`, `sonner`, and `cn()`.
-- The layout follows HHMS's `shell.tsx`: a sidebar on the left with the brand ("Wassal", truck icon, tagline "Delivery planner for Hurghada shops") and the links, a header on top, white cards. On small screens the sidebar becomes a menu button.
+- `styles.css` copied from HHMS: the same colours, Inter font and radius.
+- UI pieces copied from HHMS: `button`, `input`, `label`, `skeleton`, `sonner`, `cn()`, and from `common.tsx` `PageHeader`, `Panel`, `EmptyState`, `FieldError`, `SubmitButton`.
+- The layout follows HHMS's `shell.tsx`: the brand ("Wassal", a truck icon), links that depend on the role, white cards. On a phone the sidebar becomes HHMS's menu button and side menu, for the rider and the leader alike.
+- Small windows (deliver, not delivered, confirm delete) use the browser's own `<dialog>` element.
 - Loading shows skeletons; errors show a toast with the server's message.
 
-### 6.3 Pages
+### 6.3 Login and tokens
 
-| Path | Page | Content |
-|---|---|---|
-| `/` | Map | The drawn map, and four cards: order, size, max edges, density (sparse or dense) |
-| `/route` | Shortest route | "From" and "To" selects, the route coloured on the map, the stops listed, total km |
-| `/network` | Cheapest network | Prim and Kruskal buttons; the chosen tree coloured on the map; both totals side by side |
-| `/customers` | Customers | Tree info cards, a search box, the A to Z table, and an "Add customer" form |
-| `/orders` | Orders | New order form (customer select, place filled from the customer's home, price; shows the distance and fee after saving), find by number (shows the slot, for example `slot 3 = 25 % 11`), and the hash table: 11 rows with the order numbers chained in each |
-| `/reports` | Reports | Sort by price or distance, one of five algorithms; the sorted table and the number of comparisons |
-| `/trip` | Rider trip | Orders with checkboxes and a "Plan trip" button; the map with numbered stops and each leg coloured; the stop list with order numbers and total km; a switch that shows the MST of the stops as dashed lines |
+- `src/lib/api.ts`: one `axios` instance with base URL `/api/v1` and `withCredentials`. It keeps the access token in a module variable and adds it to each request.
+- On a 401 it calls `POST /auth/refresh` once and repeats the request. Requests that fail together share one refresh call. If the refresh fails, it goes to `/login`.
+- On page load the app calls `/auth/refresh` first, so a rider whose cookie is still good lands straight on his trip.
+- `src/lib/auth.tsx`: the user, `login`, `logout`. Routes check the role. A user with `mustChangePassword` can only reach `/change-password`.
 
-### 6.4 The map
+### 6.4 Pages
 
-- One component, `CityMap`, drawn with plain SVG and no library. It takes the places, the roads, and what to highlight (roads, stops with numbers, dashed extra lines). It scales with the screen through `viewBox`.
-- Each place's position on the drawing is a constant in `src/lib/map-layout.ts`, laid out roughly like Hurghada from north (El Gouna) to south (Makadi). It is a diagram, not a real map, in the same way the distances are approximate.
+**Everyone**
+
+| Path | Page |
+|---|---|
+| `/login` | Email and password |
+| `/change-password` | Current and new password. Forced on first login |
+| `/` | Goes to `/trip` for a rider and `/today` for a leader |
+
+**Rider** (phone first)
+
+| Path | Page |
+|---|---|
+| `/trip` | **Next stop** at the top in large type: customer name, address, area, the orders there (description, total, or "Prepaid"), a call button (`tel:`), a Google Maps button, and "Delivered" and "Not delivered". **The other stops** below, in order, done ones ticked. **Our map** at the bottom with the trip drawn and the stops numbered. With no trip: his orders and a "Start trip" button. Orders handed to him while he is out sit in their own "Waiting for your next trip" box |
+| `/history` | Every delivery, grouped by day, with the day's collected total |
+| `/account` | Name and email, change password, log out |
+
+- "Delivered" opens a window with the total already filled in; he can change it and confirms. For a prepaid order it says "Prepaid: collect nothing" and only asks to confirm.
+- "Not delivered" opens a window where the reason must be written.
+- The Google Maps button opens `https://www.google.com/maps/search/?api=1&query=` with the address, the area and "Hurghada, Egypt".
+
+**Leader** (computer first)
+
+| Path | Page |
+|---|---|
+| `/today` | Four numbers: waiting, sent back, with riders, delivered today. A table of the active riders: orders in hand, delivered today, collected today |
+| `/orders` | A day picker (today by default) and status and rider filters; the orders table with edit, delete, cancel, and the fixes for delivered orders; the reason on sent-back orders. **New order** form: the mobile number first. A known customer fills in his name, area and address; a new one is completed in the same form. The fee appears as soon as the area is known and can be changed. A "Prepaid" box |
+| `/assign` | Every waiting order, sorted by area, with checkboxes; pick a rider; "Assign". The same page moves orders that are already with a rider |
+| `/customers` | Search by name or mobile; add, edit, delete |
+| `/reports` | Rider money for a chosen day; daily sales for a date range (last 30 days by default) |
+| `/map` | Three tabs over the same map: **Map** (order, size, max edges, density, sparse or dense), **Shortest route** (from and to, the route drawn, km), **Cheapest network** (Prim or Kruskal drawn, both totals side by side) |
+| `/accounts` | Accounts table; add a leader or a rider with a first password; disable, enable, set a new password |
+
+### 6.5 The map
+
+- One component, `CityMap`, plain SVG, no library. It takes the places, the roads, and what to highlight: roads, numbered stops, done stops greyed. It scales with the screen through `viewBox`.
+- Each area's position is a constant in `src/lib/map-layout.ts`, roughly like Hurghada from El Gouna in the north to Makadi in the south, with the Red Sea on the east. It is a diagram, not a real map, just as the distances are approximate.
 - The shop is drawn in a different colour.
 
-### 6.5 Talking to the API
+### 6.6 Refresh and install
 
-- One `axios` instance with base URL `/api/v1`. It turns a ProblemDetails error into its `detail` message.
-- In development, Vite forwards `/api` to the backend, so no CORS setup is needed. Online, both are on one site.
+- TanStack Query refetches every 30 seconds and when the window gets focus again (its built-in `refetchInterval` and `refetchOnWindowFocus`).
+- A small toast says "New order for you" when the rider's orders gain one, and "An order was sent back" when the leader's sent-back count grows.
+- `public/manifest.webmanifest` with the name, the theme colour, `display: standalone` and 192 and 512 px icons, so the phone can add Wassal to its home screen. No service worker, so nothing works offline.
 
 ## 7. Deploy
 
 `deploy/deploy.ps1`, built from HHMS's `deploy/deploy-api.ps1`:
 
 1. `dotnet publish backend -c Release` into a temp folder.
-2. `npm ci` (if needed) and `npm run build` in `frontend/`, then copy `dist/` into the publish folder's `wwwroot/`.
+2. `npm ci` if needed and `npm run build` in `frontend/`, then copy `dist/` into the publish folder's `wwwroot/`.
 3. `-BuildOnly` stops here, to try the site locally.
-4. Writes `appsettings.Production.json` into the publish folder with the connection string and `MigrateDatabaseOnStartup: true`, as HHMS does.
-5. Web Deploy (`msdeploy`, already installed on this machine for HHMS) with the `.publishsettings` file from the MonsterASP panel, with `AppOffline`, as in HHMS.
+4. Write `appsettings.Production.json` into the publish folder from `deploy/api-settings.json`: the connection string, `Jwt:Key`, `FirstLeader:*` and `MigrateDatabaseOnStartup: true`.
+5. Web Deploy (`msdeploy`, already on this machine for HHMS) with the `.publishsettings` file from the MonsterASP panel and `AppOffline`, as in HHMS.
 
-Two files sit next to the script and are never shared: `deploy/api-settings.json` (the MonsterASP database connection string, which holds a password) and the `.publishsettings` file (also a password). Unlike HHMS there is no JWT key. Both must be left out of any copy of the project that is handed in or sent around.
+`deploy/api-settings.json` and `*.publishsettings` hold passwords. `.gitignore` keeps them, `bin/`, `obj/`, `node_modules/`, `dist/` and `appsettings.Production.json` out of git, and they are never handed in or sent around.
 
-On its first start online the app runs the migration, then fills in the map, 7 demo customers and 7 demo orders.
+On its first start online the app runs the migration, then adds the roles, the map, the first leader and the demo data.
 
 ## 8. Testing
 
-- **Backend self-test** (`dotnet run -- --test`): the 36 current checks, plus the ones below. The database checks never touch the shared MonsterASP database. They run in a throwaway database (`Wassal_SelfTest_<random>`), created by the migration and dropped at the end, on the SQL Server named by `ConnectionStrings:SelfTest` (default `Server=.`, the one on Seif's machine). On a machine without SQL Server those checks print that they were skipped and why, and every other check still runs.
-  - `DeliveryService`: a duplicate name is refused; an order gets the right distance and fee; bad price, name, phone and place are refused without writing anything.
-  - Trip, by hand: a small map where the stop order and the total are worked out on paper.
-  - Trip, against brute force: on the seeded map, 30 random sets of 2 to 6 places; try every possible order of stops, and check our trip is at least the best and at most twice the best.
-- **Frontend** (Vitest): the helper that turns a route into highlighted roads, and the Yup rules of both forms.
-- **In the browser:** run both locally and go through all 7 pages; after the deploy, the same on the live link.
+- **Backend self-test** (`dotnet run -- --test` in `backend/`), no database needed:
+  - The graph checks of the console self-test (density, Dijkstra, Prim and Kruskal both 14 roads and 76 km, shop to Makadi 41 km). The AVL, hash table and sorting checks go with their code.
+  - Fee formula.
+  - Status and every order rule of section 4.5: each allowed move, each refused move, and that a prepaid order stores 0.
+  - The Cairo day: an order at 23:30 Cairo time on a given day counts for that day, not the next.
+  - Trip, worked by hand: roads S-A 2, A-B 2, B-C 3, S-C 5, places [3, 1, 2, 1] give stops S, A, B, C, 12 km, and a last leg [3, 0].
+  - Trip against brute force: on the seeded map, 30 random sets of 2 to 6 areas; try every order of stops and check our trip is at least the best and at most twice the best.
+- **Frontend** (Vitest): the refresh logic (two requests that fail together cause one refresh), the Yup rules of each form, and the helper that turns a route into highlighted roads.
+- **In the browser, locally then on the live link**, with one leader and two riders:
+  - First login forces a password change.
+  - The leader adds an order for a known phone and one for a new customer, and sees the fee.
+  - Assigning, starting a trip, and the stop order on the map.
+  - Delivering cash and prepaid orders, and "not delivered" coming back with its reason.
+  - Cancelling, the leader's fixes, the reports.
+  - A rider cannot open the leader's pages, and gets 404 on another rider's order.
+  - A disabled rider is logged out within 15 minutes.
+  - Closing and reopening the phone browser keeps the rider logged in.
+  - Adding to the home screen.
 
 ## 9. Documents
 
-- `SRS.md`: the new story and user, the web interface, FR8 (delivery fee) and FR9 (rider trip), how to run it, the code map with the controllers and the frontend, and density and the five sorts marked as comparison mode. The graphical interface leaves "out of scope". `SRS.pdf` is made again from it.
-- `PROGRESS.md`: updated as each part lands.
+- `SRS.md` rewritten for Wassal: the shop and its two users, the requirements of this design, the structures that remain and why, the database (which now searches and sorts), the code map for the team, how to run it. `SRS.pdf` made again from it.
+- `PROGRESS.md` updated as each part lands.
 
 ## 10. Out of scope
 
-- Login and accounts.
-- Order status (delivered or not) and order dates. Add them when a real shop uses the app.
-- More than one rider per trip.
-- Editing or deleting customers and orders.
-- Arabic UI. Real coordinates and real distances.
-- Open addressing, counting sort, growing the hash table (unchanged from the SRS).
+- Push notifications and offline use. Riders' live location.
+- Handing money over and settling it with the leader: the leader sees each rider's total only.
+- An item catalogue; an order is a description and a price.
+- A customer-facing app, sign-up, and mail of any kind (including "forgot password": the leader sets a new one).
+- More than one shop; more than one rider per order.
+- Arabic UI; real coordinates and real road distances.
+- Refresh-token reuse detection beyond rotation (section 4.3).
 
 ## 11. Open items and risks
 
-- **Needs Seif:** a new site on MonsterASP (`wassal` if the name is free) with its `.publishsettings` file in `deploy/`, and a new SQL Server database there with its connection string in `deploy/api-settings.json`.
-- **Risk: the MonsterASP plan.** HHMS already uses one site and one database on the account. If the plan allows only one of each, Wassal needs another account or a paid plan. Seif checks this in the panel first.
-- **Development writes are real.** Every customer or order a teammate adds while trying the app goes into the shared database and appears on the live site after its next restart. Fine for a course project; give the team a way to clear it only if it becomes a problem.
-- **The password reaches every teammate.** Seif sends the connection string to each one himself, and it lives only in their user secrets.
-- **No git:** the folder has no version control. Not needed for the deploy; worth adding before the team edits the code.
+- **Needs Seif:** a new site on MonsterASP (`wassal` if free) with its `.publishsettings` in `deploy/`, and a new SQL Server database there. Its connection string, a `Jwt:Key` and the first leader's name, email and password go in `deploy/api-settings.json`.
+- **Risk: the MonsterASP plan.** HHMS already uses a site and a database on the account. If the plan allows only one of each, Wassal needs another account or a paid plan.
+- **Development writes are real.** Every order, account or delivery a teammate makes while trying the app goes into the shared database and shows on the live site at once. Fine for a course project with no real shop yet.
+- **The connection string reaches every teammate.** Seif sends it to each one himself; it lives only in their user secrets.
+- **Course coverage is smaller.** Lectures 4 and 6 are covered in full; lecture 1 only through the preorder walk; lectures 2, 3 and 5 are gone. Seif chose this knowingly. If the grade counts topics, this may cost marks.

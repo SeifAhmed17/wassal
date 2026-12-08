@@ -4,107 +4,99 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-07 (tenth update): the design changed a lot after the design file was written. Nothing built yet._
+_2026-12-08 (fourteenth update): the web app is finished and pushed to GitHub (branch `wassal-web`), with pull request #1 open into `main` for review: https://github.com/SeifAhmed17/wassal/pull/1. Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
 
-- **Database rule dropped** (Seif: "نشيلها"). The database now searches and sorts, so every page shows fresh data, even with several copies of the app running.
-- **AVL tree and hash table removed** (Seif: "نشيلهم خالص"). Lectures 2 and 5 are no longer covered. The "must include a tree" requirement is now met by the minimum spanning tree and its preorder walk in the rider's trip.
-- **Login added. The app is now mainly for the riders, on their phones.** There are two kinds of user:
-  - Leader (the riders' team leader; Seif's idea, called "employee" before): customers, orders, assigning orders to riders, creating accounts, and each rider's collected total for today.
-  - Rider: his own orders and trip, marking an order delivered, and recording the money he collected.
-- **Accounts:**
-  - Login is by email and password. Seif changed this from mobile number; the email is only a login name, and no mail is ever sent.
-  - There is no sign-up. The leader creates every account; the first leader account comes from the server settings.
-  - A new account must change its password at first login. The leader can disable an account and can reset a forgotten password.
-- **Staying logged in** (Seif asked for longer than 12 hours, with a refresh token):
-  - Both lengths are server settings, so they change without touching code (Seif): `Auth:AccessTokenMinutes` (default 15) and `Auth:RefreshTokenDays` (default 7).
-  - The access token lasts 15 minutes and lives only in the page's memory.
-  - The refresh token lasts 7 days and is renewed on every use, so a rider who works at least once a week never types his password again.
-  - The refresh token sits in an HttpOnly cookie that page scripts cannot read. The server keeps only its hash. Logging out, a disabled account, or a password reset or change ends it.
-  - `js-cookie` is no longer needed.
-  - Known limit: a disabled account keeps working for at most 15 minutes, until its access token runs out.
-- **Part 2 (data and rules) decided in an interview, at Seif's request:**
-  - Customers: a customer is identified by mobile number, which must be unique; names may repeat. A customer has an area (one of the 15) and a written address (street, building, floor) for the rider.
-  - Orders: a written description ("2 pizza + Pepsi") and a price, with no item list.
-  - Payment: cash to the rider, or paid in advance (InstaPay, for example). A prepaid order covers the goods and the delivery fee, so the rider collects nothing.
-  - Delivery fee: the formula fills it in, and the leader can change it on a given order, for example to zero for free delivery.
-  - Assignment: the leader assigns orders after creating them, on a separate screen, and can move an order to another rider until it is delivered.
-  - Cancelling: the leader can cancel any undelivered order. The rider can mark an order "not delivered" with a reason, and it goes back to the leader to assign again or cancel.
-  - Mistakes: only the leader fixes a wrong "delivered" mark or a wrong amount.
-  - Editing: the leader edits customers and undelivered orders and can delete them. A customer with orders cannot be deleted; the server refuses and says why.
-  - Trip: fixed when the rider presses "Start trip" at the shop, and kept until he finishes it. Orders assigned while he is out wait for the next trip.
-  - Rider sees: the customer's name, mobile (tap to call) and address, plus everything he has ever delivered.
-  - Leader sees: each rider's deliveries and collected total for any chosen day (today by default), and daily sales from one date to another (the last 30 days by default).
-  - **Sorting removed** (Seif: "نشيلها خالص"). The five sorting algorithms and the comparison report go. Kruskal uses .NET's own sort for its edges instead of our merge sort.
-- **Part 3 (pages) decided in an interview:**
-  - Rider, on the phone, with a side menu like HHMS:
-    - Trip (first page): the next stop in large type with name, address, a call button, a Google Maps button, and "Delivered" and "Not delivered". The other stops sit below it, then our SVG map with the numbered trip. With no trip, it shows his orders and the "Start trip" button.
-    - "Delivered" opens a small window with the amount already filled in. A prepaid order says to collect nothing.
-    - History: everything he has delivered. Account: password and log out.
-  - Leader, on a computer with a sidebar like HHMS, and still usable on a phone:
-    - Today (first page): counts of orders waiting, with riders, delivered and sent back, plus each rider's orders in hand and money today.
-    - Orders: the new-order form starts from the customer's mobile. A known customer fills in by himself, and a new one is completed in the same form.
-    - Assign: tick several waiting orders, sorted by area, and pick one rider.
-    - Customers, Reports (rider money for a chosen day, daily sales) and Accounts.
-    - Map: one page with three tabs: the map and its density, the shortest route, and the cheapest network.
-  - All pages: English (Seif kept it). Installable on the phone's home screen, with no offline mode. Pages refresh by themselves every 30 seconds and when the rider comes back to the app.
-- **The design file is out of date.** The design is being presented again in three parts:
-  1. Accounts and login: revised with Seif's four comments (email, refresh token, leader, token lengths in settings). He had no further comments.
-  2. Data, API and rules: decided in the interview above. Seif approved the summary.
-  3. Pages: decided in the interview above. The summary waits for Seif's OK.
+- **Deploy script written**: `deploy/deploy.ps1` builds the API and the app together and publishes them to MonsterASP with Web Deploy.
+  - Tried with `-BuildOnly`: the built site ran on this machine and served the app, the icons and the API.
+  - The production settings it writes (database, JWT key) are deleted after the publish, even when the publish fails. Nothing secret is ever committed.
+  - Not tried for real: there is no MonsterASP site yet (see **Needs you** in the Next step below).
+- **SRS brought up to date** with the built code, and the PDF made again. It now says plainly that limiting login attempts is not built, and lists every setup command.
+- **Final review of the whole frontend**: no critical findings, one important. Fixed:
+  - **Important:** a dropped connection or a server error while renewing the login logged the user out. Now only a real "session ended" answer does. If the server can't be reached when the page opens, it says "Can't reach Wassal" with a Try again button, and keeps the page the user was on.
+  - Two tabs renewing the login at the same moment no longer knock each other out.
+  - Logging out with no connection keeps the session and says so, instead of pretending.
+  - The leader's password boxes are not kept in memory after use.
+  - Action buttons wrap instead of spilling out of the table. "Waiting" on Today now says it includes sent-back orders.
+  - The new-order fee clears while a new quote is coming. A dialog no longer closes when a drag ends outside it.
+  - After a refused change, the page reloads its data so it shows the truth.
+  - A new version of the site reaches users on their next visit: the page itself is never cached, only the versioned files are.
+- **Checked:** `npm run check` passes all 26 tests; the backend self-test passes; every fix above was seen in the browser.
+- **Left for later, on purpose:** the app downloads as one 574 kB file (about 175 kB compressed). Fine for now; split the leader pages out if riders on slow data complain.
 
-  The file gets rewritten after part 3.
+### Thirteenth update (2026-12-08): the frontend
 
-_Earlier, 2026-12-07 (ninth update): the project becomes an online web app with a real user. Design written, nothing built yet._
+- **Frontend built**, in `frontend/` (React, TypeScript, Tailwind, the HHMS look). Each of the 15 build steps was written by a fresh helper, then checked by a separate reviewer:
+  - Rider pages for the phone: login, the forced password change, My Trip with the map, Delivered / Not delivered, History, Account.
+  - Leader pages: Today, Orders (add, edit, cancel, undo delivered, fix amount), Assign (grouped by area), Customers, Reports, Accounts, the Map (shortest route, Prim and Kruskal).
+  - Toasts when something changes: "New order for you" for a rider, "An order was sent back" for the leader. The pages refresh every 30 seconds and when the window regains focus.
+  - App icon and manifest, so a rider can add Wassal to the phone's home screen.
+- **Fixed after review:**
+  - Assign page: an order delivered or cancelled while it was ticked was still sent, and the server then refused the whole batch. It is now dropped from the selection.
+  - New order: a slow fee quote could overwrite a newer one, and a failed quote left the old fee showing.
+- **Checked:**
+  - `npm run check`: 25 tests pass, with no lint or type errors.
+  - The production build contains no server address and stores no login token.
+- **Walked through in the browser** (riders at phone size, 375 × 812), against the local API. Every step worked:
+  - Two new riders added, and each was forced to change the password at first login.
+  - New order for a known mobile: the details filled in, with a 21 EGP fee for 3 km. New order for an unknown mobile: the customer was saved with the order.
+  - Orders assigned in three areas, then one moved to the other rider.
+  - The trip: the next stop shown large, the map's numbers matching the list, the route drawn, 82 km in all.
+  - A cash delivery with the amount changed once. A prepaid delivery: "collect nothing".
+  - "Not delivered" with a reason: the leader got the toast and saw the reason on Assign and Orders.
+  - Cancel, Undo delivered and Fix amount. Today and Reports agreed with what was done (765 EGP collected, 966 EGP in sales).
+  - A rider opening a leader page is refused. A disabled rider is logged out on reload.
+  - Map: Shop to Makadi 41 km; Prim and Kruskal both 76 km with 14 roads.
+- **Not seen directly:**
+  - The first leader's own first login: that password was already changed during the backend checks. The same rule was seen for the new riders.
+  - The 15-minute logout without a reload.
+  - Closing the browser: the login cookie lasts 7 days and full reloads kept the session, but the browser was not actually closed.
 
-- **New direction, decided by Seif:** a web app, online on MonsterASP like HHMS, with the same frontend technologies as HHMS and ASP.NET Core controllers.
-- **Real user:** a shop in Hurghada that delivers (pharmacy, restaurant, supermarket). Two new features give the structures real jobs:
-  - The delivery fee is worked out from the shortest distance.
-  - The rider's trip is planned with Dijkstra, Prim and a preorder walk, and is never longer than twice the best trip.
-- **Other decisions:**
-  - Only the map is drawn.
-  - The console menu goes away, and `--test` stays.
-  - The database moves to SQL Server with Entity Framework Core, like HHMS. It still only stores data: no `Where` and no `OrderBy`.
-  - There is one database on MonsterASP for everyone, including teammates while they develop. The connection string lives in each machine's user secrets, never in a file.
-  - There is no login.
-  - The UI is in English.
-- **New name, chosen by Seif: Wassal** (وصّل), replacing "Hurghada Delivery". It goes on the site, the code namespace, the SRS and the address (`wassal.runasp.net` if it is free).
-- **Design file:** `docs/superpowers/specs/2026-12-07-web-app-design.md`, waiting for Seif to read it. Building starts after he approves.
+### Twelfth update (2026-12-08): the backend
 
-_Earlier, 2026-12-07 (eighth update): a check-up only. No code or documents changed._
-
-- Nothing has been edited since 2026-11-27. The only later activity is a package restore on 2026-11-28 that touched `obj/` and changed no code.
-- Checked again today: the build has 0 warnings and 0 errors, and all 36 self-test checks pass.
-- The real menu, run with scripted input in a temp folder, still gives the same results: density 0.21 (sparse), Warehouse to Makadi is 41 km, Prim and Kruskal both give 14 roads and 76 km, the tree holds 7 customers at height 3 and is balanced, and quick sort orders the 7 orders by price in 13 comparisons. An unknown place and a wrong menu choice show a message instead of crashing.
-- Still open after 10 days: Seif has not read the SRS, has not run the program himself, and has not confirmed the deadline, team size or deliverables.
-
-_Earlier, 2026-11-27 (seventh update):_
-
-- Made `SRS.pdf` from `SRS.md` at Seif's request: 4 pages, A4, each page ends at a section boundary.
-- `SRS.md` stays the source. If it changes, the PDF has to be made again.
-
-_Earlier, 2026-11-27 (sixth update):_
-
-- Wrote `SRS.md`, a short requirements document for the rest of the team: what the program does (FR1 to FR7), which structure does what and why, the database rule, what is out of scope, and a four-area split of the code.
-- It is in English. Not yet read or approved by Seif.
-
-_Earlier, 2026-11-27 (fifth update):_
-
-- Seif chose **C#**. Idea A, "Hurghada Delivery", is now **built and working**.
-- All six features were exercised through the real menu, and the 36-check self-test passes.
-- Saving was confirmed across two separate runs: a customer and an order added in the first run were found in the second.
-- Not done: Seif has not run it himself yet, and nothing exists for the presentation.
-- Still unknown: deadline, team size, what must be handed in.
+- **Backend built**, in `backend/`, on the branch `wassal-web`, pushed to GitHub (`SeifAhmed17/wassal`, branch `wassal-web`; `main` still holds only the console version). Each of the 12 build steps was written by a fresh helper and then checked by a separate reviewer before the next one started:
+  - Login with a refresh token in a cookie, and a forced password change on first login. The leader creates, disables, enables and resets accounts.
+  - The map, the shortest route and the cheapest network. Customers. Orders: quote, add (with a new customer), edit, assign, cancel, delete, and the leader's fixes. The rider's trip, delivering, "not delivered" with a reason, and history. Reports: the leader's day, each rider's money, daily sales.
+  - **Exercised:**
+    - `dotnet run --project backend -- --test` passes every check: the graph, the trip against brute force, every order rule, the fee, and the Cairo day.
+    - `backend/api-check.ps1` passes 42 checks against the running API: money, roles, another rider's order answering 404, refresh-token reuse, disabled accounts.
+- **Final review of the whole backend:** nothing critical or important. It confirmed every field the frontend will read matches the frontend plan. Five small fixes went in after it:
+  - A failed refresh now clears the cookie.
+  - Starting a trip is all or nothing.
+  - A forced password change must pick a new password.
+  - The server refuses to start with a JWT key shorter than 32 bytes.
+  - `api-check.ps1` refuses to run against anything but this machine.
+- **Runs on a local database** `Wassal` on this machine's SQL Server until Seif's MonsterASP database exists. The test accounts (`leader@wassal.test`, `rider1@wassal.test`, `rider2@wassal.test`) live only there.
+- **Left for later, on purpose:**
+  - Limiting repeated login attempts. Recommended before going live; Seif decides.
+  - Two leaders saving the same order from stale screens: the last save wins. The money moves (deliver, cancel, fix) still refuse a stale state.
 
 ## How to run
 
-From `d:\ds-project`:
+The backend, from `d:\ds-project` (needs the .NET 10 SDK and SQL Server):
 
-- `dotnet run` — starts the program
-- `dotnet run -- --test` — runs the self-test
+- **Settings, once per machine:** user secrets in `backend/` (never a file in the repo):
+  - `ConnectionStrings:DefaultConnection`
+  - `Jwt:Key` (at least 32 bytes)
+  - `FirstLeader:Name`, `FirstLeader:Email`, `FirstLeader:Password`
+  The exact commands are in the SRS, section 12.
+- `dotnet ef database update --project backend`: creates the tables. The first start seeds the map, 7 customers, 7 orders and the first leader.
+- `dotnet run --project backend`: the API on `http://localhost:5250`, with Swagger at `/swagger`.
+- `dotnet run --project backend -- --test`: the self-test, which needs no database.
+- `powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail <email> -LeaderPassword <password>`: the end-to-end check, run against the local API only (it adds test riders and orders).
 
-Needs the .NET 10 SDK. The data is saved in `delivery.db`, created in the folder you run from; delete that file to start again from the demo data.
+The frontend, from `d:\ds-project\frontend` (needs Node):
 
-On another machine the first build downloads two NuGet packages (`Microsoft.Data.Sqlite.Core`, `SQLitePCLRaw.bundle_e_sqlite3`). On this machine they were already in the local cache.
+- `npm install`, once.
+- `npm run dev`: the site on `http://localhost:5174`. It passes `/api` to the backend on 5250, so start the backend first.
+- `npm run check`: formatting, lint, types and the 26 tests.
+- `npm run build`: the production files in `frontend/dist`.
+
+The deploy, from `d:\ds-project` (needs the two files Seif keeps out of git in `deploy/`: the MonsterASP `.publishsettings` and `api-settings.json`, copied from `api-settings.example.json`):
+
+- `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1 -BuildOnly`: builds the whole site into `%TEMP%\wassal-site` without publishing. Run it with `dotnet Wassal.dll` from that folder.
+- `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1`: builds and publishes to MonsterASP.
+
+The console version, which predates the web app, is in the first commit on `main` (`38b8332`).
 
 ## The requirement
 
@@ -151,24 +143,42 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] 6. Reports — sort by price or distance with any of five algorithms, shows the number of comparisons
   - [x] SQLite storage — data survives closing and reopening the program
   - [x] Self-test — 36 checks, all pass
-- [~] SRS for the team — `SRS.md` and `SRS.pdf` (4 pages) written, waiting for Seif to read it. Will be rewritten for the web app
+- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `SRS.md` and `SRS.pdf` (13 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Checked against the built code and made again on 2026-12-08
 - [~] Web app (decided 2026-12-07)
-  - [~] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it is presented again in three:
+  - [x] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it was agreed again in three:
     - [x] 1. Accounts and login: email, refresh token, the leader role, token lengths in settings
     - [x] 2. Data, API and rules: decided in an interview with Seif, summary approved
-    - [~] 3. Pages: rider pages for the phone, leader pages. Decided in an interview, the summary waits for Seif's OK
-  - [ ] Design file rewritten. The current file predates login and the removal of the AVL tree and hash table
-  - [ ] Implementation plan
-  - [ ] Backend: move into `backend/`, SQL Server with EF Core and migrations, Identity, JWT and refresh tokens, controllers, Swagger
-  - [ ] Login and accounts: two roles, first leader from the server settings, forced password change, disable, password reset
-  - [ ] Orders: assign, move, cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes
-  - [ ] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history
-  - [ ] Delivery fee (stored with each order, settings in `appsettings.json`)
-  - [ ] Rider trip (`TripPlanner.cs`) and its brute-force check
-  - [ ] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map
-  - [ ] Checked in the browser, locally
+    - [x] 3. Pages: rider pages for the phone, leader pages. Decided in an interview, summary approved
+  - [x] Design file rewritten with all three parts, approved by Seif on 2026-12-07
+  - [x] GitHub repo `SeifAhmed17/wassal` (private), first commit pushed
+  - [x] Implementation plans: backend (13 tasks) and frontend with deploy (18 tasks), checked against the design and against each other
+  - [x] Backend: moved into `backend/`, SQL Server with EF Core and one migration, Identity, JWT and refresh tokens, 7 controllers, Swagger. Exercised by the self-test and `api-check.ps1` (42 checks) on the local database
+  - [x] Login and accounts: two roles, first leader from the server settings, forced password change, disable, password reset. Exercised with curl and `api-check.ps1`
+  - [x] Orders: assign, move, cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes. Every rule in the self-test; the API paths in `api-check.ps1`
+  - [x] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history. Exercised against the API
+  - [x] Delivery fee: 15 + 2 × km, stored with each order, settings in `appsettings.json`. In the self-test; the quote gives 97 for Makadi (41 km)
+  - [x] Rider trip (`TripPlanner.cs`) and its brute-force check: 30 random sets, always between the best and twice the best
+  - [x] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map. 15 steps, each reviewed; 26 tests
+  - [x] Checked in the browser, locally: the full walk-through against the API (see the update above)
+    - [x] Accounts: add riders; forced password change at first login
+    - [x] New order: known mobile fills in, unknown mobile saves the customer; fee and km shown
+    - [x] Assign across areas, move to another rider
+    - [x] Rider trip: next stop, stop numbers on the map, route drawn, km total
+    - [x] Delivered (cash, amount changed), prepaid, stop ticked
+    - [x] Not delivered with a reason; leader toast; reason on Assign and Orders
+    - [x] Cancel, Undo delivered, Fix amount; Today and Reports agree
+    - [x] Rider refused on a leader page; disabled rider logged out on reload
+    - [x] Map: 41 km to Makadi; Prim and Kruskal 76 km, 14 roads
+    - [x] "New order for you" during a trip; the order waits for the next trip
+    - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
+  - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
+  - [x] Pushed to GitHub, branch `wassal-web`
+  - [~] Pull request #1 into `main`, open for review (no CI on the repo): https://github.com/SeifAhmed17/wassal/pull/1
+  - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
+  - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
-  - [ ] SRS rewritten for the web app, PDF made again
+    - [ ] Then: run the deploy, and walk through the live link on a phone (spec section 8)
+  - [x] SRS checked against the built code, PDF made again (13 pages)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
 - [ ] Prepare the demo / presentation
 
@@ -176,16 +186,23 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 | File | What it is |
 |---|---|
-| `Program.cs` | The menu. Every add writes to the database and to the structure together |
-| `Graph.cs` | Adjacency matrix, Dijkstra, Prim, Kruskal, density |
-| `AvlTree.cs` | Customers keyed by name |
-| `HashTable.cs` | Separate chaining. Used three times: orders by number, customers by number, place name to place number |
-| `Sorting.cs` | Selection, bubble, insertion, merge, quick, each counting its comparisons |
-| `Database.cs` | SQLite tables `places`, `roads`, `customers`, `orders`, and the seeded map |
-| `Models.cs` | `Customer`, `Order`, `Edge` |
-| `SelfTest.cs` | The checks behind `--test` |
+| `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
+| `backend/Graph.cs` | Adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version) |
+| `backend/TripPlanner.cs` | The rider's trip: Prim's tree from the shop, walked in preorder |
+| `backend/CityMap.cs` | The map loaded once from the database; the fee quote |
+| `backend/Data/` | Tables (`Entities.cs`, with the order rules), `AppDbContext.cs`, the seed, the migration |
+| `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
+| `backend/SelfTest.cs` | The checks behind `--test` |
+| `backend/api-check.ps1` | End-to-end check against the running API (local only) |
+| `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
+| `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
+| `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
+| `deploy/deploy.ps1` | Builds the API and the app together and publishes them to MonsterASP (`-BuildOnly` to build without publishing) |
+| `deploy/api-settings.example.json` | The shape of the production settings; the real `api-settings.json` stays out of git |
 | `SRS.md` | Requirements document for the team (the source) |
-| `SRS.pdf` | The same document as a 4-page PDF, made from `SRS.md` |
+| `SRS.pdf` | The same document as a 13-page PDF, made from `SRS.md` by `docs/srs/build-pdf.py` |
+| `docs/srs/` | The SRS diagrams and the script that makes the PDF |
+| `docs/superpowers/` | The design and the two build plans |
 
 ## Deliberately left out
 
@@ -199,4 +216,10 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Seif approves the part 3 (pages) summary. Then I rewrite the design file, then the implementation plan, then the build.
+Deploy to MonsterASP and walk through the live link on a phone. This waits on Seif:
+
+- Check whether the MonsterASP plan allows a second site and a second database.
+- Create the `wassal` site and its SQL Server database.
+- Put the site's `.publishsettings` file and `api-settings.json` (from `deploy/api-settings.example.json`) in `d:\ds-project\deploy\`. Both stay out of git.
+- Decide on limiting repeated login attempts before going live.
+- Confirm the deadline, team size and what must be handed in.
