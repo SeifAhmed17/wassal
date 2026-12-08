@@ -62,6 +62,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddSingleton<TokenService>();
 
 // Errors as ProblemDetails
 builder.Services.AddProblemDetails();
