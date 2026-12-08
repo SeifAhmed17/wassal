@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-fifth update): Mohamed Hany's frontend redesign is in `main` (branch `hama`, PR #22, merged by Marwan). It does not build yet, so it is not on the live site._
+_2026-12-08 (thirty-sixth update): the redesign builds again, and the sidebar's bottom holds only Log out, at Seif's request. Merged into `main`, not deployed yet._
+
+- **Build fixed:** the Button's `animatedLabel` now accepts "no label", which the Log out button passes when the sidebar is collapsed. One line in `components/ui/button.tsx`, so every button benefits.
+- **Sidebar bottom:** only Log out, on a computer (open or collapsed) and in the phone menu. "Change password" is still in the account menu at the top right on a computer, and on the rider's Account page.
+  - [!] A leader on a phone has no "Change password" now: the account menu is shown on a computer only.
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - In the browser, against the local API and the local database: the open and collapsed sidebar and the phone menu show only Log out.
+- **[!] Found on this computer:** at 22:20 the local backend's database setting (.NET user secrets) was changed to the live MonsterASP database. Any local run of the backend now reads and changes the shop's real data. Claude did not make that change and has not undone it. Claude's own local runs now point at the local `Wassal` database explicitly. Nothing was written to the live data: the login attempts that reached it were for accounts that exist only locally.
+
+### Thirty-fifth update (2026-12-08): the redesign is in `main`
+
+_Mohamed Hany's frontend redesign is in `main` (branch `hama`, PR #22, merged by Marwan)._
 
 - **What it changes:** 50 frontend files. A new look for every page, a dark mode switch, a `/register` page that tells riders to ask the leader for an account, toasts by `react-toastify` instead of `sonner`, and `react-icons` instead of `lucide-react`. 4 new tests (37 in all). The backend is unchanged.
 - **[!] The build fails:** one type error in `frontend/src/components/app/shell.tsx` line 132 (the Log out button passes `animatedLabel={... undefined ...}`, which the strict settings refuse). `deploy\deploy.ps1` would stop at the build, so nothing can be deployed until it is fixed.
@@ -449,7 +461,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Rider's History shows his orders the leader cancelled (Marwan, 2026-12-08). API check and phone-size browser check
     - [x] A sent-back order shows who sent it back, on Assign and Orders (Borha, 2026-12-08). New column and migration; API check and browser check
     - [x] Both on the live site (deployed 2026-12-08; the database change went through, the served app checked over HTTPS)
-    - [!] Mohamed's redesign (PR #22, in `main`): the build fails on a type error in `shell.tsx` line 132 — waits on a fix, then a look in the browser, then Seif's go-ahead to deploy
+    - [x] Mohamed's redesign builds again (type fix in `button.tsx`), and the sidebar's bottom holds only Log out (Seif, 2026-12-08). Seen locally on computer and phone sizes
+    - [!] Mohamed's redesign on the live site — waits on Seif's go-ahead to deploy
+    - [!] The local backend's database setting points at the live database since 22:20 — waits on Seif to say whether that was meant
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -507,9 +521,10 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Fix the build of Mohamed's redesign (one type error in `shell.tsx`), look at it in the browser against the local API, then deploy it on Seif's word. Meanwhile, walk through the live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
+Put Mohamed's redesign on the live site, then walk through it on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
-- Say whether Claude fixes the type error, or Mohamed does.
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
+- Say whether pointing the local backend at the live database (changed at 22:20) was meant.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
