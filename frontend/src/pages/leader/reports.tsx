@@ -108,7 +108,7 @@ export function ReportsPage() {
                 <span className="flex min-w-0 items-center gap-2">
                   <CalendarDays aria-hidden />
                   <span className="truncate">
-                    {fmtDay(from)} – {fmtDay(to)}
+                    From {fmtDay(from)} – To {fmtDay(to)}
                   </span>
                 </span>
                 <ChevronDown
