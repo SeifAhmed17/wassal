@@ -10,6 +10,8 @@ import { AuthProvider } from "@/lib/auth";
 import { ChangePasswordPage } from "@/pages/change-password";
 import { LoginPage } from "@/pages/login";
 // Page imports
+import { AccountPage } from "@/pages/rider/account";
+import { HistoryPage } from "@/pages/rider/history";
 import { MapPage } from "@/pages/leader/map";
 import { TripPage } from "@/pages/rider/trip";
 
@@ -66,6 +68,8 @@ export function App() {
               }
             >
               <Route path="/trip" element={<TripPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/account" element={<AccountPage />} />
               {/* Rider pages */}
             </Route>
             <Route
