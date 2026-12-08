@@ -4,7 +4,20 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-sixth update): "Delivery management" is gone from every page (Seif)._
+_2026-12-08 (forty-seventh update): dark mode is gone entirely (Seif)._
+
+- **Removed:**
+  - The light/dark switch: in the top bar on a computer and on a phone, on the login page, and on the "page not found" page.
+  - The theme code (`components/app/theme.tsx`), the saved-choice check at start-up, and every dark colour in `styles.css`.
+- **The app is light only.** A browser that had dark mode saved from before now opens light too: the saved choice is simply never read.
+- **Checked:**
+  - `npm run check` passes 37 tests (one lint warning fewer); `npm run build` passes, and the built stylesheet has no dark colours.
+  - In the browser, locally: the login page with an old "dark" choice saved still opens light, with no switch. Signed in as the local test rider: the top bar on a computer has only the sidebar and account buttons, and the phone header has only the menu.
+- [!] **Not on the live site yet** (with "Delivery management" removed, below): waiting for Seif's "go".
+
+### Forty-sixth update (2026-12-08): "Delivery management" is gone from every page
+
+_"Delivery management" is gone from every page (Seif)._
 
 - **Removed in three places:**
   - Under the logo on the login page: now only the W and "Wassal".
@@ -13,7 +26,6 @@ _2026-12-08 (forty-sixth update): "Delivery management" is gone from every page 
 - **Checked:**
   - `npm run check` passes 37 tests; `npm run build` passes, and the built app no longer contains the phrase.
   - In the browser, locally: the top bar and the footer on Today (as the leader), and the login page.
-- [!] **Not on the live site yet:** waiting for Seif's "go".
 
 ### Forty-fifth update (2026-12-08): Seif's customer-address line is committed
 
@@ -598,7 +610,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The new login photo and the sidebar without its tagline on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] The customer's address marked required in `CustomerConfiguration.cs` (Seif's line, committed 2026-12-08). No migration needed; already on the live site
     - [x] No "Delivery management" anywhere: login logo, top bar, footer (Seif, 2026-12-08). Seen locally
-    - [!] That on the live site: waiting for Seif's "go"
+    - [x] Dark mode removed entirely: the switch, the theme code and the dark colours (Seif, 2026-12-08). Seen locally on computer and phone sizes
+    - [!] Both on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)

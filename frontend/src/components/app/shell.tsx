@@ -21,7 +21,6 @@ import type { IconType } from "react-icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LeaderWatcher, RiderWatcher } from "@/components/app/watchers";
-import { ThemeToggle } from "@/components/app/theme";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import type { Me, Role } from "@/lib/types";
@@ -263,11 +262,9 @@ export function Shell() {
             </p>
           </div>
           <div className="hidden items-center gap-3 lg:flex">
-            <ThemeToggle />
             {user && <ProfileMenu user={user} logout={logout} />}
           </div>
           <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
             <Button
               variant="outline"
               size="icon"

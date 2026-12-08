@@ -1,19 +1,17 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
  * Design system definition.
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
- * The :root and .dark blocks define the actual color values using oklch.
+ * The :root block defines the actual color values using oklch.
  * All colors MUST use oklch format.
  *
  * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 1. Add the variable to :root
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
@@ -82,7 +80,7 @@
 }
 
 :root {
-  /* Default to light mode, including native browser controls on dark-mode devices. */
+  /* Light only, including native browser controls on dark-mode devices. */
   color-scheme: light;
   accent-color: var(--primary);
   --radius: 0.75rem;
@@ -140,61 +138,6 @@
   --shadow-sm: 0 1px 2px oklch(0.308 0.057 169.4 / 0.08), 0 1px 1px oklch(0 0 0 / 0.04);
   --shadow-md: 0 4px 12px -2px oklch(0.308 0.057 169.4 / 0.16), 0 2px 6px -1px oklch(0 0 0 / 0.08);
   --shadow-lg: 0 16px 40px -8px oklch(0.308 0.057 169.4 / 0.25), 0 8px 16px -8px oklch(0 0 0 / 0.1);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.18 0.025 165);
-  --foreground: oklch(0.94 0.018 160);
-  --card: oklch(0.235 0.026 165);
-  --card-foreground: oklch(0.94 0.018 160);
-  --popover: oklch(0.255 0.027 165);
-  --popover-foreground: oklch(0.94 0.018 160);
-  --primary: oklch(0.72 0.14 164);
-  --primary-hover: oklch(0.78 0.14 164);
-  --primary-tint: oklch(0.3 0.06 164);
-  --primary-foreground: oklch(0.17 0.03 165);
-  --secondary: oklch(0.28 0.025 165);
-  --secondary-foreground: oklch(0.94 0.018 160);
-  --teal: oklch(0.74 0.12 164);
-  --teal-tint: oklch(0.3 0.06 164);
-  --muted: oklch(0.28 0.025 165);
-  --muted-foreground: oklch(0.72 0.03 162);
-  --fg-secondary: oklch(0.82 0.025 165);
-  --disabled: oklch(0.5 0.025 165);
-  --accent: oklch(0.79 0.18 129);
-  --accent-foreground: oklch(0.18 0.025 165);
-  --destructive: oklch(0.7 0.18 24);
-  --destructive-tint: oklch(0.3 0.08 20);
-  --destructive-border: oklch(0.44 0.1 20);
-  --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.74 0.13 164);
-  --success-tint: oklch(0.29 0.06 164);
-  --success-border: oklch(0.4 0.08 160);
-  --warning: oklch(0.79 0.14 80);
-  --warning-tint: oklch(0.32 0.06 80);
-  --warning-border: oklch(0.46 0.1 80);
-  --info-border: oklch(0.4 0.08 160);
-  --border: oklch(0.35 0.025 165);
-  --border-strong: oklch(0.44 0.03 165);
-  --input: oklch(0.44 0.03 165);
-  --ring: oklch(0.72 0.14 164);
-  --chart-1: oklch(0.72 0.14 164);
-  --chart-2: oklch(0.79 0.18 129);
-  --chart-3: oklch(0.74 0.12 164);
-  --chart-4: oklch(0.72 0.03 162);
-  --chart-5: oklch(0.44 0.03 165);
-  --sidebar: oklch(0.22 0.025 165);
-  --sidebar-foreground: oklch(0.94 0.018 160);
-  --sidebar-primary: oklch(0.72 0.14 164);
-  --sidebar-primary-foreground: oklch(0.17 0.03 165);
-  --sidebar-accent: oklch(0.3 0.06 164);
-  --sidebar-accent-foreground: oklch(0.82 0.025 165);
-  --sidebar-border: oklch(0.35 0.025 165);
-  --sidebar-ring: oklch(0.72 0.14 164);
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.12);
-  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.32), 0 2px 6px -1px oklch(0 0 0 / 0.2);
-  --shadow-lg: 0 16px 40px -8px oklch(0 0 0 / 0.45), 0 8px 16px -8px oklch(0 0 0 / 0.3);
 }
 
 @layer base {
@@ -255,9 +198,6 @@ select {
   background-position: right 0.875rem center;
   background-size: 1rem;
   cursor: pointer;
-}
-.dark select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 @supports (appearance: base-select) {
   select,
