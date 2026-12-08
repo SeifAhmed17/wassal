@@ -37,12 +37,7 @@ export function ReportsPage() {
 
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold">Rider money</h2>
-            <p className="text-sm text-muted-foreground">
-              What each rider delivered and earned in delivery fees.
-            </p>
-          </div>
+          <h2 className="text-xl font-semibold">Rider money</h2>
           <div className="flex items-center gap-1">
             <Label htmlFor="money-day" className="shrink-0">
               Day
@@ -57,12 +52,7 @@ export function ReportsPage() {
 
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold">Daily sales</h2>
-            <p className="text-sm text-muted-foreground">
-              Price plus fee of the orders delivered each day, prepaid ones included.
-            </p>
-          </div>
+          <h2 className="text-xl font-semibold">Daily sales</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <div className="flex items-center gap-1">
               <Label htmlFor="sales-from" className="shrink-0">

@@ -43,10 +43,7 @@ function Distance({ map }: { map: MapView }) {
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
             <FiNavigation className="size-5" aria-hidden />
           </span>
-          <div>
-            <h2 className="font-semibold">Distance planner</h2>
-            <p className="text-xs text-muted-foreground">Find a route between two areas</p>
-          </div>
+          <h2 className="font-semibold">Distance planner</h2>
         </div>
         <div className="mt-6 space-y-4">
           <div className="space-y-1.5">
@@ -113,10 +110,7 @@ function Distance({ map }: { map: MapView }) {
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
               <FiMapPin className="size-5" aria-hidden />
             </span>
-            <div>
-              <h2 className="font-semibold">Hurghada delivery areas</h2>
-              <p className="text-xs text-muted-foreground">Red Sea Governorate, Egypt</p>
-            </div>
+            <h2 className="font-semibold">Hurghada delivery areas</h2>
           </div>
           <a
             href={OPEN_STREET_MAP_URL}

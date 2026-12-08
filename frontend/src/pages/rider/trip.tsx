@@ -164,10 +164,7 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
 
       {waiting.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold">Waiting for your next trip</h2>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Handed to you while you were out. They join your next trip.
-          </p>
+          <h2 className="mb-3 text-lg font-semibold">Waiting for your next trip</h2>
           <OrderList orders={waiting} />
         </section>
       )}

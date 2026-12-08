@@ -54,7 +54,7 @@ const CONFIRM: Record<Action, { title: string; text: string; label: string; done
 };
 
 const STATUS_OPTIONS: [OrderStatus | "", string][] = [
-  ["", "Every status"],
+  ["", "All"],
   ["New", "Waiting"],
   ["WithRider", "With rider"],
   ["Delivered", "Delivered"],
@@ -131,7 +131,7 @@ export function OrdersPage() {
             value={riderId}
             onChange={(e) => setRiderId(e.target.value)}
           >
-            <option value="">Every rider</option>
+            <option value="">All</option>
             {riders.data?.map((rider) => (
               <option key={rider.id} value={rider.id}>
                 {rider.name}
