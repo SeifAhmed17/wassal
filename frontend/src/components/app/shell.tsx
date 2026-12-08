@@ -62,12 +62,7 @@ function Brand({
       className={`flex items-center ${compact ? "justify-center" : "gap-3"}`}
     >
       <img src="/favicon.svg" alt="" className="size-10 shrink-0" />
-      {!compact && (
-        <span>
-          <span className="block text-lg font-semibold leading-tight">Wassal</span>
-          <span className="block text-xs text-muted-foreground">Deliveries in Hurghada</span>
-        </span>
-      )}
+      {!compact && <span className="text-lg font-semibold leading-tight">Wassal</span>}
     </Link>
   );
 }
