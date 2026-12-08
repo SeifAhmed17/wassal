@@ -176,7 +176,8 @@ export function AssignPage() {
                             )}
                             {order.status === "New" && order.notDeliveredReason && (
                               <p className="mt-1 max-w-[14rem] text-xs text-warning">
-                                “{order.notDeliveredReason}”
+                                {order.sentBackBy && `${order.sentBackBy.name}: `}“
+                                {order.notDeliveredReason}”
                               </p>
                             )}
                           </Td>

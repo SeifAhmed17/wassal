@@ -4,7 +4,25 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-second update): the app's own calendar is on the live site, at Seif's "انشر"._
+_2026-12-08 (thirty-third update): two requests from the team, through Seif. Merged into `main`, not deployed yet._
+
+- **Marwan: the rider's History did not show cancelled orders.** If the leader cancelled an order the rider had, it just vanished, and he might not notice.
+  - Now History also lists his orders the leader cancelled, on the day they were cancelled, with a red "Cancelled" tag.
+  - The day line says, for example, "2 delivered · 1 cancelled · collected 197 EGP". The money is unchanged: cancelled orders collect nothing.
+- **Borha: a sent-back order should show the rider's name.** "Not delivered" used to clear the rider, so the leader saw the reason but not who wrote it.
+  - Now the order keeps who sent it back. Assign and Orders show, for example, `Check Rider 1: "No one answered the door"`.
+  - Handing the order out again clears it, like the reason.
+  - Orders sent back before this change still show only the reason: nobody recorded the rider then.
+- **Database:** one new empty column, `Orders.SentBackById`, by a second migration (`SentBackBy`). The live site applies it by itself when the new version starts; existing orders are untouched.
+- **Docs:** the SRS (terms, users, FR5, FR8, FR11, pages, data, migrations) and its PDF.
+- **Checked locally:**
+  - The API check passes, with two new checks: who sent an order back, and a cancelled order in the rider's history with his money unchanged.
+  - In the browser: Assign and Orders show the rider's name before the reason; the rider's History on a phone shows the cancelled order.
+  - `npm run check` passes 33 tests; the backend builds with 0 warnings.
+
+### Thirty-second update (2026-12-08): the app's own calendar is live
+
+_The app's own calendar is on the live site, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #18, with `deploy\deploy.ps1`.
 - **Checked over HTTPS, without logging in:**
@@ -407,6 +425,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The calendar fix on the live site (deployed 2026-12-08; the served stylesheet checked over HTTPS)
     - [x] The app's own calendar, rounded like the lists, on Orders and Reports (Seif, 2026-12-08). Seen locally on desktop and phone size
     - [x] The app's own calendar on the live site (deployed 2026-12-08; the served app checked over HTTPS)
+    - [x] Rider's History shows his orders the leader cancelled (Marwan, 2026-12-08). API check and phone-size browser check
+    - [x] A sent-back order shows who sent it back, on Assign and Orders (Borha, 2026-12-08). New column and migration; API check and browser check
+    - [!] Both on the live site — wait on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -464,8 +485,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Walk through the live site on a phone, the new calendar included. This waits on Seif:
+Put the cancelled-in-History and sent-back-by changes on the live site, then walk through it on a phone. This waits on Seif:
 
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
