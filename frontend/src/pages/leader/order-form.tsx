@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useFormik, type FormikProps } from "formik";
 import { Search } from "lucide-react";
 import { useRef, useState } from "react";
@@ -164,6 +164,29 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
   });
   const fee = useFee((value) => void form.setFieldValue("deliveryFee", value), null);
 
+  // Customers whose mobile starts with what is typed so far (or whose name contains it).
+  const typed = form.values.phone.trim();
+  const matches = useQuery({
+    queryKey: ["customers", typed],
+    queryFn: () => get<CustomerView[]>("/customers", { search: typed }),
+    enabled: lookup === "idle" && typed !== "",
+    placeholderData: keepPreviousData,
+  });
+
+  const choose = async (customer: CustomerView) => {
+    setOrderCount(customer.orderCount);
+    await form.setValues({
+      ...form.values,
+      phone: customer.phone,
+      customerId: customer.id,
+      name: customer.name,
+      placeId: String(customer.placeId),
+      address: customer.address,
+    });
+    setLookup("found");
+    void fee.load(String(customer.placeId));
+  };
+
   const findCustomer = async () => {
     const phone = cleanPhone(form.values.phone);
     if (!/^\d{7,15}$/.test(phone)) {
@@ -172,17 +195,7 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
     }
     setLookup("looking");
     try {
-      const customer = await get<CustomerView>("/customers/by-phone", { phone });
-      setOrderCount(customer.orderCount);
-      await form.setValues({
-        ...form.values,
-        customerId: customer.id,
-        name: customer.name,
-        placeId: String(customer.placeId),
-        address: customer.address,
-      });
-      setLookup("found");
-      void fee.load(String(customer.placeId));
+      await choose(await get<CustomerView>("/customers/by-phone", { phone }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         await form.setValues({
@@ -234,6 +247,35 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
             </SubmitButton>
           </div>
         </Field>
+
+        {lookup === "idle" &&
+          typed !== "" &&
+          matches.data &&
+          (matches.data.length > 0 ? (
+            <ul
+              aria-label="Matching customers"
+              className="divide-y divide-border overflow-hidden rounded-xl border border-border"
+            >
+              {matches.data.slice(0, 6).map((customer) => (
+                <li key={customer.id}>
+                  <button
+                    type="button"
+                    onClick={() => void choose(customer)}
+                    className="flex w-full flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-left text-sm outline-none hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+                  >
+                    <span className="font-medium">{customer.name}</span>
+                    <span className="text-muted-foreground tnum">
+                      {customer.phone} · {customer.placeName}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No customer with this number yet. Type it in full and press Find to add one.
+            </p>
+          ))}
 
         {lookup === "found" && (
           <InlineAlert

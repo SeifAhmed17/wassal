@@ -117,7 +117,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 
 ### FR4 — Taking an order, and the delivery fee (leader)
 
-- The order form starts with the mobile number. A known customer fills in his name, area and address. A new customer is completed in the same form and saved together with his order.
+- The order form starts with the mobile number. As it is typed, matching customers are listed under it; picking one, or typing a known number in full, fills in his name, area and address. A new customer is completed in the same form and saved together with his order.
 - An order has a description, a price, a delivery fee, an area and an address (the customer's by default), and a "Prepaid" box.
 - The fee appears as soon as the area is known: **15 EGP + 2 EGP per km** of the shortest distance from the shop, found by Dijkstra. Makadi, for example, is 41 km away, so its fee is 15 + 2 × 41 = 97 EGP.
 - The leader can change the fee of one order, for example to 0 for a free delivery. The fee is stored with the order, so old orders keep theirs if the formula's two numbers change. Those two numbers are settings on the server.
