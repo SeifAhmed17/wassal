@@ -44,7 +44,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export function AnimatedButtonLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="relative block h-6 overflow-hidden">
+    // The line is as tall as the box (leading-6 = h-6), so the text sits in its middle, level with the icon.
+    <span className="relative block h-6 overflow-hidden leading-6">
       <span className="block transition-transform duration-300 group-hover:-translate-y-full">
         {children}
       </span>
