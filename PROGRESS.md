@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (sixteenth update): Seif decided not to limit repeated login attempts for now._
+_2026-12-08 (seventeenth update): the database is ready on MonsterASP. The website is the last thing the deploy waits for._
+
+- **Database on MonsterASP**, made by Seif: SQL Server 2025 (version 17.0), free plan, EU, remote access on.
+  - Connected from this machine, and the login is allowed to create tables.
+  - The app's migration is applied: 14 tables, all empty. The site's first start adds the map, the 7 demo customers and orders, and the first leader.
+- **`deploy/api-settings.json` written** (git ignores it): the connection string, a generated JWT key, and the first leader, `Shop Leader` / `leader@wassal.app`.
+  - The first leader's password was generated into that file and never printed. Seif reads it there; the app makes him change it at first login.
+  - The name and email can be changed in the file before the first deploy.
+- **Still needed:** the MonsterASP website and its `.publishsettings` file.
+
+### Sixteenth update (2026-12-08): login limit deferred
+
+_Seif decided not to limit repeated login attempts for now._
 
 - Limiting login attempts: deferred by Seif ("not now"). Both final reviews recommend it before going live.
 - The `wassal-web` branch is deleted on GitHub; everything is in `main`.
@@ -205,7 +217,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Pull request #2 merged into `main`: the files reorganization and the README: https://github.com/SeifAhmed17/wassal/pull/2
   - [ ] Limit repeated login attempts — deferred by Seif on 2026-12-08 ("not now"); recommended by both final reviews
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
-  - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
+  - [x] Database on MonsterASP (Seif, 2026-12-08): connected, the migration applied, 14 empty tables; settings in the git-ignored `deploy/api-settings.json`
+  - [!] Website on MonsterASP — blocked on Seif: create the site and put its `.publishsettings` file in `deploy/`
     - [ ] Then: run the deploy, and walk through the live link on a phone (spec section 8)
   - [x] SRS checked against the built code, PDF made again (13 pages)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
@@ -249,7 +262,6 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 Deploy to MonsterASP and walk through the live link on a phone. This waits on Seif:
 
-- Check whether the MonsterASP plan allows a second site and a second database.
-- Create the `wassal` site and its SQL Server database.
-- Put the site's `.publishsettings` file and `api-settings.json` (from `deploy/api-settings.example.json`) in `d:\ds-project\deploy\`. Both stay out of git.
+- Create the `wassal` website in the MonsterASP panel (the database is done).
+- Download its `.publishsettings` file (Web Deploy) into `d:\ds-project\deploy\`. It stays out of git.
 - Confirm the deadline, team size and what must be handed in.
