@@ -41,12 +41,7 @@ export function AccountPage() {
           ))}
         </dl>
         <div className="flex flex-col gap-4 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div>
-            <p className="font-semibold">Password and access</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Change your password or sign out of this device.
-            </p>
-          </div>
+          <p className="font-semibold">Password and access</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link to="/change-password" className={buttonVariants({ variant: "outline" })}>
               <KeyRound aria-hidden /> Change password

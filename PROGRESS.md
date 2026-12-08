@@ -4,7 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-seventh update): dark mode is gone entirely (Seif)._
+_2026-12-08 (forty-eighth update): no descriptions under section titles, and the Orders filters say "All" (Seif)._
+
+- **Section descriptions removed** (the grey line under a section title):
+  - Reports: "Rider money" and "Daily sales".
+  - Map: "Distance planner" and "Hurghada delivery areas".
+  - Rider's trip: "Waiting for your next trip".
+  - Rider's Account: "Password and access".
+- **Kept on purpose:** the messages on empty lists ("No orders right now…"), error pages, and the line under the title on the login, change-password, register and "can't reach Wassal" pages, which tells the user what to do. Say if those should go too.
+- **Orders filters:** "Every status" and "Every rider" are now **All**. Each box keeps its label above ("Status", "Rider").
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - In the browser, as the local leader: Reports and Map have no section descriptions; Orders shows "All" in both filters.
+- [!] **Not on the live site yet** (with dark mode and "Delivery management" removed, below): waiting for Seif's "go".
+
+### Forty-seventh update (2026-12-08): dark mode is gone entirely
+
+_Dark mode is gone entirely (Seif)._
 
 - **Removed:**
   - The light/dark switch: in the top bar on a computer and on a phone, on the login page, and on the "page not found" page.
@@ -13,7 +29,6 @@ _2026-12-08 (forty-seventh update): dark mode is gone entirely (Seif)._
 - **Checked:**
   - `npm run check` passes 37 tests (one lint warning fewer); `npm run build` passes, and the built stylesheet has no dark colours.
   - In the browser, locally: the login page with an old "dark" choice saved still opens light, with no switch. Signed in as the local test rider: the top bar on a computer has only the sidebar and account buttons, and the phone header has only the menu.
-- [!] **Not on the live site yet** (with "Delivery management" removed, below): waiting for Seif's "go".
 
 ### Forty-sixth update (2026-12-08): "Delivery management" is gone from every page
 
@@ -611,7 +626,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The customer's address marked required in `CustomerConfiguration.cs` (Seif's line, committed 2026-12-08). No migration needed; already on the live site
     - [x] No "Delivery management" anywhere: login logo, top bar, footer (Seif, 2026-12-08). Seen locally
     - [x] Dark mode removed entirely: the switch, the theme code and the dark colours (Seif, 2026-12-08). Seen locally on computer and phone sizes
-    - [!] Both on the live site: waiting for Seif's "go"
+    - [x] No descriptions under section titles; the Orders filters say "All" (Seif, 2026-12-08). Seen locally
+    - [!] These three on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
