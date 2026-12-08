@@ -30,7 +30,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     }
 
     [HttpPost("refresh")]
-    public async Task<TokenResponse> Refresh()
+    public async Task<ActionResult<TokenResponse>> Refresh()
     {
         string? token = Request.Cookies[TokenService.RefreshCookie];
         RefreshToken? stored = null;
@@ -41,8 +41,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
         }
         if (stored is null || stored.ExpiresAt <= DateTime.UtcNow)
         {
-            ClearCookie();
-            throw AppError.Unauthorized("Please log in again.");
+            return ExpiredSession();
         }
 
         // Each refresh token works once: it is replaced by a new one.
@@ -51,8 +50,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
         if (user is null || await users.IsLockedOutAsync(user))
         {
             await db.SaveChangesAsync();
-            ClearCookie();
-            throw AppError.Unauthorized("Please log in again.");
+            return ExpiredSession();
         }
         return await IssueAsync(user);
     }
@@ -79,6 +77,8 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     public async Task<TokenResponse> ChangePassword(ChangePasswordRequest request)
     {
         AppUser user = await CurrentUserAsync();
+        if (request.NewPassword is not null && request.NewPassword == request.CurrentPassword)
+            throw AppError.BadRequest("Choose a password different from the current one.");
         IdentityResult changed = await users.ChangePasswordAsync(user, request.CurrentPassword ?? "", request.NewPassword ?? "");
         if (!changed.Succeeded)
             throw AppError.BadRequest(changed.Errors.Any(e => e.Code == "PasswordMismatch")
@@ -106,6 +106,13 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
 
         Response.Cookies.Append(TokenService.RefreshCookie, refreshToken, CookieOptions(refreshExpires));
         return new TokenResponse(accessToken, expiresAt, me);
+    }
+
+    // Returned, not thrown: the error handler would wipe the Set-Cookie that deletes the cookie.
+    private ObjectResult ExpiredSession()
+    {
+        ClearCookie();
+        return Problem(statusCode: 401, title: "Not logged in", detail: "Please log in again.");
     }
 
     private void ClearCookie() => Response.Cookies.Delete(TokenService.RefreshCookie, CookieOptions(null));

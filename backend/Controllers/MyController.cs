@@ -36,6 +36,7 @@ public class MyController(AppDbContext db, CityMap city) : ControllerBase
         if (open.Count == 0) throw AppError.Conflict("You have no orders to deliver.");
 
         TripPlan plan = TripPlanner.Plan(city.Graph, MapData.Shop, open.Select(o => o.PlaceId));
+        await using var tx = await db.Database.BeginTransactionAsync(); // both saves or neither
         var trip = new Trip { RiderId = me, StartedAt = DateTime.UtcNow };
         db.Trips.Add(trip);
         await db.SaveChangesAsync(); // gives the trip its id
@@ -46,6 +47,7 @@ public class MyController(AppDbContext db, CityMap city) : ControllerBase
             order.TripStop = order.PlaceId == MapData.Shop ? 0 : plan.Stops.IndexOf(order.PlaceId) + 1; // stop 0: the shop's own area, first
         }
         await db.SaveChangesAsync();
+        await tx.CommitAsync();
         return await BuildAsync(me);
     }
 

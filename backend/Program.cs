@@ -43,6 +43,9 @@ builder.Services.AddIdentityCore<AppUser>(options =>
 
 // Access tokens (JWT), checked on every request
 string jwtKey = Secret("Jwt:Key", "<at least 32 random characters>");
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key is too short (needs at least 32 bytes). In the backend folder run: dotnet user-secrets set \"Jwt:Key\" \"<at least 32 random characters>\"");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

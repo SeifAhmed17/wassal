@@ -1,13 +1,17 @@
 # End-to-end check of the Wassal API against a running server (dotnet run --project backend).
 # Covers the money and security paths. Each run adds two riders, a customer and three orders,
 # so run it on the local database only.
-# Usage: powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword Leader1234
+# Usage: powershell -ExecutionPolicy Bypass -File backend/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword <password>
 param(
     [Parameter(Mandatory = $true)] [string] $LeaderEmail,
     [Parameter(Mandatory = $true)] [string] $LeaderPassword,
     [string] $Base = 'http://localhost:5250'
 )
 $ErrorActionPreference = 'Stop'
+if (([uri] $Base).Host -notin 'localhost', '127.0.0.1', '[::1]') {
+    Write-Host "Refusing to run against $Base : this script creates accounts and orders, so it only runs on localhost."
+    exit 1
+}
 $api = "$Base/api/v1"
 
 function Call([string] $Method, [string] $Path, [string] $Token, $Body) {
