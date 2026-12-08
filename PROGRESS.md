@@ -4,7 +4,14 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fiftieth update): everything is pushed and the live site is updated, at Seif's request ("push everything and update the asp version")._
+_2026-12-08 (fifty-first update): the line under the title stays on the login-type pages (Seif: "سيبه")._
+
+- **Decision:** the login, change-password, register and "can't reach Wassal" pages keep the line under their title, because it tells the user what to do. Nothing changed in the app.
+- **Everything merged into `main` is on the live site.**
+
+### Fiftieth update (2026-12-08): everything is pushed and live
+
+_Everything is pushed and the live site is updated, at Seif's request ("push everything and update the asp version")._
 
 - **Pushed:** `main` on GitHub is the same as on this computer, and nothing is left uncommitted. Only `.claude/`, Claude's local server settings, stays off GitHub.
 - **Deployed:** `main` at the merge of #38, with `deploy\deploy.ps1`. Four changes went live:
@@ -37,7 +44,7 @@ _No descriptions under section titles, and the Orders filters say "All" (Seif)._
   - Map: "Distance planner" and "Hurghada delivery areas".
   - Rider's trip: "Waiting for your next trip".
   - Rider's Account: "Password and access".
-- **Kept on purpose:** the messages on empty lists ("No orders right now…"), error pages, and the line under the title on the login, change-password, register and "can't reach Wassal" pages, which tells the user what to do. Say if those should go too.
+- **Kept on purpose:** the messages on empty lists ("No orders right now…"), error pages, and the line under the title on the login, change-password, register and "can't reach Wassal" pages, which tells the user what to do. Seif confirmed to keep them (fifty-first update).
 - **Orders filters:** "Every status" and "Every rider" are now **All**. Each box keeps its label above ("Status", "Rider").
 - **Checked:**
   - `npm run check` passes 37 tests; `npm run build` passes.
