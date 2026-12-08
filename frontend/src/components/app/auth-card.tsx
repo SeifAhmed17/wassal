@@ -1,4 +1,3 @@
-import { FiTruck } from "react-icons/fi";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/app/theme";
 
@@ -18,18 +17,15 @@ export function AuthCard({
     <main className="grid min-h-dvh place-items-center bg-background px-3 py-5 sm:px-6 sm:py-8">
       <div className="grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl shadow-foreground/10 lg:min-h-[700px] lg:grid-cols-2">
         <aside className="relative min-h-56 overflow-hidden bg-foreground sm:min-h-72 lg:min-h-full">
+          {/* Bahaa Mourad on Unsplash (Unsplash License: free to use, no credit required). */}
           <img
-            src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Hurghada_Marina%2C_Red_Sea._32.jpg/1280px-Hurghada_Marina%2C_Red_Sea._32.jpg"
-            alt="Hurghada Marina on the Red Sea, with boats and palm trees"
+            src="https://images.unsplash.com/photo-1722264219947-725d4e20ef23?fm=jpg&q=70&w=1280&auto=format&fit=crop"
+            alt="A drone view over Hurghada and the Red Sea"
             className="absolute inset-0 size-full object-cover"
             referrerPolicy="no-referrer"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/10 to-foreground/15" />
-          <div className="relative flex h-full min-h-56 flex-col justify-between p-6 text-white sm:min-h-72 sm:p-9 lg:min-h-[700px] lg:p-12">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-medium backdrop-blur">
-              <FiTruck aria-hidden />
-              Local deliveries, made simple
-            </div>
+          <div className="relative flex h-full min-h-56 flex-col justify-end p-6 text-white sm:min-h-72 sm:p-9 lg:min-h-[700px] lg:p-12">
             <div className="max-w-md pb-1">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-100">
                 Wassal · Hurghada
@@ -44,26 +40,6 @@ export function AuthCard({
                 Keep your team, orders and delivery areas moving together.
               </p>
             </div>
-            <p className="text-[11px] text-white/70">
-              Photo: Sohilaali869 ·{" "}
-              <a
-                href="https://commons.wikimedia.org/wiki/File:Hurghada_Marina,_Red_Sea._32.jpg"
-                target="_blank"
-                rel="noreferrer"
-                className="underline-offset-2 hover:text-white hover:underline"
-              >
-                Wikimedia Commons
-              </a>{" "}
-              ·{" "}
-              <a
-                href="https://creativecommons.org/licenses/by-sa/4.0/"
-                target="_blank"
-                rel="noreferrer"
-                className="underline-offset-2 hover:text-white hover:underline"
-              >
-                CC BY-SA 4.0
-              </a>
-            </p>
           </div>
         </aside>
 

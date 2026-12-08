@@ -4,7 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-second update): Reports → Rider money shows delivery fees, like Today (Seif's answer: "رسوم التوصيل")._
+_2026-12-08 (forty-third update): Rider money as delivery fees is live; the login page has a new photo with no badge and no credit line._
+
+- **Deployed:** `main` at the merge of #30, at Seif's "انشر".
+  - Checked over HTTPS, without logging in: the served app says "earned in delivery fees", and the API description gives `fees` for both rider reports. Open orders still need a login (401), and `http://` still sends to `https://`.
+  - The uncommitted `CustomerConfiguration.cs` line went out again; it changes nothing in the database.
+- **Login page (Seif):**
+  - **New photo:** a drone shot over Hurghada's coast and the Red Sea, by Bahaa Mourad on Unsplash. The Unsplash License lets anyone use it free, with no credit required, so the page shows none. It loads from Unsplash's image server, as the old one loaded from Wikimedia.
+  - **Removed:** the "Local deliveries, made simple" badge and the photo credit line. The old photo needed that credit (CC BY-SA), which is why it was swapped rather than just un-credited.
+  - The title and the line under it now sit at the bottom of the photo.
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - In the browser, locally, on computer and phone sizes: the new photo loads, with no badge and no credit.
+- [!] **Not on the live site yet:** waiting for Seif's "go".
+
+### Forty-second update (2026-12-08): Rider money shows delivery fees
+
+_Reports → Rider money shows delivery fees, like Today (Seif's answer: "رسوم التوصيل")._
 
 - **Reports → Rider money:** the last column is now **Delivery fees**: for the chosen day, the sum of the delivery fees of the orders each rider delivered, prepaid ones included. The order money is left out. The total row adds them up.
   - `GET /reports/riders` returns `fees` instead of `collected`. The SRS says the same.
@@ -13,7 +29,6 @@ _2026-12-08 (forty-second update): Reports → Rider money shows delivery fees, 
   - `npm run check` passes 37 tests; `npm run build` passes.
   - The API check passes on the local `Wassal` database: rider 1's fees on Reports match his fees on Today.
   - In the browser, as the local leader: Rider money shows "Delivery fees", 126 EGP for each test rider (97 + 29), the same as Today.
-- [!] **Not on the live site yet:** waiting for Seif's "go".
 
 ### Forty-first update (2026-12-08): no page descriptions and Add customer are live
 
@@ -545,7 +560,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] No description line under any page title; Add customer beside the customer search (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] These two on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] Reports → Rider money shows delivery fees, like Today (Seif, 2026-12-08). API check and browser check
-    - [!] Rider money as delivery fees on the live site: waiting for Seif's "go"
+    - [x] Rider money as delivery fees on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
+    - [x] Login page: a new Hurghada photo that needs no credit, no badge, no credit line (Seif, 2026-12-08). Seen locally on computer and phone sizes
+    - [!] The new login photo on the live site: waiting for Seif's "go"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
