@@ -39,35 +39,28 @@ export function CustomersPage() {
 
   return (
     <>
-      <PageHeader
-        title="Customers"
-        description="Search customers by name or mobile, add new customers, and keep their contact details and delivery addresses up to date."
-        actions={
-          <Button
-            animatedLabel="Add customer"
-            onClick={() => setEditing("new")}
-            disabled={!map.data}
-          >
-            <Plus aria-hidden />
-          </Button>
-        }
-      />
-      <div className="mb-4 max-w-md space-y-1.5">
-        <Label htmlFor="customer-search">Search customers</Label>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            id="customer-search"
-            type="search"
-            placeholder="Name or mobile"
-            className="pl-10"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <PageHeader title="Customers" />
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full max-w-md space-y-1.5">
+          <Label htmlFor="customer-search">Search customers</Label>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              id="customer-search"
+              type="search"
+              placeholder="Name or mobile"
+              className="pl-10"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
         </div>
+        <Button animatedLabel="Add customer" onClick={() => setEditing("new")} disabled={!map.data}>
+          <Plus aria-hidden />
+        </Button>
       </div>
 
       <Panel>

@@ -15,22 +15,11 @@ import { Modal } from "./modal";
 const MOBILE_PAGE_SIZES = [5, 10, 15];
 const DESKTOP_PAGE_SIZES = [10, 25, 50, 100];
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description?: ReactNode;
-  actions?: ReactNode;
-}) {
+export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl capitalize">{title}</h1>
-        {description && (
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
-        )}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

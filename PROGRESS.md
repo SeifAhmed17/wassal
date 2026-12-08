@@ -4,7 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-ninth update): Seif's four requests: Reports dates on one line, the rider's delivery fees on Today, one logo, and no assigning an order twice._
+_2026-12-08 (fortieth update): the four requests are live; no page has a description line any more, and Add customer sits beside the search._
+
+- **Deployed:** `main` at the merge of #27, at Seif's "انشر".
+  - Checked over HTTPS, without logging in: the served app has "Delivery fees today", the From and To boxes, the locked orders on Assign and the W logo. The API description has the new `fees` field. The home-screen icon is the new green W. Open orders still need a login (401), and `http://` still sends to `https://`.
+  - [!] The deploy also took an uncommitted change that was on this computer: `backend/Data/Configurations/CustomerConfiguration.cs` marks the customer's address as required. Claude did not write it. It changes nothing in the database (the address was already required, and EF finds no change against the last migration), and the live API answers. It is still uncommitted.
+- **No page descriptions:** the grey line under every page title is gone, on all leader and rider pages (Seif). The page header no longer takes a description at all.
+  - Lost with them: the date on Today ("Tue, 08 Dec 2026") and the rider's "You have N orders" line before a trip. The orders are still listed right below.
+- **Customers:** **Add customer** sits on the same line as the search box, at its right. On a phone it drops under the search.
+- **Checked:**
+  - `npm run check` passes 37 tests; `npm run build` passes.
+  - In the browser, as the local leader: Customers on a computer (the button and the search box share the same top and bottom) and on a phone.
+- [!] **Not on the live site yet:** waiting for Seif's "go".
+- **Still open for Seif:** Reports → "Rider money" shows the money each rider **collected**. Should it show delivery fees, like Today?
+
+### Thirty-ninth update (2026-12-08): Reports dates, rider delivery fees, one logo, no double assign
+
+_Seif's four requests: Reports dates on one line, the rider's delivery fees on Today, one logo, and no assigning an order twice._
 
 - **Reports:**
   - "Day" sits on the same line as its box.
@@ -17,7 +33,6 @@ _2026-12-08 (thirty-ninth update): Seif's four requests: Reports dates on one li
   - `npm run check` passes 37 tests; `npm run build` passes.
   - The API check passes on the local `Wassal` database, with a new check: an order with rider 1 can't be assigned to rider 2. Today's fees for rider 1 are his two delivery fees.
   - In the browser, as the local leader: Today, Reports (computer and phone sizes) and Assign.
-- [!] **Not on the live site yet:** waiting for Seif's "go".
 - **Open question for Seif:** Reports → "Rider money" still shows the money each rider **collected**. Should it show delivery fees too, like Today?
 
 ### Thirty-eighth update (2026-12-08): local runs use the live database on purpose
@@ -507,7 +522,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Today shows each rider's delivery fees, not the order money (Seif, 2026-12-08). API check and browser check
     - [x] One logo, the green W of the site icon, in the app and the home-screen icons (Seif, 2026-12-08). Seen locally
     - [x] Assign: an order already with a rider can't be ticked, and the server refuses it (Seif, 2026-12-08). API check and browser check
-    - [!] These four on the live site: waiting for Seif's "go"
+    - [x] These four on the live site (deployed 2026-12-08; the served app checked over HTTPS)
+    - [x] No description line under any page title; Add customer beside the customer search (Seif, 2026-12-08). Seen locally on computer and phone sizes
+    - [!] These two on the live site: waiting for Seif's "go"
     - [ ] Reports → Rider money: collected money or delivery fees? Waiting for Seif
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)

@@ -44,7 +44,6 @@ export function AccountsPage() {
     <>
       <PageHeader
         title="Accounts"
-        description="Create and manage leader and driver accounts, reset passwords, and enable or disable access."
         actions={
           <Button animatedLabel="Add account" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
