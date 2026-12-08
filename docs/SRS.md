@@ -16,21 +16,7 @@ Wassal (وصّل, "deliver it") is an online app for a shop in Hurghada that del
 
 Every delivery starts at the shop. Wassal knows the city as a map of 15 areas joined by 22 roads, and it runs the graph algorithms of the course on that map: Dijkstra sets the delivery fee and draws routes, and Prim's spanning tree with a preorder walk decides the order in which a rider visits his stops.
 
-### 1.3 What changed from the console program
-
-| | Console program (version 1.0) | Wassal (version 2.0) |
-|---|---|---|
-| Runs | In a console window on one computer | Online, in any browser; the riders use their phones |
-| Users | One employee, no login | A leader and riders, each with an account |
-| Data | A SQLite file that only stored data | SQL Server, which also searches and sorts |
-| Customers | AVL tree, by name | Database table, found by mobile number |
-| Orders | Hash table, by number | Database table, each order with a state and a rider |
-| Reports | Five sorting algorithms compared | Money per rider and daily sales |
-| Map | Graph, Dijkstra, Prim, Kruskal, density | Graph, Dijkstra, Prim, Kruskal, plus the rider's trip (Prim and a preorder walk). No density: the map never changes, so it would always be 0.21 |
-
-Section 5.4 explains why the AVL tree, the hash table, the sorting algorithms and density were removed.
-
-### 1.4 Terms
+### 1.3 Terms
 
 | Term | Meaning |
 |---|---|
