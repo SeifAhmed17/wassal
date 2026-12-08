@@ -1,4 +1,7 @@
-namespace HurghadaDelivery;
+namespace Wassal;
+
+/// <summary>A road between two places, with its length in km.</summary>
+public record Edge(int From, int To, int Km);
 
 /// <summary>
 /// The map: an undirected weighted graph stored as an adjacency matrix.
@@ -99,7 +102,7 @@ public class Graph
 
     /// <summary>
     /// Prim: start from one place, and keep adding the cheapest road that leaves
-    /// the tree built so far.
+    /// the tree built so far. Each edge goes From a place in the tree To the new place.
     /// </summary>
     public List<Edge> Prim(int start)
     {
@@ -132,8 +135,8 @@ public class Graph
     /// </summary>
     public List<Edge> Kruskal()
     {
-        Edge[] sorted = Edges().ToArray();
-        Sorting.Sort(Sorting.Merge, sorted, (x, y) => x.Km.CompareTo(y.Km));
+        List<Edge> sorted = Edges();
+        sorted.Sort((x, y) => x.Km.CompareTo(y.Km));
 
         // group[i] says which group place i belongs to. Two places in the same group
         // are already connected, so a road between them would make a cycle.
