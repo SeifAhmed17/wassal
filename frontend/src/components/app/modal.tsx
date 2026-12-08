@@ -21,6 +21,7 @@ export function Modal({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const pressedOn = useRef<EventTarget | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -37,8 +38,13 @@ export function Modal({
         event.preventDefault();
         onOpenChange(false);
       }}
+      onMouseDown={(event) => {
+        pressedOn.current = event.target;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onOpenChange(false);
+        // A drag that began inside (selecting text) and ended on the backdrop must not close it.
+        if (event.target === event.currentTarget && pressedOn.current === event.currentTarget)
+          onOpenChange(false);
       }}
       className={cn(
         "backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm",

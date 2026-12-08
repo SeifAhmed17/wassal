@@ -86,7 +86,7 @@ export function CustomersPage() {
                       <Td className="max-w-[18rem]">{customer.address}</Td>
                       <Td right>{customer.orderCount}</Td>
                       <Td>
-                        <div className="flex justify-end gap-1">
+                        <div className="flex flex-wrap justify-end gap-1">
                           <Button size="sm" variant="outline" onClick={() => setEditing(customer)}>
                             <Pencil aria-hidden /> Edit
                           </Button>

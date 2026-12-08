@@ -87,7 +87,7 @@ export function AccountsPage() {
                   </Td>
                   <Td>
                     {account.id !== user?.id && (
-                      <div className="flex justify-end gap-1">
+                      <div className="flex flex-wrap justify-end gap-1">
                         <Button size="sm" variant="outline" onClick={() => setResetting(account)}>
                           <KeyRound aria-hidden /> New password
                         </Button>
@@ -137,6 +137,7 @@ export function AccountsPage() {
 
 function AddAccountDialog({ onClose }: { onClose: () => void }) {
   const add = useMutation({
+    gcTime: 0, // the typed password must not outlive the dialog
     mutationFn: (body: { name: string; email: string; role: string; password: string }) =>
       api.post<UserView>("/users", body),
     onSuccess: (_data, body) => {
@@ -187,6 +188,7 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
 
 function NewPasswordDialog({ account, onClose }: { account: UserView; onClose: () => void }) {
   const reset = useMutation({
+    gcTime: 0,
     mutationFn: (password: string) => api.post(`/users/${account.id}/reset-password`, { password }),
     onSuccess: () => {
       toast.success(`New password set for ${account.name}.`);

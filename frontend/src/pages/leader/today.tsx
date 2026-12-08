@@ -46,7 +46,7 @@ export function TodayPage() {
         {(today) => (
           <>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <Stat label="Waiting" value={today.waiting} to="/assign" />
+              <Stat label="Waiting (with sent back)" value={today.waiting} to="/assign" />
               <Stat
                 label="Sent back"
                 value={today.sentBack}

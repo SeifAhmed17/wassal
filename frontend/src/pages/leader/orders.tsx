@@ -239,7 +239,7 @@ function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) 
   const confirm = (action: Action) => open({ kind: "confirm", action, order });
 
   return (
-    <div className="flex justify-end gap-1">
+    <div className="flex flex-wrap justify-end gap-1">
       {live && (
         <>
           <Button size="sm" variant="outline" onClick={() => open({ kind: "edit", order })}>

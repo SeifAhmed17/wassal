@@ -30,6 +30,7 @@ function useFee(setFee: (fee: string) => void, startKm: number | null) {
   const load = async (placeId: string) => {
     const mine = ++latest.current;
     setKm(null);
+    setFee(""); // no fee can be submitted while the quote loads
     if (placeId === "") return;
     try {
       const quote = await get<Quote>("/orders/quote", { placeId });
