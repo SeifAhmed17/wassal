@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (forty-third update): Rider money as delivery fees is live; the login page has a new photo with no badge and no credit line; the sidebar logo has no tagline._
+_2026-12-08 (forty-fourth update): the new login photo and the sidebar without its tagline are live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #32, with `deploy\deploy.ps1`.
+- **Checked over HTTPS, without logging in:**
+  - The served app uses the new Unsplash photo, and Unsplash serves it (200, a JPEG).
+  - The old Wikimedia photo, the "Local deliveries, made simple" badge, the photo credit and "Deliveries in Hurghada" are all gone.
+  - Rider money's delivery fees and Add customer are still there. Open orders still need a login (401), and `http://` still sends to `https://`.
+- [!] The uncommitted `CustomerConfiguration.cs` line went out again. It changes nothing in the database.
+- **Everything merged into `main` is on the live site.**
+
+### Forty-third update (2026-12-08): Rider money live; new login photo; no sidebar tagline
+
+_Rider money as delivery fees is live; the login page has a new photo with no badge and no credit line; the sidebar logo has no tagline._
 
 - **Deployed:** `main` at the merge of #30, at Seif's "انشر".
   - Checked over HTTPS, without logging in: the served app says "earned in delivery fees", and the API description gives `fees` for both rider reports. Open orders still need a login (401), and `http://` still sends to `https://`.
@@ -17,7 +29,6 @@ _2026-12-08 (forty-third update): Rider money as delivery fees is live; the logi
 - **Checked:**
   - `npm run check` passes 37 tests; `npm run build` passes.
   - In the browser, locally, on computer and phone sizes: the new photo loads, with no badge and no credit.
-- [!] **Not on the live site yet:** waiting for Seif's "go".
 
 ### Forty-second update (2026-12-08): Rider money shows delivery fees
 
@@ -564,7 +575,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Rider money as delivery fees on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] Login page: a new Hurghada photo that needs no credit, no badge, no credit line (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] No "Deliveries in Hurghada" under the sidebar logo (Seif, 2026-12-08). Seen locally
-    - [!] The new login photo and the sidebar without its tagline on the live site: waiting for Seif's "go"
+    - [x] The new login photo and the sidebar without its tagline on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
