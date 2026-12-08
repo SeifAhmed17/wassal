@@ -4,7 +4,14 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-second update): the new map is live, and the date pickers no longer let you pick a day that does not work. The date fix is merged into `main` but not deployed yet._
+_2026-12-08 (twenty-third update): the date-picker fix is live._
+
+- **Deployed** by Claude at Seif's "انشر". The site serves the new build over HTTPS.
+- **Everything merged into `main` is now on the live site.** What is left is Seif's phone walk-through.
+
+### Twenty-second update (2026-12-08): the map live, the date pickers
+
+_The new map is live, and the date pickers no longer let you pick a day that does not work._
 
 - **The map is live** (deployed by Claude at Seif's "انشر"). Checked over HTTPS without logging in:
   - the site serves the new build, and it has no "Cheapest network", "Dijkstra", "Kruskal", "vertices" or "Density";
@@ -294,7 +301,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] No algorithm names, graph facts or cheapest network in the app (Seif's rule, 2026-12-08); they stay in the API and the self-test
     - [x] The fixed map on the live site (deployed 2026-12-08; the served build checked over HTTPS)
     - [x] Date pickers offer only days that work, and a typed day outside them snaps back (Borha's report, 2026-12-08)
-    - [!] The date-picker fix on the live site — waits on Seif's go-ahead to deploy
+    - [x] The date-picker fix on the live site (deployed 2026-12-08)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -351,8 +358,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Put the date-picker fix on the live site, then walk through it on a phone. This waits on Seif:
+Walk through the live link on a phone. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
