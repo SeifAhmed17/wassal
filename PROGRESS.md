@@ -4,7 +4,20 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-third update): the date-picker fix is live._
+_2026-12-08 (twenty-fourth update): density is gone from the whole project, at Seif's request. Merged into `main`, not deployed yet._
+
+- **Why:** the map is set once and never changes, so its density was always the same 0.21. Seif: "شيلها طالما ملهاش لازمة".
+- **Removed:**
+  - From `Graph.cs`: density, sparse or dense, the most roads possible, and the road counter that only density used.
+  - From the API: `GET /api/v1/map` now returns only the areas and the roads.
+  - From the self-test: the lecture 6 example. The seeded-map check now counts the roads directly (15 areas, 22 roads).
+- **The course part now:** lecture 4 in full (Dijkstra, Prim, Kruskal), and lecture 1 through the preorder walk. Lecture 6 is no longer in the project.
+- **Docs:** the SRS (table, section 5, the code map) and the README say the same. Section 5.4 records what was removed and why.
+- **Checked:** the backend builds with 0 warnings. Self-test: 53 checks pass. API check: passes. `GET /map` returns only `places` and `roads`.
+
+### Twenty-third update (2026-12-08): the date-picker fix is live
+
+_The date-picker fix is live._
 
 - **Deployed** by Claude at Seif's "انشر". The site serves the new build over HTTPS.
 - **Everything merged into `main` is now on the live site.** What is left is Seif's phone walk-through.
@@ -255,7 +268,7 @@ Source: `Data Structures II / Lectures` on Google Drive, read 2026-11-25.
 | 5 | Hashing: separate chaining, linear, quadratic, double hashing | `HashTable.cs`: separate chaining only |
 | 6 | Graph density: size, order, max edges, sparse vs dense | `Graph.cs` |
 
-The table above is the console version. The web app keeps lectures 4 and 6, and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07.
+The table above is the console version. The web app keeps lecture 4, and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lecture 6 (density) was removed on 2026-12-08: the map never changes, so the number was always 0.21. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07.
 
 ## Plan
 
@@ -302,6 +315,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] The fixed map on the live site (deployed 2026-12-08; the served build checked over HTTPS)
     - [x] Date pickers offer only days that work, and a typed day outside them snaps back (Borha's report, 2026-12-08)
     - [x] The date-picker fix on the live site (deployed 2026-12-08)
+    - [x] Density removed from the code, the API, the self-test and the docs (Seif, 2026-12-08)
+    - [!] The density removal on the live site — waits on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -328,7 +343,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | `README.md` | What Wassal is, the folder map, how to run it |
 | `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
 | `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
-| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
+| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
 | `backend/Data/` | `AppDbContext.cs`, the seed (`DbSeeder.cs`, `MapData.cs`), `Configurations/` (one EF configuration per table), `Migrations/` |
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
@@ -358,7 +373,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Walk through the live link on a phone. This waits on Seif:
+Put the density removal on the live site, then walk through it on a phone. This waits on Seif:
 
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.

@@ -164,12 +164,6 @@ public static class SelfTest
         Check(g.Prim(0).Sum(e => e.Km) == 8 && g.Prim(0).Count == 3, "Prim finds the 8 km spanning tree");
         Check(g.Kruskal().Sum(e => e.Km) == 8 && g.Kruskal().Count == 3, "Kruskal finds the 8 km spanning tree");
 
-        // The example from lecture 6: a star with 5 vertices and 4 edges.
-        var star = new Graph(new[] { "1", "2", "3", "4", "5" });
-        for (int i = 1; i < 5; i++) star.AddRoad(0, i, 1);
-        Check(star.Order == 5 && star.Size == 4 && star.MaxEdges == 10, "lecture 6 example: order 5, size 4, max edges 10");
-        Check(Math.Abs(star.Density - 0.4) < 1e-9 && star.DensityKind == "sparse", "lecture 6 example: density 2/5, sparse");
-
         var island = new Graph(new[] { "A", "B", "C" });
         island.AddRoad(0, 1, 1);
         Check(!Graph.Reachable(island.ShortestPaths(0).dist[2]), "a place with no roads is reported as unreachable");
@@ -178,8 +172,7 @@ public static class SelfTest
     private static void TestSeededMap()
     {
         Graph map = MapData.BuildGraph();
-        Check(map.Order == 15 && map.Size == 22 && Math.Round(map.Density, 2) == 0.21 && map.DensityKind == "sparse",
-            "seeded map: 15 areas, 22 roads, density 0.21, sparse");
+        Check(map.Order == 15 && map.Edges().Count == 22, "seeded map: 15 areas, 22 roads");
 
         int[] fromShop = map.ShortestPaths(MapData.Shop).dist;
         Check(fromShop.All(Graph.Reachable) && fromShop[13] == 41,

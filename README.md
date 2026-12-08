@@ -10,7 +10,7 @@ The full description is the SRS: [docs/SRS.md](docs/SRS.md) (also as [PDF](docs/
 
 ```
 backend/                  The API: ASP.NET Core on .NET 10, SQL Server, EF Core
-  Algorithms/             Graph.cs (Dijkstra, Prim, Kruskal, density), TripPlanner.cs (the rider's trip)
+  Algorithms/             Graph.cs (Dijkstra, Prim, Kruskal), TripPlanner.cs (the rider's trip)
   Controllers/            Auth, Users, Map, Customers, Orders, My (the rider's own), Reports
   Models/                 One class per table; Order.cs holds the order rules
   Data/                   AppDbContext, the first-start data (DbSeeder, MapData)

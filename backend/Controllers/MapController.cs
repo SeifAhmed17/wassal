@@ -10,20 +10,19 @@ public class MapController(CityMap city) : ControllerBase
 {
     public record PlaceView(int Id, string Name);
     public record RoadView(int From, int To, int Km);
-    public record MapView(List<PlaceView> Places, List<RoadView> Roads, int Order, int Size, int MaxEdges, double Density, string DensityKind);
+    public record MapView(List<PlaceView> Places, List<RoadView> Roads);
     public record RouteView(List<int> Places, int DistanceKm);
     public record TreeView(List<RoadView> Roads, int TotalKm);
     public record NetworkView(TreeView Prim, TreeView Kruskal);
 
-    /// <summary>The whole map with its order, size and density (lectures 4 and 6). The rider's trip page draws it too.</summary>
+    /// <summary>The whole map: its areas and roads. The rider's trip page draws it too.</summary>
     [HttpGet]
     public MapView Get()
     {
         Graph g = city.Graph;
         return new MapView(
             g.Names.Select((name, id) => new PlaceView(id, name)).ToList(),
-            g.Edges().Select(Road).ToList(),
-            g.Order, g.Size, g.MaxEdges, g.Density, g.DensityKind);
+            g.Edges().Select(Road).ToList());
     }
 
     /// <summary>Dijkstra between two areas.</summary>
