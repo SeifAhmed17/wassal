@@ -4,7 +4,18 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-third update): two requests from the team, through Seif. Merged into `main`, not deployed yet._
+_2026-12-08 (thirty-fourth update): cancelled orders in the rider's History and the rider's name on sent-back orders are on the live site, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #20, with `deploy\deploy.ps1`.
+- **Database:** the live site added the `SentBackById` column by itself as it started; it answers, so the change went through (a failed change stops it from starting).
+- **Checked over HTTPS, without logging in:**
+  - The served app holds the new History wording and the rider's name on sent-back orders; the API description lists `sentBackBy`.
+  - History and open orders still need a login (401). A login with an account that does not exist gets 401, so the database answers.
+- **Everything merged into `main` is on the live site.** Marwan and Borha can try both now.
+
+### Thirty-third update (2026-12-08): cancelled orders in History, the rider's name on sent-back orders
+
+_Two requests from the team, through Seif._
 
 - **Marwan: the rider's History did not show cancelled orders.** If the leader cancelled an order the rider had, it just vanished, and he might not notice.
   - Now History also lists his orders the leader cancelled, on the day they were cancelled, with a red "Cancelled" tag.
@@ -13,7 +24,7 @@ _2026-12-08 (thirty-third update): two requests from the team, through Seif. Mer
   - Now the order keeps who sent it back. Assign and Orders show, for example, `Check Rider 1: "No one answered the door"`.
   - Handing the order out again clears it, like the reason.
   - Orders sent back before this change still show only the reason: nobody recorded the rider then.
-- **Database:** one new empty column, `Orders.SentBackById`, by a second migration (`SentBackBy`). The live site applies it by itself when the new version starts; existing orders are untouched.
+- **Database:** one new empty column, `Orders.SentBackById`, by a second migration (`SentBackBy`). Existing orders are untouched.
 - **Docs:** the SRS (terms, users, FR5, FR8, FR11, pages, data, migrations) and its PDF.
 - **Checked locally:**
   - The API check passes, with two new checks: who sent an order back, and a cancelled order in the rider's history with his money unchanged.
@@ -427,7 +438,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The app's own calendar on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] Rider's History shows his orders the leader cancelled (Marwan, 2026-12-08). API check and phone-size browser check
     - [x] A sent-back order shows who sent it back, on Assign and Orders (Borha, 2026-12-08). New column and migration; API check and browser check
-    - [!] Both on the live site — wait on Seif's go-ahead to deploy
+    - [x] Both on the live site (deployed 2026-12-08; the database change went through, the served app checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -485,9 +496,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the cancelled-in-History and sent-back-by changes on the live site, then walk through it on a phone. This waits on Seif:
+Walk through the live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
