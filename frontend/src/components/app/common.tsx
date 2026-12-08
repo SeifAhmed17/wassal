@@ -121,8 +121,7 @@ export function Pager({
 }) {
   const [isMobile, setIsMobile] = useState(
     () =>
-      typeof window !== "undefined" &&
-      (window.matchMedia?.("(max-width: 639px)").matches ?? false),
+      typeof window !== "undefined" && (window.matchMedia?.("(max-width: 639px)").matches ?? false),
   );
   const pageSizes = isMobile ? MOBILE_PAGE_SIZES : DESKTOP_PAGE_SIZES;
   const pages = Math.max(1, Math.ceil(totalCount / pageSize));

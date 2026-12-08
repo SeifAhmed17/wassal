@@ -23,7 +23,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LeaderWatcher, RiderWatcher } from "@/components/app/watchers";
 import { ThemeToggle } from "@/components/app/theme";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import type { Me, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -109,26 +109,8 @@ function NavMenu({
           </NavLink>
         ))}
       </nav>
-      <div
-        className={cn(
-          "mt-6 space-y-2 border-t border-border pt-4",
-          collapsed && "flex flex-col items-center",
-        )}
-      >
-        <Link
-          to="/change-password"
-          onClick={onNavigate}
-          title={collapsed ? "Change password" : undefined}
-          aria-label={collapsed ? "Change password" : undefined}
-          className={buttonVariants({
-            variant: "outline",
-            size: "sm",
-            className: collapsed ? "w-full justify-center px-0" : "w-full justify-center",
-          })}
-        >
-          <KeyRound aria-hidden />
-          {!collapsed && "Change password"}
-        </Link>
+      {/* Only Log out here; Change password is in the account menu (and the rider's Account page). */}
+      <div className="mt-6 border-t border-border pt-4">
         <Button
           variant="ghost"
           size="sm"

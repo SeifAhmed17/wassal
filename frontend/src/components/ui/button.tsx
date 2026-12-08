@@ -39,7 +39,7 @@ function buttonVariants({
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  animatedLabel?: string;
+  animatedLabel?: string | undefined;
 }
 
 export function AnimatedButtonLabel({ children }: { children: React.ReactNode }) {
