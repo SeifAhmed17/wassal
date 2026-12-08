@@ -33,10 +33,6 @@ export function addDaysYmd(day: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-/** A YYYY-MM-DD day kept between min and max (such days sort as text); an empty one becomes max. */
-export const clampDay = (day: string, min: string, max: string) =>
-  !day || day > max ? max : day < min ? min : day;
-
 /** "14:30" in Cairo. */
 export const fmtTime = (iso: string) => timeFormat.format(new Date(iso));
 

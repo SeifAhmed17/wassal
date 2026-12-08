@@ -3,15 +3,15 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog, EmptyState, PageHeader, Panel } from "@/components/app/common";
+import { DatePicker } from "@/components/app/date-picker";
 import { selectClass } from "@/components/app/field";
 import { Loading } from "@/components/app/loading";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
-import { cairoYmd, clampDay, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
+import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
 import type { OrderStatus, OrderView } from "@/lib/types";
 import { EditOrderDialog, FixAmountDialog, NewOrderDialog } from "./order-form";
@@ -98,14 +98,7 @@ export function OrdersPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="orders-day">Day</Label>
-          <Input
-            id="orders-day"
-            type="date"
-            value={date}
-            max={today}
-            onChange={(e) => setDate(e.target.value || today)}
-            onBlur={() => setDate(clampDay(date, "", today))}
-          />
+          <DatePicker id="orders-day" value={date} max={today} onChange={setDate} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="orders-status">Status</Label>
