@@ -1,31 +1,55 @@
-import type { Road } from "./types";
+/** The drawing's size in SVG units; the text sizes are in the same units. */
+export const MAP_SIZE = { width: 420, height: 740 };
+export const FONT = { name: 16, km: 14 };
 
-export const MAP_SIZE = { width: 520, height: 800 };
+type Side = "above" | "below" | "left" | "right";
+type Spot = { x: number; y: number; label?: Side };
 
 /**
- * Where each area is drawn, by place id. A diagram of Hurghada, not a real map: El Gouna in the
- * north (top), Makadi in the south (bottom), the Red Sea on the east (right).
+ * Where each area is drawn, by place id, and which side its name goes on (below unless said).
+ * A diagram of Hurghada with north at the top: the order of the areas and which of them lie on
+ * the coast follow the real city, but the crowded centre is spread out so every name fits. No
+ * road crosses another, passes through an area or covers a name; map-layout.test.ts checks it.
  */
-export const PLACE_POSITIONS: Readonly<Record<number, { x: number; y: number }>> = {
-  8: { x: 150, y: 60 }, // El Gouna
-  7: { x: 210, y: 190 }, // El Ahyaa
-  0: { x: 300, y: 255 }, // Shop
-  1: { x: 345, y: 305 }, // El Dahar
-  14: { x: 250, y: 320 }, // El Helal
-  10: { x: 425, y: 365 }, // Marina
-  2: { x: 340, y: 385 }, // Sakkala
-  3: { x: 280, y: 445 }, // El Kawther
-  9: { x: 160, y: 450 }, // Mubarak 6
-  4: { x: 395, y: 480 }, // El Mamsha
-  6: { x: 225, y: 525 }, // Airport
-  5: { x: 105, y: 565 }, // Hurghada University
-  11: { x: 300, y: 605 }, // Senzo Mall
-  12: { x: 360, y: 690 }, // Sahl Hasheesh
-  13: { x: 330, y: 760 }, // Makadi
+export const PLACE_POSITIONS: Readonly<Record<number, Spot>> = {
+  8: { x: 220, y: 40, label: "above" }, // El Gouna
+  7: { x: 260, y: 135, label: "left" }, // El Ahyaa
+  0: { x: 170, y: 225, label: "left" }, // Shop
+  1: { x: 320, y: 245, label: "right" }, // El Dahar
+  14: { x: 220, y: 305 }, // El Helal
+  2: { x: 320, y: 345, label: "right" }, // Sakkala
+  10: { x: 370, y: 390 }, // Marina
+  9: { x: 120, y: 400, label: "left" }, // Mubarak 6
+  3: { x: 260, y: 440, label: "right" }, // El Kawther
+  4: { x: 355, y: 500, label: "left" }, // El Mamsha
+  6: { x: 200, y: 505, label: "left" }, // Airport
+  5: { x: 95, y: 565 }, // Hurghada University
+  11: { x: 265, y: 580, label: "right" }, // Senzo Mall
+  12: { x: 340, y: 635, label: "left" }, // Sahl Hasheesh
+  13: { x: 365, y: 705, label: "left" }, // Makadi
 };
 
-/** The Red Sea along the east side. */
-export const SEA_PATH = "M 440 0 L 480 300 L 455 520 L 420 800 L 520 800 L 520 0 Z";
+/** The coast from north to south. The real one runs south-east, from El Gouna down to Makadi. */
+export const COAST = [
+  { x: 235, y: 0 },
+  { x: 300, y: 140 },
+  { x: 372, y: 250 },
+  { x: 385, y: 330 },
+  { x: 387, y: 480 },
+  { x: 392, y: 620 },
+  { x: 398, y: 740 },
+];
+
+/** The Red Sea: everything east of the coast. */
+export const SEA_PATH = `M ${COAST.map((p) => `${p.x} ${p.y}`).join(" L ")} L ${MAP_SIZE.width} ${MAP_SIZE.height} L ${MAP_SIZE.width} 0 Z`;
+
+/** Where a place's name is written: its anchor point and how the text hangs from it. */
+export function labelAt({ x, y, label = "below" }: Spot) {
+  if (label === "above") return { x, y: y - 21, anchor: "middle" } as const;
+  if (label === "left") return { x: x - 21, y: y + 6, anchor: "end" } as const;
+  if (label === "right") return { x: x + 21, y: y + 6, anchor: "start" } as const;
+  return { x, y: y + 31, anchor: "middle" } as const;
+}
 
 /** One key per road, the same whichever way it is walked. */
 export const roadKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -34,6 +58,3 @@ export const roadKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${
 export function routeRoads(places: number[]) {
   return places.slice(1).map((place, i) => roadKey(places[i]!, place));
 }
-
-/** The keys of a list of roads, for the cheapest-network drawing. */
-export const roadKeys = (roads: Road[]) => roads.map((road) => roadKey(road.from, road.to));
