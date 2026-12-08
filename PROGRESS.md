@@ -4,7 +4,15 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-ninth update): the date calendar follows the app's light theme, at Seif's request (his screenshot showed it dark on a light page). Merged into `main`, not deployed yet._
+_2026-12-08 (thirtieth update): the calendar fix is on the live site, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #16, with `deploy\deploy.ps1`.
+- **Checked over HTTPS, without logging in:** the served stylesheet holds the light-only line and the app's blue; the customer list is still in the app; customers still need a login (401); `http://` still sends to `https://`.
+- **Still open:** the open calendar itself, on Seif's device in dark mode. The pane cannot take a picture of it.
+
+### Twenty-ninth update (2026-12-08): the date calendar follows the app's light theme
+
+_The date calendar follows the app's light theme, at Seif's request (his screenshot showed it dark on a light page)._
 
 - **Why it was dark:** the calendar is the browser's own pop-up. The app never said it is light only, so on a device in dark mode the browser drew the calendar dark.
 - **Fix:** two lines in `styles.css`: the page says it is light only (`color-scheme: light`), and the browser's own controls use the app's blue (`accent-color`). The checkboxes already used that blue, so nothing else changes.
@@ -369,8 +377,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Self-test removed (Seif, 2026-12-08): `SelfTest.cs`, `--test`, `MapData.BuildGraph`. The API check and the frontend tests stay
     - [x] New order lists matching customers while the mobile is typed (Seif, 2026-12-08)
     - [x] The density and self-test removals and the customer list on the live site (deployed 2026-12-08; checked over HTTPS)
-    - [~] Date calendar follows the app's light theme on a dark-mode device (Seif, 2026-12-08): in `main`; the open calendar not seen yet
-    - [!] The calendar fix on the live site — waits on Seif's go-ahead to deploy
+    - [x] The calendar fix on the live site (deployed 2026-12-08; the served stylesheet checked over HTTPS)
+    - [!] The open calendar looks light on a dark-mode device — waits on Seif to look on his device
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -428,9 +436,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the calendar fix on the live site, then walk through it on a phone. This waits on Seif:
+Walk through the live site on a phone. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
