@@ -1,6 +1,7 @@
 # End-to-end check of the Wassal API against a running server (dotnet run --project backend).
 # Covers the money and security paths. Each run adds two riders, a customer and three orders,
-# so run it on the local database only.
+# so run it on the local database only. The team's user secrets may point at the live database:
+# start the server with $env:ConnectionStrings__DefaultConnection set to a local database first.
 # Usage: powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword <password>
 param(
     [Parameter(Mandatory = $true)] [string] $LeaderEmail,
