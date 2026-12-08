@@ -4,7 +4,9 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifteenth update): pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization is in pull request #2 into `main`, open for review: https://github.com/SeifAhmed17/wassal/pull/2._
+_2026-12-08 (fifteenth update): pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization and a new README are merged into `main` through pull request #2: https://github.com/SeifAhmed17/wassal/pull/2. From now on Claude merges its own pull requests into `main` (Seif, 2026-12-08)._
+
+- **`README.md`** at the root: what Wassal is, the folder map, and how to run it, pointing to the SRS for the one-time setup.
 
 - **Backend, by folder** (inside `backend/`):
   - `Models/`: one file per table: `AppUser`, `Customer`, `Order` (with the order rules), `Place`, `RefreshToken`, `Road`, `Trip`, plus `OrderStatus` and `Roles`. Before, all of them sat in one file, `Data/Entities.cs`.
@@ -193,7 +195,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Pushed to GitHub, branch `wassal-web`
   - [x] Files reorganized (Seif, 2026-12-08): `Models/` one file per table, `Data/Configurations/` one EF configuration per table, the backend split into folders by job, the SRS moved into `docs/`. Checked: same database SQL, same API description, self-test, every leader page in the browser
   - [x] Pull request #1 merged into `main` on 2026-12-08: https://github.com/SeifAhmed17/wassal/pull/1
-  - [~] Pull request #2 into `main`: the files reorganization, open for review: https://github.com/SeifAhmed17/wassal/pull/2
+  - [x] Pull request #2 merged into `main`: the files reorganization and the README: https://github.com/SeifAhmed17/wassal/pull/2
   - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
@@ -206,6 +208,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 | File | What it is |
 |---|---|
+| `README.md` | What Wassal is, the folder map, how to run it |
 | `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule, `--test` |
 | `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal, density (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
