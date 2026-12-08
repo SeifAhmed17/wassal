@@ -4,7 +4,7 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifteenth update): pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization is on the branch `wassal-web`, not yet in `main`._
+_2026-12-08 (fifteenth update): pull request #1 (the whole web app) is merged into `main`. The files are then reorganized, at Seif's request; nothing the app does has changed. The reorganization is in pull request #2 into `main`, open for review: https://github.com/SeifAhmed17/wassal/pull/2._
 
 - **Backend, by folder** (inside `backend/`):
   - `Models/`: one file per table: `AppUser`, `Customer`, `Order` (with the order rules), `Place`, `RefreshToken`, `Road`, `Trip`, plus `OrderStatus` and `Roles`. Before, all of them sat in one file, `Data/Entities.cs`.
@@ -193,6 +193,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Pushed to GitHub, branch `wassal-web`
   - [x] Files reorganized (Seif, 2026-12-08): `Models/` one file per table, `Data/Configurations/` one EF configuration per table, the backend split into folders by job, the SRS moved into `docs/`. Checked: same database SQL, same API description, self-test, every leader page in the browser
   - [x] Pull request #1 merged into `main` on 2026-12-08: https://github.com/SeifAhmed17/wassal/pull/1
+  - [~] Pull request #2 into `main`: the files reorganization, open for review: https://github.com/SeifAhmed17/wassal/pull/2
   - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
