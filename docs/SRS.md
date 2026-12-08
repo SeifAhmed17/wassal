@@ -183,13 +183,11 @@ Every order the rider has delivered, grouped by day, newest first, with the mone
 
 ### FR12 — The map (leader)
 
-One page with three tabs over the same drawing of the city:
+One page with the drawing of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
 
-- **Map:** the areas and roads, and the graph's order (15), size (22), the most roads it could have (105), its density (0.21) and whether it is sparse or dense (sparse).
-- **Shortest route:** the leader picks two areas, and Dijkstra's route is drawn with its length in km.
-- **Cheapest network:** the minimum spanning tree, drawn by Prim (from the shop) or by Kruskal, with both totals side by side (both 76 km).
+The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend: the API gives the graph's order, size and density and the cheapest network (Prim and Kruskal), and the self-test checks them (section 5).
 
-The drawing is a diagram, laid out roughly like Hurghada from El Gouna in the north to Makadi in the south. It is not a real map, just as the road lengths are approximate.
+The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not a real map, just as the road lengths are approximate.
 
 ### FR13 — On the phone
 
@@ -222,7 +220,7 @@ The drawing is a diagram, laid out roughly like Hurghada from El Gouna in the no
 | Assign | Orders to hand out or move, with checkboxes, and the rider to give them to (FR6) |
 | Customers | Search, add, edit, delete (FR3) |
 | Reports | Rider money for a day, and daily sales for a range of days (FR10) |
-| Map | Map, shortest route, cheapest network (FR12) |
+| Map | The map, and the distance between two areas (FR12) |
 | Accounts | Add, disable, enable, set a new password (FR2) |
 
 The app is in English. When something goes wrong, a short message in the corner of the screen gives the server's explanation.
@@ -234,10 +232,10 @@ This is the course part of the project, and all of it lives in the map.
 | Structure or algorithm | Its job in Wassal | Lecture | File |
 |---|---|---|---|
 | Graph (adjacency matrix) | The city: 15 areas and 22 roads | 4 | `Algorithms/Graph.cs` |
-| Order, size and density | The Map tab: is the city's graph sparse or dense? | 6 | `Algorithms/Graph.cs` |
+| Order, size and density | Is the city's graph sparse or dense? Given by the API, not shown in the app | 6 | `Algorithms/Graph.cs` |
 | Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
-| Prim | The spanning tree that orders a rider's stops; the cheapest network | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
-| Kruskal | The cheapest network, side by side with Prim | 4 | `Algorithms/Graph.cs` |
+| Prim | The spanning tree that orders a rider's stops; the cheapest network (API only) | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
+| Kruskal | The cheapest network, side by side with Prim (API only) | 4 | `Algorithms/Graph.cs` |
 | Preorder traversal | Walking Prim's tree gives the order of the stops | 1 | `Algorithms/TripPlanner.cs` |
 
 The graph and its algorithms are the team's own code, carried over from the console program. Kruskal now sorts the roads with .NET's `List.Sort`, since our own sorting algorithms are gone.
@@ -269,7 +267,7 @@ An automatic check compares Wassal's trip with the true best round, found by try
 
 ### 5.3 The cheapest network: Prim and Kruskal
 
-The Map page's third tab shows the minimum spanning tree of the whole city: the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 76 km.
+The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 76 km.
 
 ### 5.4 Density
 

@@ -18,19 +18,9 @@ export type UserView = { id: string; name: string; email: string; role: Role; ac
 export type Place = { id: number; name: string };
 export type Road = { from: number; to: number; km: number };
 
-export type MapView = {
-  places: Place[];
-  roads: Road[];
-  order: number;
-  size: number;
-  maxEdges: number;
-  density: number;
-  densityKind: string;
-};
+export type MapView = { places: Place[]; roads: Road[] };
 
 export type RouteView = { places: number[]; distanceKm: number };
-export type NetworkPart = { roads: Road[]; totalKm: number };
-export type NetworkView = { prim: NetworkPart; kruskal: NetworkPart };
 
 export type CustomerView = {
   id: number;
