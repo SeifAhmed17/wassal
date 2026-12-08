@@ -49,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // On page load the refresh cookie, if still good, logs the user straight back in.
   const restore = useCallback(() => {
+    setReady(false); // "Try again" waits like the first load, so the guard does not bounce to /login
     setUnreachable(false);
     refreshSession()
       .then(startSession)
