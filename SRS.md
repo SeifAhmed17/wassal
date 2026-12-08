@@ -292,7 +292,7 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 | `AspNet…` | Accounts and roles, made by ASP.NET Core Identity |
 
 - Times are stored in UTC and shown in Egypt's time.
-- Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state and refuses a stale request with 409.
+- Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state, and a move that no longer fits (delivering a cancelled order, undoing a delivery twice) is refused with 409. Assigning an order that is already with a rider moves it, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant.
 - One EF Core migration, `InitialCreate`, makes the tables. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
 - One SQL Server database on MonsterASP is shared by the live site and every teammate, so whatever a teammate adds while trying the app shows on the live site at once. Until that database exists, development uses a local one.
 
@@ -320,12 +320,12 @@ Status codes: 400 wrong input, 401 not logged in, 403 not allowed, 404 not found
 - The access token lasts 15 minutes and lives only in the page's memory. The refresh token sits in an HttpOnly cookie that page scripts cannot read, and the database keeps only its SHA-256 hash. Each refresh token works once and is replaced on every use.
 - Every endpoint checks the user's role. A rider gets "not found" for another rider's order, so nothing leaks.
 - Secrets (the database connection string, the token signing key, the first leader's password) are never in the code or on GitHub. Each teammate keeps them in .NET user secrets, and online the deploy script writes them on the server.
-- Limiting repeated login attempts is not built yet. The owner decides on it before going live, and it is recommended.
+- Limiting repeated login attempts is not built yet. Recommended before going live; the owner decides.
 
 ### NFR2 — The money is safe
 
 - A prepaid order always stores 0 collected.
-- A money move (deliver, not delivered, cancel, undo delivered, fix amount, assign) is checked against the order's current state, and a stale one is refused with 409. Two saves that clash at the same instant are also refused. Editing an order's details from two screens opened at different times is not caught: the last save wins (section 6).
+- A money move (deliver, not delivered, cancel, undo delivered, fix amount, assign) is checked against the order's current state, and a move that no longer fits is refused with 409. Assigning an order that is already with a rider moves it, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant. Editing an order's details from two screens opened at different times is not caught: the last save wins (section 6).
 - A refused request changes nothing, and assigning is all or nothing.
 
 ### NFR3 — Clear input rules
@@ -399,7 +399,7 @@ dotnet user-secrets set "FirstLeader:Email" "<email>"
 dotnet user-secrets set "FirstLeader:Password" "<password>"
 ```
 
-The three `FirstLeader` values are only used the first time the app starts on a database that has no leader. A new local database also needs its tables once: `dotnet ef database update --project backend`.
+The three `FirstLeader` values are only used the first time the app starts on a database that has no leader. A new local database also needs its tables once. This needs `dotnet tool install --global dotnet-ef` once on the machine, then run `dotnet ef database update --project backend` from the project root.
 
 | Command | Folder | What it does |
 |---|---|---|
