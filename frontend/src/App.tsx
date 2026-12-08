@@ -10,6 +10,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ChangePasswordPage } from "@/pages/change-password";
 import { LoginPage } from "@/pages/login";
 // Page imports
+import { TodayPage } from "@/pages/leader/today";
 import { AccountPage } from "@/pages/rider/account";
 import { HistoryPage } from "@/pages/rider/history";
 import { MapPage } from "@/pages/leader/map";
@@ -80,6 +81,7 @@ export function App() {
               }
             >
               <Route path="/map" element={<MapPage />} />
+              <Route path="/today" element={<TodayPage />} />
               {/* Leader pages */}
             </Route>
             <Route path="*" element={<NotFound />} />
