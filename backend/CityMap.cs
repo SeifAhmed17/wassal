@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Wassal.Data;
 
 namespace Wassal;
@@ -16,6 +17,19 @@ public class CityMap
         BaseFee = baseFee;
         FeePerKm = feePerKm;
         fromShop = graph.ShortestPaths(MapData.Shop).dist;
+    }
+
+    /// <summary>Reads the map from the database. Registered as a singleton factory, so it runs once.</summary>
+    public static CityMap Load(IServiceProvider services)
+    {
+        using IServiceScope scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        string[] names = db.Places.AsNoTracking().OrderBy(p => p.Id).Select(p => p.Name).ToArray();
+        var graph = new Graph(names);
+        foreach (Road road in db.Roads.AsNoTracking()) graph.AddRoad(road.FromPlaceId, road.ToPlaceId, road.Km);
+
+        var config = services.GetRequiredService<IConfiguration>();
+        return new CityMap(graph, config.GetValue("Delivery:BaseFee", 15), config.GetValue("Delivery:FeePerKm", 2));
     }
 
     public Graph Graph { get; }
