@@ -1,14 +1,17 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { FiArrowRight as ArrowRight } from "react-icons/fi";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
-import { toast } from "sonner";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Guard, Home } from "@/components/app/guard";
 import { Shell } from "@/components/app/shell";
-import { buttonVariants } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider, ThemeToggle, useTheme } from "@/components/app/theme";
+import { AnimatedButtonLabel, buttonVariants } from "@/components/ui/button";
 import { ApiError, errorMessage } from "@/lib/api";
 import { AuthProvider } from "@/lib/auth";
 import { ChangePasswordPage } from "@/pages/change-password";
 import { LoginPage } from "@/pages/login";
+import { RegisterPage } from "@/pages/register";
 // Page imports
 import { AccountsPage } from "@/pages/leader/accounts";
 import { AssignPage } from "@/pages/leader/assign";
@@ -24,7 +27,7 @@ import { TripPage } from "@/pages/rider/trip";
 // The same message twice (a failing refetch every 30 s) updates one toast instead of stacking.
 const showError = (error: unknown) => {
   const message = errorMessage(error);
-  toast.error(message, { id: message });
+  toast.error(message, { toastId: message });
 };
 
 const queryClient: QueryClient = new QueryClient({
@@ -48,11 +51,25 @@ const queryClient: QueryClient = new QueryClient({
 
 function NotFound() {
   return (
-    <div className="mx-auto mt-24 max-w-md px-4 text-center">
-      <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="mt-2 text-sm text-muted-foreground">The link may be old or mistyped.</p>
-      <Link to="/" className={buttonVariants({ className: "mt-6" })}>
-        Go to my pages
+    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-20 text-sm">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+      <h1 className="bg-gradient-to-r from-primary to-muted-foreground bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+        404 Not Found
+      </h1>
+      <div className="my-5 h-px w-80 max-w-full rounded bg-gradient-to-r from-transparent via-border-strong to-transparent md:my-7" />
+      <p className="max-w-lg text-center text-muted-foreground md:text-xl">
+        The page you are looking for does not exist or has been moved.
+      </p>
+      <Link
+        to="/"
+        className={buttonVariants({
+          className: "group mt-10 gap-1 rounded-full px-7 active:scale-95",
+        })}
+      >
+        <AnimatedButtonLabel>Back to Home</AnimatedButtonLabel>
+        <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
       </Link>
     </div>
   );
@@ -60,11 +77,21 @@ function NotFound() {
 
 export function App() {
   return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
+function AppContent() {
+  const { theme } = useTheme();
+  return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />
             <Route path="/" element={<Home />} />
             <Route
@@ -98,7 +125,13 @@ export function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
-        <Toaster position="top-center" closeButton richColors />
+        <ToastContainer
+          position="top-right"
+          closeButton
+          theme={theme}
+          toastClassName="!rounded-xl !border !border-border !bg-card !text-foreground !shadow-lg"
+          progressClassName="!bg-primary"
+        />
       </AuthProvider>
     </QueryClientProvider>
   );

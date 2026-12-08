@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { gainedOrder, openOrderIds } from "@/lib/news";
 import { myTripQuery, todayQuery } from "@/lib/queries";
 

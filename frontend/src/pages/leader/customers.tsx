@@ -1,8 +1,13 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useFormik } from "formik";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  FiEdit2 as Pencil,
+  FiPlus as Plus,
+  FiSearch as Search,
+  FiTrash2 as Trash2,
+} from "react-icons/fi";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { ConfirmDialog, EmptyState, PageHeader, Panel } from "@/components/app/common";
 import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
 import { Loading } from "@/components/app/loading";
@@ -10,6 +15,7 @@ import { Modal } from "@/components/app/modal";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
 import { useMapData } from "@/lib/queries";
 import { cleanPhone, customerSchema } from "@/lib/schemas";
@@ -35,26 +41,33 @@ export function CustomersPage() {
     <>
       <PageHeader
         title="Customers"
-        description="Search by name or mobile. A customer with orders cannot be deleted."
+        description="Search customers by name or mobile, add new customers, and keep their contact details and delivery addresses up to date."
         actions={
-          <Button onClick={() => setEditing("new")} disabled={!map.data}>
-            <Plus aria-hidden /> Add customer
+          <Button
+            animatedLabel="Add customer"
+            onClick={() => setEditing("new")}
+            disabled={!map.data}
+          >
+            <Plus aria-hidden />
           </Button>
         }
       />
-      <div className="relative mb-4 max-w-md">
-        <Search
-          className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          type="search"
-          aria-label="Search customers"
-          placeholder="Name or mobile"
-          className="pl-10"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <div className="mb-4 max-w-md space-y-1.5">
+        <Label htmlFor="customer-search">Search customers</Label>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            id="customer-search"
+            type="search"
+            placeholder="Name or mobile"
+            className="pl-10"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
 
       <Panel>
@@ -72,9 +85,7 @@ export function CustomersPage() {
                       <Th>Area</Th>
                       <Th>Address</Th>
                       <Th right>Orders</Th>
-                      <Th>
-                        <span className="sr-only">Actions</span>
-                      </Th>
+                      <Th right>Actions</Th>
                     </>
                   }
                 >
@@ -85,25 +96,39 @@ export function CustomersPage() {
                       <Td>{customer.placeName}</Td>
                       <Td className="max-w-[18rem]">{customer.address}</Td>
                       <Td right>{customer.orderCount}</Td>
-                      <Td>
-                        <div className="flex flex-wrap justify-end gap-1">
-                          <Button size="sm" variant="outline" onClick={() => setEditing(customer)}>
-                            <Pencil aria-hidden /> Edit
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label={`Delete ${customer.name}`}
-                            title={
-                              customer.orderCount > 0
-                                ? "Customers with orders cannot be deleted."
-                                : "Delete"
-                            }
-                            disabled={customer.orderCount > 0}
-                            onClick={() => setDeleting(customer)}
+                      <Td right>
+                        <div className="flex justify-end">
+                          <div
+                            role="group"
+                            aria-label={`Actions for ${customer.name}`}
+                            className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-muted/50 p-1"
                           >
-                            <Trash2 aria-hidden />
-                          </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="size-9"
+                              title="Edit customer"
+                              aria-label={`Edit ${customer.name}`}
+                              onClick={() => setEditing(customer)}
+                            >
+                              <Pencil aria-hidden />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              aria-label={`Delete ${customer.name}`}
+                              title={
+                                customer.orderCount > 0
+                                  ? "Customers with orders cannot be deleted."
+                                  : "Delete customer"
+                              }
+                              disabled={customer.orderCount > 0}
+                              onClick={() => setDeleting(customer)}
+                            >
+                              <Trash2 aria-hidden />
+                            </Button>
+                          </div>
                         </div>
                       </Td>
                     </tr>
@@ -134,6 +159,7 @@ export function CustomersPage() {
           title={`Delete ${deleting.name}?`}
           description="The customer is removed for good."
           confirmLabel="Delete customer"
+          confirmIcon={<Trash2 aria-hidden />}
           onConfirm={() =>
             remove.mutateAsync(deleting.id).then(
               () => undefined,
@@ -188,7 +214,7 @@ function CustomerDialog({
     >
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <Field form={form} name="name" label="Name">
-          <Input id="name" autoFocus {...form.getFieldProps("name")} />
+          <Input id="name" autoFocus placeholder="Customer name" {...form.getFieldProps("name")} />
         </Field>
         <Field form={form} name="phone" label="Mobile">
           <Input id="phone" type="tel" placeholder="01001234567" {...form.getFieldProps("phone")} />
@@ -210,6 +236,7 @@ function CustomerDialog({
           onClose={onClose}
           loading={save.isPending}
           label={customer ? "Save customer" : "Add customer"}
+          icon={customer ? <Pencil aria-hidden /> : <Plus aria-hidden />}
         />
       </form>
     </Modal>

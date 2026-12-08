@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { FiEye as Eye, FiEyeOff as EyeOff } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 

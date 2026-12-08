@@ -29,13 +29,16 @@ const email = yup
   .max(100, "Use at most 100 characters.")
   .required("Email is required.");
 
-/** Identity's rules on the server: 8+ characters, an upper-case letter, a lower-case letter, a digit. */
+export const NEW_PASSWORD_HINT =
+  "At least 8 characters, including an uppercase letter, a lowercase letter, and a number.";
+
+/** Identity's rules on the server: at least 8 characters, uppercase, lowercase and a number. */
 const newPassword = yup
   .string()
   .min(8, "Use at least 8 characters.")
-  .matches(/[A-Z]/, "Add an upper-case letter.")
-  .matches(/[a-z]/, "Add a lower-case letter.")
-  .matches(/\d/, "Add a digit.")
+  .matches(/[A-Z]/, "Include an uppercase letter.")
+  .matches(/[a-z]/, "Include a lowercase letter.")
+  .matches(/\d/, "Include a number.")
   .required("Password is required.");
 
 const phone = yup

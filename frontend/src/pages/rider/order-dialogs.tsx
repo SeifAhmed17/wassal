@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useFormik } from "formik";
-import { toast } from "sonner";
+import { FiCheck as Check, FiCornerUpLeft as CornerUpLeft } from "react-icons/fi";
+import { toast } from "react-toastify";
 import { DialogButtons, Field } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
               onClose={onClose}
               loading={deliver.isPending}
               label="Confirm delivered"
+              icon={<Check aria-hidden />}
             />
           </div>
         </form>
@@ -56,10 +58,16 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
               inputMode="numeric"
               autoFocus
               className="h-14 text-2xl font-semibold tnum"
+              placeholder="Amount in EGP"
               {...form.getFieldProps("collectedAmount")}
             />
           </Field>
-          <DialogButtons onClose={onClose} loading={deliver.isPending} label="Confirm delivered" />
+          <DialogButtons
+            onClose={onClose}
+            loading={deliver.isPending}
+            label="Confirm delivered"
+            icon={<Check aria-hidden />}
+          />
         </form>
       )}
     </Modal>
@@ -96,7 +104,12 @@ export function NotDeliveredDialog({ order, onClose }: { order: OrderView; onClo
             {...form.getFieldProps("reason")}
           />
         </Field>
-        <DialogButtons onClose={onClose} loading={sendBack.isPending} label="Send back" />
+        <DialogButtons
+          onClose={onClose}
+          loading={sendBack.isPending}
+          label="Send back"
+          icon={<CornerUpLeft aria-hidden />}
+        />
       </form>
     </Modal>
   );

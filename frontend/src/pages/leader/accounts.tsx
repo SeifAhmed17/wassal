@@ -1,8 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useFormik } from "formik";
-import { KeyRound, Plus } from "lucide-react";
+import {
+  FiCheck as Check,
+  FiKey as KeyRound,
+  FiPlus as Plus,
+  FiSlash as Slash,
+} from "react-icons/fi";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { ConfirmDialog, PageHeader, Panel } from "@/components/app/common";
 import { DialogButtons, Field, selectClass } from "@/components/app/field";
 import { Loading } from "@/components/app/loading";
@@ -14,12 +19,11 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usersQuery } from "@/lib/queries";
-import { resetPasswordSchema, userSchema } from "@/lib/schemas";
+import { NEW_PASSWORD_HINT, resetPasswordSchema, userSchema } from "@/lib/schemas";
 import type { UserView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const PASSWORD_HINT =
-  "At least 8 characters, with an upper-case letter, a lower-case letter and a digit. The account's owner chooses a new one at the first login.";
+const PASSWORD_HINT = `${NEW_PASSWORD_HINT} The account's owner chooses a new one at the first login.`;
 
 export function AccountsPage() {
   const { user } = useAuth();
@@ -40,10 +44,10 @@ export function AccountsPage() {
     <>
       <PageHeader
         title="Accounts"
-        description="The leaders and the riders. Nobody signs up: every account is made here."
+        description="Create and manage leader and driver accounts, reset passwords, and enable or disable access."
         actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus aria-hidden /> Add account
+          <Button animatedLabel="Add account" onClick={() => setAdding(true)}>
+            <Plus aria-hidden />
           </Button>
         }
       />
@@ -79,7 +83,7 @@ export function AccountsPage() {
                         "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold",
                         account.active
                           ? "bg-success-tint text-success"
-                          : "bg-slate-100 text-slate-600",
+                          : "bg-muted text-muted-foreground",
                       )}
                     >
                       {account.active ? "Active" : "Disabled"}
@@ -88,20 +92,31 @@ export function AccountsPage() {
                   <Td>
                     {account.id !== user?.id && (
                       <div className="flex flex-wrap justify-end gap-1">
-                        <Button size="sm" variant="outline" onClick={() => setResetting(account)}>
-                          <KeyRound aria-hidden /> New password
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          animatedLabel="New password"
+                          onClick={() => setResetting(account)}
+                        >
+                          <KeyRound aria-hidden />
                         </Button>
                         {account.active ? (
-                          <Button size="sm" variant="outline" onClick={() => setDisabling(account)}>
-                            Disable
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            animatedLabel="Disable"
+                            onClick={() => setDisabling(account)}
+                          >
+                            <Slash aria-hidden />
                           </Button>
                         ) : (
                           <Button
                             size="sm"
                             variant="outline"
+                            animatedLabel="Enable"
                             onClick={() => setActive.mutate({ account, active: true })}
                           >
-                            Enable
+                            <Check aria-hidden />
                           </Button>
                         )}
                       </div>
@@ -123,6 +138,7 @@ export function AccountsPage() {
           title={`Disable ${disabling.name}?`}
           description="The account is logged out within 15 minutes and cannot log in until you enable it again. Its orders stay with it: move them on the Assign page."
           confirmLabel="Disable account"
+          confirmIcon={<Slash aria-hidden />}
           onConfirm={() =>
             setActive.mutateAsync({ account: disabling, active: false }).then(
               () => undefined,
@@ -161,10 +177,16 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
     <Modal open onOpenChange={onClose} title="Add an account">
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <Field form={form} name="name" label="Full name">
-          <Input id="name" autoFocus {...form.getFieldProps("name")} />
+          <Input id="name" autoFocus placeholder="Full name" {...form.getFieldProps("name")} />
         </Field>
         <Field form={form} name="email" label="Email (the login name; Wassal never sends mail)">
-          <Input id="email" type="email" autoComplete="off" {...form.getFieldProps("email")} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="off"
+            placeholder="name@example.com"
+            {...form.getFieldProps("email")}
+          />
         </Field>
         <Field form={form} name="role" label="Role">
           <select id="role" className={selectClass} {...form.getFieldProps("role")}>
@@ -176,11 +198,17 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
           <PasswordInput
             id="password"
             autoComplete="new-password"
+            placeholder="Temporary password"
             {...form.getFieldProps("password")}
           />
         </Field>
         <p className="-mt-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
-        <DialogButtons onClose={onClose} loading={add.isPending} label="Add account" />
+        <DialogButtons
+          onClose={onClose}
+          loading={add.isPending}
+          label="Add account"
+          icon={<Plus aria-hidden />}
+        />
       </form>
     </Modal>
   );
@@ -213,11 +241,17 @@ function NewPasswordDialog({ account, onClose }: { account: UserView; onClose: (
             id="password"
             autoFocus
             autoComplete="new-password"
+            placeholder="Enter a new password"
             {...form.getFieldProps("password")}
           />
         </Field>
         <p className="-mt-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
-        <DialogButtons onClose={onClose} loading={reset.isPending} label="Set password" />
+        <DialogButtons
+          onClose={onClose}
+          loading={reset.isPending}
+          label="Set password"
+          icon={<KeyRound aria-hidden />}
+        />
       </form>
     </Modal>
   );

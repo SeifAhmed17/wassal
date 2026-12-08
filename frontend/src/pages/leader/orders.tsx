@@ -1,7 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  FiDollarSign as DollarSign,
+  FiEdit2 as Pencil,
+  FiPlus as Plus,
+  FiRotateCcw as RotateCcw,
+  FiTrash2 as Trash2,
+  FiX as X,
+} from "react-icons/fi";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { ConfirmDialog, EmptyState, PageHeader, Panel } from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
 import { selectClass } from "@/components/app/field";
@@ -85,12 +92,14 @@ export function OrdersPage() {
     <>
       <PageHeader
         title="Orders"
-        description={
-          date === today ? "Today's orders, newest first." : `Orders taken on ${fmtDay(date)}.`
-        }
+        description={`${date === today ? "Today's orders" : `Orders taken on ${fmtDay(date)}`}. Filter by status or rider, then add, edit, or manage an order.`}
         actions={
-          <Button onClick={() => setDialog({ kind: "new" })} disabled={!map.data}>
-            <Plus aria-hidden /> New order
+          <Button
+            animatedLabel="New order"
+            onClick={() => setDialog({ kind: "new" })}
+            disabled={!map.data}
+          >
+            <Plus aria-hidden />
           </Button>
         }
       />
@@ -153,9 +162,7 @@ export function OrdersPage() {
                     <Th right>Total</Th>
                     <Th>Rider</Th>
                     <Th>Status</Th>
-                    <Th>
-                      <span className="sr-only">Actions</span>
-                    </Th>
+                    <Th right>Actions</Th>
                   </>
                 }
               >
@@ -192,7 +199,7 @@ export function OrdersPage() {
                         </p>
                       )}
                     </Td>
-                    <Td>
+                    <Td right>
                       <RowActions order={order} open={setDialog} />
                     </Td>
                   </tr>
@@ -215,6 +222,15 @@ export function OrdersPage() {
           title={CONFIRM[dialog.action].title}
           description={CONFIRM[dialog.action].text}
           confirmLabel={CONFIRM[dialog.action].label}
+          confirmIcon={
+            dialog.action === "delete" ? (
+              <Trash2 aria-hidden />
+            ) : dialog.action === "cancel" ? (
+              <X aria-hidden />
+            ) : (
+              <RotateCcw aria-hidden />
+            )
+          }
           destructive={dialog.action !== "undeliver"}
           onConfirm={() =>
             // A refusal is already shown as a toast by the mutation cache; the window just closes.
@@ -234,37 +250,73 @@ function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) 
   const confirm = (action: Action) => open({ kind: "confirm", action, order });
 
   return (
-    <div className="flex flex-wrap justify-end gap-1">
-      {live && (
-        <>
-          <Button size="sm" variant="outline" onClick={() => open({ kind: "edit", order })}>
-            <Pencil aria-hidden /> Edit
+    <div className="flex justify-end">
+      <div
+        role="group"
+        aria-label={`Actions for ${order.customer.name}'s order`}
+        className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-muted/50 p-1"
+      >
+        {live && (
+          <>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-9"
+              title="Edit order"
+              aria-label={`Edit order for ${order.customer.name}`}
+              onClick={() => open({ kind: "edit", order })}
+            >
+              <Pencil aria-hidden />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-9 text-warning hover:bg-warning/10 hover:text-warning"
+              title="Cancel order"
+              aria-label={`Cancel order for ${order.customer.name}`}
+              onClick={() => confirm("cancel")}
+            >
+              <X aria-hidden />
+            </Button>
+          </>
+        )}
+        {order.status === "Delivered" && (
+          <>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-9"
+              title="Fix collected amount"
+              aria-label={`Fix collected amount for ${order.customer.name}`}
+              onClick={() => open({ kind: "amount", order })}
+            >
+              <DollarSign aria-hidden />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-9"
+              title="Undo delivered"
+              aria-label={`Undo delivery for ${order.customer.name}`}
+              onClick={() => confirm("undeliver")}
+            >
+              <RotateCcw aria-hidden />
+            </Button>
+          </>
+        )}
+        {order.status !== "Delivered" && (
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            title="Delete order"
+            aria-label={`Delete order for ${order.customer.name}`}
+            onClick={() => confirm("delete")}
+          >
+            <Trash2 aria-hidden />
           </Button>
-          <Button size="sm" variant="outline" onClick={() => confirm("cancel")}>
-            Cancel
-          </Button>
-        </>
-      )}
-      {order.status === "Delivered" && (
-        <>
-          <Button size="sm" variant="outline" onClick={() => open({ kind: "amount", order })}>
-            Fix amount
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => confirm("undeliver")}>
-            Undo delivered
-          </Button>
-        </>
-      )}
-      {order.status !== "Delivered" && (
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label={`Delete the order for ${order.customer.name}`}
-          onClick={() => confirm("delete")}
-        >
-          <Trash2 aria-hidden />
-        </Button>
-      )}
+        )}
+      </div>
     </div>
   );
 }

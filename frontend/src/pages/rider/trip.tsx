@@ -1,5 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, MapPin, Navigation, Phone } from "lucide-react";
+import {
+  FiCheck as Check,
+  FiMapPin as MapPin,
+  FiNavigation as Navigation,
+  FiPhone as Phone,
+  FiXCircle as XCircle,
+} from "react-icons/fi";
 import { useState } from "react";
 import { CityMap } from "@/components/app/city-map";
 import { EmptyState, PageHeader, Panel, SubmitButton } from "@/components/app/common";
@@ -23,7 +29,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function TripPage() {
   const query = useQuery(myTripQuery);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="w-full">
       <Loading query={query}>
         {({ trip, waiting }) =>
           trip ? <OnTrip trip={trip} waiting={waiting} /> : <NoTrip waiting={waiting} />
@@ -39,7 +45,10 @@ function NoTrip({ waiting }: { waiting: OrderView[] }) {
   if (waiting.length === 0)
     return (
       <>
-        <PageHeader title="My trip" />
+        <PageHeader
+          title="My trip"
+          description="Check for assigned deliveries here. Start a trip when you are ready to leave the shop."
+        />
         <Panel>
           <EmptyState
             title="No orders right now"
@@ -59,9 +68,10 @@ function NoTrip({ waiting }: { waiting: OrderView[] }) {
         size="lg"
         className="h-14 w-full text-base"
         loading={start.isPending}
+        animatedLabel="Start trip"
         onClick={() => start.mutate()}
       >
-        <Navigation aria-hidden /> Start trip
+        <Navigation aria-hidden />
       </SubmitButton>
       <div className="mt-6">
         <OrderList orders={waiting} />
@@ -74,17 +84,54 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
   const map = useMapData();
   // The backend sends no trip once every stop is done, so a next stop always exists here.
   const next = trip.stops.find((stop) => !stop.done);
+  const completedStops = trip.stops.filter((stop) => stop.done).length;
+  const progress = Math.round((completedStops / trip.stops.length) * 100);
 
   return (
     <div className="space-y-8">
+      <PageHeader
+        title="My trip"
+        description="Follow your route, contact customers, and update each delivery as you go."
+      />
+      <section
+        aria-label="Trip progress"
+        className="rounded-2xl border border-primary/15 bg-primary-tint p-5 sm:p-6"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-fg-secondary">Trip progress</p>
+            <p className="mt-1 text-lg font-semibold">
+              {completedStops} of {trip.stops.length} stops completed
+            </p>
+          </div>
+          <p className="text-2xl font-bold text-primary tnum">{progress}%</p>
+        </div>
+        <div
+          className="mt-4 h-2 overflow-hidden rounded-full bg-card"
+          role="progressbar"
+          aria-label="Stops completed"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width]"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {plural(trip.stops.length - completedStops, "stop")} remaining · {trip.totalKm} km planned
+        </p>
+      </section>
+
       {next && (
         <section aria-labelledby="next-stop">
           <p className="text-sm font-semibold text-primary">
             Next stop · {next.number === 0 ? "near the shop" : `stop ${next.number}`}
           </p>
-          <h1 id="next-stop" className="text-3xl font-semibold sm:text-4xl">
+          <h2 id="next-stop" className="text-3xl font-semibold sm:text-4xl">
             {next.placeName}
-          </h1>
+          </h2>
           <div className="mt-4 space-y-4">
             {next.orders.map((order) => (
               <OrderCard key={order.id} order={order} />
@@ -94,9 +141,7 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">
-          The whole trip · {plural(trip.stops.length, "stop")} · {trip.totalKm} km
-        </h2>
+        <h2 className="mb-3 text-lg font-semibold">Route stops</h2>
         <Panel className="divide-y divide-border">
           {trip.stops.map((stop) => (
             <div
@@ -106,7 +151,9 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
               <span
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  stop.done ? "bg-slate-200 text-slate-500" : "bg-primary text-primary-foreground",
+                  stop.done
+                    ? "bg-disabled/30 text-muted-foreground"
+                    : "bg-primary text-primary-foreground",
                 )}
               >
                 {stop.done ? <Check className="size-4" aria-label="Done" /> : stop.number}
@@ -168,7 +215,7 @@ function OrderCard({ order }: { order: OrderView }) {
           {order.prepaid ? "Prepaid" : fmtEGP(order.total)}
         </p>
       </div>
-      <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm">{order.description}</p>
+      <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-sm">{order.description}</p>
 
       {order.status === "Delivered" ? (
         <p className="mt-4 flex items-center gap-2 text-sm font-medium text-success">
@@ -191,11 +238,16 @@ function OrderCard({ order }: { order: OrderView }) {
           >
             <MapPin aria-hidden /> Google Maps
           </a>
-          <Button size="lg" onClick={() => setDialog("deliver")}>
-            Delivered
+          <Button size="lg" animatedLabel="Delivered" onClick={() => setDialog("deliver")}>
+            <Check aria-hidden />
           </Button>
-          <Button size="lg" variant="outline" onClick={() => setDialog("not")}>
-            Not delivered
+          <Button
+            size="lg"
+            variant="outline"
+            animatedLabel="Not delivered"
+            onClick={() => setDialog("not")}
+          >
+            <XCircle aria-hidden />
           </Button>
         </div>
       )}

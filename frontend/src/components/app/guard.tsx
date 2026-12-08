@@ -1,4 +1,4 @@
-import { ShieldX } from "lucide-react";
+import { FiShield as ShieldX } from "react-icons/fi";
 import type { ReactNode } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { SkeletonRows } from "@/components/app/common";

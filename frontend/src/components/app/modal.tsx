@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { FiX as X } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 
 export function Modal({
@@ -47,7 +47,7 @@ export function Modal({
           onOpenChange(false);
       }}
       className={cn(
-        "backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm",
+        "backdrop:bg-foreground/45 backdrop:backdrop-blur-sm",
         side === "right"
           ? "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-xl border-0 bg-transparent p-0"
           : "fixed left-1/2 top-1/2 m-0 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 border-0 bg-transparent p-0",
@@ -56,7 +56,7 @@ export function Modal({
     >
       <div
         className={cn(
-          "flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl shadow-slate-950/20",
+          "flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-foreground/20",
           side === "right" && "h-dvh max-h-none rounded-none border-0 sm:rounded-l-3xl",
         )}
       >
@@ -71,7 +71,7 @@ export function Modal({
           </h2>
           <button
             type="button"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-primary-tint hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
             aria-label="Close dialog"
             onClick={() => onOpenChange(false)}
           >

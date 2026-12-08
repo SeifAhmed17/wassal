@@ -11,8 +11,8 @@ const variantClasses: Record<ButtonVariant, string> = {
   default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
   destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
   outline:
-    "border border-border-strong bg-white text-foreground shadow-sm hover:border-primary/40 hover:bg-primary-tint",
-  secondary: "bg-slate-100 text-slate-700 hover:bg-slate-200",
+    "border border-border-strong bg-card text-foreground shadow-sm hover:border-primary/40 hover:bg-primary-tint",
+  secondary: "bg-primary-tint text-fg-secondary hover:bg-border",
   ghost: "text-primary hover:bg-primary-tint",
   link: "text-primary underline-offset-4 hover:underline",
 };
@@ -39,11 +39,39 @@ function buttonVariants({
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  animatedLabel?: string;
+}
+
+export function AnimatedButtonLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative block h-6 overflow-hidden">
+      <span className="block transition-transform duration-300 group-hover:-translate-y-full">
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute left-1/2 top-full block w-full -translate-x-1/2 transition-transform duration-300 group-hover:-translate-y-full"
+      >
+        {children}
+      </span>
+    </span>
+  );
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, ...props }, ref) => (
-    <button className={buttonVariants({ variant, size, className })} ref={ref} {...props} />
+  ({ className, variant, size, animatedLabel, children, ...props }, ref) => (
+    <button
+      className={buttonVariants({
+        variant,
+        size,
+        className: cn(className, animatedLabel && "group"),
+      })}
+      ref={ref}
+      {...props}
+    >
+      {children}
+      {animatedLabel && <AnimatedButtonLabel>{animatedLabel}</AnimatedButtonLabel>}
+    </button>
   ),
 );
 Button.displayName = "Button";

@@ -1,7 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import {
+  FiCheckCircle as CheckCircle,
+  FiDollarSign as DollarSign,
+  FiXCircle as XCircle,
+} from "react-icons/fi";
 import { EmptyState, PageHeader, Panel } from "@/components/app/common";
 import { Loading } from "@/components/app/loading";
 import { StatusBadge } from "@/components/app/status-badge";
+import { Table, Td, Th } from "@/components/app/table";
 import { get } from "@/lib/api";
 import { fmtDay, fmtEGP, fmtTime } from "@/lib/format";
 import type { HistoryDay } from "@/lib/types";
@@ -13,70 +19,111 @@ export function HistoryPage() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="w-full">
       <PageHeader
         title="History"
-        description="What you delivered, and your orders the leader cancelled, newest day first."
+        description="Review delivered and cancelled orders, check collection totals, and browse your recent history."
       />
       <Loading query={query}>
-        {(days) =>
-          days.length === 0 ? (
-            <Panel>
-              <EmptyState title="Nothing delivered yet" />
-            </Panel>
-          ) : (
-            <div className="space-y-8">
-              {days.map((day) => {
-                const delivered = day.orders.filter((o) => o.status === "Delivered").length;
-                const cancelled = day.orders.length - delivered;
-                return (
-                  <section key={day.date}>
-                    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="font-semibold">{fmtDay(day.date)}</h2>
-                      <p className="text-sm text-muted-foreground">
-                        {delivered} delivered
-                        {cancelled > 0 && ` · ${cancelled} cancelled`} · collected{" "}
-                        <span className="font-semibold text-foreground tnum">
-                          {fmtEGP(day.collected)}
-                        </span>
-                      </p>
+        {(days) => {
+          if (days.length === 0)
+            return (
+              <Panel>
+                <EmptyState title="Nothing delivered yet" />
+              </Panel>
+            );
+
+          const records = days.flatMap((day) =>
+            day.orders.map((order) => ({ date: day.date, order })),
+          );
+          const delivered = records.filter(({ order }) => order.status === "Delivered").length;
+          const cancelled = records.filter(({ order }) => order.status === "Cancelled").length;
+          const collected = days.reduce((sum, day) => sum + day.collected, 0);
+
+          return (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    label: "Delivered",
+                    value: delivered,
+                    icon: CheckCircle,
+                    iconClass: "bg-success-tint text-success",
+                  },
+                  {
+                    label: "Cancelled",
+                    value: cancelled,
+                    icon: XCircle,
+                    iconClass: "bg-destructive-tint text-destructive",
+                  },
+                  {
+                    label: "Collected",
+                    value: fmtEGP(collected),
+                    icon: DollarSign,
+                    iconClass: "bg-primary-tint text-primary",
+                  },
+                ].map(({ label, value, icon: Icon, iconClass }) => (
+                  <Panel key={label} className="p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm text-muted-foreground">{label}</p>
+                        <p className="mt-1 text-2xl font-semibold tnum">{value}</p>
+                      </div>
+                      <span
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${iconClass}`}
+                      >
+                        <Icon className="size-5" aria-hidden />
+                      </span>
                     </div>
-                    <Panel className="divide-y divide-border">
-                      {day.orders.map((order) => {
-                        const at = order.deliveredAt ?? order.cancelledAt;
-                        return (
-                          <div
-                            key={order.id}
-                            className="flex items-start justify-between gap-3 p-4 text-sm"
-                          >
-                            <div className="min-w-0">
-                              <p className="font-medium">
-                                {order.customer.name} · {order.placeName}
-                              </p>
-                              <p className="truncate text-muted-foreground">
-                                {at && `${fmtTime(at)} · `}
-                                {order.description}
-                              </p>
-                            </div>
-                            {order.status === "Cancelled" ? (
-                              <div className="shrink-0">
-                                <StatusBadge order={order} />
-                              </div>
-                            ) : (
-                              <p className="shrink-0 font-semibold tnum">
-                                {order.prepaid ? "Prepaid" : fmtEGP(order.collectedAmount ?? 0)}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </Panel>
-                  </section>
-                );
-              })}
+                  </Panel>
+                ))}
+              </div>
+
+              <Panel className="overflow-hidden">
+                <Table
+                  head={
+                    <>
+                      <Th>Date / time</Th>
+                      <Th>Customer / area</Th>
+                      <Th>Order</Th>
+                      <Th>Status</Th>
+                      <Th right>Collected</Th>
+                    </>
+                  }
+                >
+                  {records.map(({ date, order }) => {
+                    const at = order.deliveredAt ?? order.cancelledAt;
+                    return (
+                      <tr key={`${date}-${order.id}`}>
+                        <Td className="whitespace-nowrap">
+                          {fmtDay(date)}
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {at ? fmtTime(at) : "—"}
+                          </p>
+                        </Td>
+                        <Td>
+                          <p className="font-medium">{order.customer.name}</p>
+                          <p className="text-xs text-muted-foreground">{order.placeName}</p>
+                        </Td>
+                        <Td className="max-w-[18rem]">{order.description}</Td>
+                        <Td>
+                          <StatusBadge order={order} />
+                        </Td>
+                        <Td right>
+                          {order.status === "Cancelled"
+                            ? "—"
+                            : order.prepaid
+                              ? "Prepaid"
+                              : fmtEGP(order.collectedAmount ?? 0)}
+                        </Td>
+                      </tr>
+                    );
+                  })}
+                </Table>
+              </Panel>
             </div>
-          )
-        }
+          );
+        }}
       </Loading>
     </div>
   );

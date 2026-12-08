@@ -62,6 +62,39 @@ describe("form rules (the server's limits)", () => {
     expect(resetPasswordSchema.isValidSync({ password: "NODIGITSHERE" })).toBe(false);
   });
 
+  it("applies the same uppercase, lowercase, number and length rules to every new password", () => {
+    const valid = "Better456";
+    const invalid = ["Short1A", "lowercase9", "UPPERCASE9", "NoNumberA"];
+    const account = {
+      name: "Rider Two",
+      email: "rider2@wassal.test",
+      role: "Rider",
+      password: valid,
+    };
+
+    expect(resetPasswordSchema.isValidSync({ password: valid })).toBe(true);
+    expect(userSchema.isValidSync(account)).toBe(true);
+    expect(
+      changePasswordSchema.isValidSync({
+        currentPassword: "Given123",
+        newPassword: valid,
+        confirmPassword: valid,
+      }),
+    ).toBe(true);
+
+    for (const password of invalid) {
+      expect(resetPasswordSchema.isValidSync({ password })).toBe(false);
+      expect(userSchema.isValidSync({ ...account, password })).toBe(false);
+      expect(
+        changePasswordSchema.isValidSync({
+          currentPassword: "Given123",
+          newPassword: password,
+          confirmPassword: password,
+        }),
+      ).toBe(false);
+    }
+  });
+
   it("an amount is whole pounds from 0 to 200,000", () => {
     for (const good of ["0", "150", "200000"])
       expect(amountSchema.isValidSync({ collectedAmount: good })).toBe(true);
