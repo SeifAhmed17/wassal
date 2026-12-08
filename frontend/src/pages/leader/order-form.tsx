@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useFormik, type FormikProps } from "formik";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
@@ -26,14 +26,19 @@ type NewOrderValues = OrderFieldValues & { phone: string; customerId: number | n
 /** Puts the fee for an area in the form, from GET /orders/quote. It stays editable. */
 function useFee(setFee: (fee: string) => void, startKm: number | null) {
   const [km, setKm] = useState<number | null>(startKm);
+  const latest = useRef(0);
   const load = async (placeId: string) => {
+    const mine = ++latest.current;
     setKm(null);
     if (placeId === "") return;
     try {
       const quote = await get<Quote>("/orders/quote", { placeId });
+      if (mine !== latest.current) return; // a newer area was chosen meanwhile
       setKm(quote.distanceKm);
       setFee(String(quote.deliveryFee));
     } catch (error) {
+      if (mine !== latest.current) return;
+      setFee(""); // never leave the previous area's fee in place
       toast.error(errorMessage(error));
     }
   };
