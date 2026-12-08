@@ -1,15 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  FiCalendar as CalendarDays,
-  FiCheck as Check,
-  FiChevronDown as ChevronDown,
-} from "react-icons/fi";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { EmptyState, InlineAlert, PageHeader, Panel } from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
 import { Loading } from "@/components/app/loading";
 import { Table, Td, Th } from "@/components/app/table";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { get } from "@/lib/api";
 import { addDaysYmd, cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
@@ -21,33 +15,11 @@ export function ReportsPage() {
   const [day, setDay] = useState(today);
   const [from, setFrom] = useState(addDaysYmd(today, -29));
   const [to, setTo] = useState(today);
-  const [rangeOpen, setRangeOpen] = useState(false);
-  const rangeRef = useRef<HTMLDivElement>(null);
-  const rangeTriggerRef = useRef<HTMLButtonElement>(null);
   const problem = firstError(salesRangeSchema, { from, to });
   // The calendars only offer days that make a range: from ≤ to ≤ today, at most 366 days.
   const fromMin = addDaysYmd(to, -365);
   const yearOn = addDaysYmd(from, 365);
   const toMax = yearOn < today ? yearOn : today;
-
-  useEffect(() => {
-    if (!rangeOpen) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!rangeRef.current?.contains(event.target as Node)) setRangeOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setRangeOpen(false);
-        rangeTriggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [rangeOpen]);
 
   const money = useQuery({
     queryKey: ["reports", "riders", day],
@@ -74,8 +46,10 @@ export function ReportsPage() {
               What each rider delivered and collected.
             </p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="money-day">Day</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="money-day" className="shrink-0">
+              Day
+            </Label>
             <DatePicker id="money-day" value={day} max={today} onChange={setDay} />
           </div>
         </div>
@@ -92,73 +66,18 @@ export function ReportsPage() {
               Price plus fee of the orders delivered each day, prepaid ones included.
             </p>
           </div>
-          <div className="w-full space-y-1.5 sm:w-auto">
-            <Label htmlFor="sales-date-range">Date range</Label>
-            <div ref={rangeRef} className="relative">
-              <Button
-                ref={rangeTriggerRef}
-                id="sales-date-range"
-                type="button"
-                variant="outline"
-                className="w-full justify-between font-normal sm:min-w-72"
-                aria-haspopup="dialog"
-                aria-expanded={rangeOpen}
-                onClick={() => setRangeOpen((open) => !open)}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <CalendarDays aria-hidden />
-                  <span className="truncate">
-                    From {fmtDay(from)} – To {fmtDay(to)}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={`transition-transform ${rangeOpen ? "rotate-180" : ""}`}
-                  aria-hidden
-                />
-              </Button>
-              {rangeOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Choose daily sales date range"
-                  className="absolute right-0 top-full z-30 mt-2 w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-4 shadow-lg"
-                >
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="sales-from">From</Label>
-                      <DatePicker
-                        id="sales-from"
-                        value={from}
-                        min={fromMin}
-                        max={to}
-                        onChange={setFrom}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="sales-to">To</Label>
-                      <DatePicker
-                        id="sales-to"
-                        value={to}
-                        min={from}
-                        max={toMax}
-                        onChange={setTo}
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => {
-                        setRangeOpen(false);
-                        rangeTriggerRef.current?.focus();
-                      }}
-                    >
-                      <Check aria-hidden />
-                      Done
-                    </Button>
-                  </div>
-                </div>
-              )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="sales-from" className="shrink-0">
+                From
+              </Label>
+              <DatePicker id="sales-from" value={from} min={fromMin} max={to} onChange={setFrom} />
+            </div>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="sales-to" className="shrink-0">
+                To
+              </Label>
+              <DatePicker id="sales-to" value={to} min={from} max={toMax} onChange={setTo} />
             </div>
           </div>
         </div>

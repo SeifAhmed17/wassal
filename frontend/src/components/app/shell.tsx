@@ -12,7 +12,6 @@ import {
   FiNavigation as Navigation,
   FiSend as Send,
   FiTrendingUp as TrendingUp,
-  FiTruck as Truck,
   FiUser as User,
   FiUserCheck as UserCog,
   FiUsers as Users,
@@ -62,9 +61,7 @@ function Brand({
       title={compact ? "Wassal home" : undefined}
       className={`flex items-center ${compact ? "justify-center" : "gap-3"}`}
     >
-      <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <Truck className="size-5" aria-hidden />
-      </span>
+      <img src="/favicon.svg" alt="" className="size-10 shrink-0" />
       {!compact && (
         <span>
           <span className="block text-lg font-semibold leading-tight">Wassal</span>

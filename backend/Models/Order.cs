@@ -41,7 +41,7 @@ public class Order
 
     public void Assign(Guid riderId)
     {
-        Require(IsOpen, "assigned");
+        Require(Status == OrderStatus.New, "assigned"); // an order already with a rider stays with him
         RiderId = riderId;
         NotDeliveredReason = null;
         SentBackById = null;

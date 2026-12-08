@@ -83,7 +83,7 @@ export type TodayReport = {
   sentBack: number;
   withRiders: number;
   deliveredToday: number;
-  riders: { id: string; name: string; inHand: number; delivered: number; collected: number }[];
+  riders: { id: string; name: string; inHand: number; delivered: number; fees: number }[];
 };
 export type RiderMoney = { id: string; name: string; delivered: number; collected: number };
 export type SalesDay = { date: string; orders: number; sales: number };

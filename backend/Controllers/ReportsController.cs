@@ -10,12 +10,12 @@ namespace Wassal.Controllers;
 [Authorize(Roles = Roles.Leader)]
 public class ReportsController(AppDbContext db, UserManager<AppUser> users) : ControllerBase
 {
-    public record RiderToday(Guid Id, string Name, int InHand, int Delivered, int Collected);
+    public record RiderToday(Guid Id, string Name, int InHand, int Delivered, int Fees);
     public record TodayView(int Waiting, int SentBack, int WithRiders, int DeliveredToday, List<RiderToday> Riders);
     public record RiderDay(Guid Id, string Name, int Delivered, int Collected);
     public record SalesDay(DateOnly Date, int Orders, int Sales);
 
-    /// <summary>The leader's first page: what is waiting, what is out, and each active rider's day.</summary>
+    /// <summary>The leader's first page: what is waiting, what is out, and each active rider's day (his delivery fees, not the order money).</summary>
     [HttpGet("today")]
     public async Task<TodayView> Today()
     {
@@ -23,7 +23,7 @@ public class ReportsController(AppDbContext db, UserManager<AppUser> users) : Co
         var open = await db.Orders.Where(o => o.DeliveredAt == null && o.CancelledAt == null)
             .Select(o => new { o.RiderId, o.NotDeliveredReason }).ToListAsync();
         var delivered = await db.Orders.Where(o => o.DeliveredAt >= from && o.DeliveredAt < to)
-            .Select(o => new { o.RiderId, o.CollectedAmount }).ToListAsync();
+            .Select(o => new { o.RiderId, o.DeliveryFee }).ToListAsync();
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         IEnumerable<AppUser> riders = (await users.GetUsersInRoleAsync(Roles.Rider))
@@ -39,7 +39,7 @@ public class ReportsController(AppDbContext db, UserManager<AppUser> users) : Co
                 r.Id, r.FullName,
                 open.Count(o => o.RiderId == r.Id),
                 delivered.Count(d => d.RiderId == r.Id),
-                delivered.Where(d => d.RiderId == r.Id).Sum(d => d.CollectedAmount ?? 0))).ToList());
+                delivered.Where(d => d.RiderId == r.Id).Sum(d => d.DeliveryFee))).ToList());
     }
 
     /// <summary>Each rider's deliveries and money on one Cairo day, disabled riders included.</summary>
