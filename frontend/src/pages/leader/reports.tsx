@@ -33,10 +33,7 @@ export function ReportsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Reports"
-        description="Review rider collections and compare daily sales for a selected date range. Dates use Cairo time."
-      />
+      <PageHeader title="Reports" />
 
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

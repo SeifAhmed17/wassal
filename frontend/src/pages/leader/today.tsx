@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import { EmptyState, PageHeader, Panel } from "@/components/app/common";
 import { Loading } from "@/components/app/loading";
 import { Table, Td, Th } from "@/components/app/table";
-import { cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
+import { fmtEGP } from "@/lib/format";
 import { todayQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -60,10 +60,7 @@ export function TodayPage() {
 
   return (
     <>
-      <PageHeader
-        title="Today"
-        description={`${fmtDay(cairoYmd())} · Review today's workload, delivery progress, and each rider's delivery fees.`}
-      />
+      <PageHeader title="Today" />
       <Loading query={query}>
         {(today) => (
           <>

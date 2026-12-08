@@ -21,10 +21,7 @@ export function AccountPage() {
 
   return (
     <div className="w-full">
-      <PageHeader
-        title="My account"
-        description="Review your driver profile and manage your password or sign out."
-      />
+      <PageHeader title="My account" />
       <Panel className="overflow-hidden">
         <div className="flex items-center gap-4 bg-primary-tint p-5 sm:p-6">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground">

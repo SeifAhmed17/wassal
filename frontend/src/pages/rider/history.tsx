@@ -20,10 +20,7 @@ export function HistoryPage() {
 
   return (
     <div className="w-full">
-      <PageHeader
-        title="History"
-        description="Review delivered and cancelled orders, check collection totals, and browse your recent history."
-      />
+      <PageHeader title="History" />
       <Loading query={query}>
         {(days) => {
           if (days.length === 0)

@@ -16,10 +16,7 @@ export function MapPage() {
   const map = useMapData();
   return (
     <>
-      <PageHeader
-        title="Hurghada delivery map"
-        description="Explore the city on OpenStreetMap and estimate the shortest distance between delivery areas."
-      />
+      <PageHeader title="Hurghada delivery map" />
       <Loading query={map}>{(data) => <Distance map={data} />}</Loading>
     </>
   );

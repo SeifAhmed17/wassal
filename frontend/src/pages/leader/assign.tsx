@@ -59,10 +59,7 @@ export function AssignPage() {
 
   return (
     <>
-      <PageHeader
-        title="Assign"
-        description="Every order that is waiting or out with a rider, by area. Tick waiting orders, pick a rider, assign. Orders already with a rider cannot be picked."
-      />
+      <PageHeader title="Assign" />
 
       <Panel className="mb-4 flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-[14rem] flex-1 space-y-1.5">

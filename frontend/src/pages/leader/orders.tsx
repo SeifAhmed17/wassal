@@ -18,7 +18,7 @@ import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
-import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
+import { cairoYmd, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
 import type { OrderStatus, OrderView } from "@/lib/types";
 import { EditOrderDialog, FixAmountDialog, NewOrderDialog } from "./order-form";
@@ -92,7 +92,6 @@ export function OrdersPage() {
     <>
       <PageHeader
         title="Orders"
-        description={`${date === today ? "Today's orders" : `Orders taken on ${fmtDay(date)}`}. Filter by status or rider, then add, edit, or manage an order.`}
         actions={
           <Button
             animatedLabel="New order"

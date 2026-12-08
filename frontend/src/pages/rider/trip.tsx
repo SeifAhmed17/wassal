@@ -45,10 +45,7 @@ function NoTrip({ waiting }: { waiting: OrderView[] }) {
   if (waiting.length === 0)
     return (
       <>
-        <PageHeader
-          title="My trip"
-          description="Check for assigned deliveries here. Start a trip when you are ready to leave the shop."
-        />
+        <PageHeader title="My trip" />
         <Panel>
           <EmptyState
             title="No orders right now"
@@ -60,10 +57,7 @@ function NoTrip({ waiting }: { waiting: OrderView[] }) {
 
   return (
     <>
-      <PageHeader
-        title="My trip"
-        description={`You have ${plural(waiting.length, "order")}. Start the trip when you leave the shop: Wassal puts the stops in the best order.`}
-      />
+      <PageHeader title="My trip" />
       <SubmitButton
         size="lg"
         className="h-14 w-full text-base"
@@ -89,10 +83,7 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="My trip"
-        description="Follow your route, contact customers, and update each delivery as you go."
-      />
+      <PageHeader title="My trip" />
       <section
         aria-label="Trip progress"
         className="rounded-2xl border border-primary/15 bg-primary-tint p-5 sm:p-6"
