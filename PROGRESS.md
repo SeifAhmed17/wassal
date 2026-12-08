@@ -4,7 +4,17 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fortieth update): the four requests are live; no page has a description line any more, and Add customer sits beside the search._
+_2026-12-08 (forty-first update): no page descriptions and Add customer beside the search are live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #28, with `deploy\deploy.ps1`.
+- **Checked over HTTPS, without logging in:** the served app has none of the old page descriptions and still has Add customer, "Delivery fees today" and the locked orders on Assign. The API description loads, open orders still need a login (401), and `http://` still sends to `https://`.
+- [!] **The uncommitted `CustomerConfiguration.cs` line went out again** (the customer's address marked required). It changes nothing in the database. It will go out with every deploy until Seif commits or deletes it.
+- **Everything merged into `main` is on the live site.**
+- **Still open for Seif:** Reports → "Rider money" shows the money each rider **collected**. Should it show delivery fees, like Today?
+
+### Fortieth update (2026-12-08): #27 live, no page descriptions, Add customer beside the search
+
+_The four requests are live; no page has a description line any more, and Add customer sits beside the search._
 
 - **Deployed:** `main` at the merge of #27, at Seif's "انشر".
   - Checked over HTTPS, without logging in: the served app has "Delivery fees today", the From and To boxes, the locked orders on Assign and the W logo. The API description has the new `fees` field. The home-screen icon is the new green W. Open orders still need a login (401), and `http://` still sends to `https://`.
@@ -15,9 +25,6 @@ _2026-12-08 (fortieth update): the four requests are live; no page has a descrip
 - **Checked:**
   - `npm run check` passes 37 tests; `npm run build` passes.
   - In the browser, as the local leader: Customers on a computer (the button and the search box share the same top and bottom) and on a phone.
-- [!] **Not on the live site yet:** waiting for Seif's "go".
-- **Still open for Seif:** Reports → "Rider money" shows the money each rider **collected**. Should it show delivery fees, like Today?
-
 ### Thirty-ninth update (2026-12-08): Reports dates, rider delivery fees, one logo, no double assign
 
 _Seif's four requests: Reports dates on one line, the rider's delivery fees on Today, one logo, and no assigning an order twice._
@@ -524,7 +531,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Assign: an order already with a rider can't be ticked, and the server refuses it (Seif, 2026-12-08). API check and browser check
     - [x] These four on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [x] No description line under any page title; Add customer beside the customer search (Seif, 2026-12-08). Seen locally on computer and phone sizes
-    - [!] These two on the live site: waiting for Seif's "go"
+    - [x] These two on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [ ] Reports → Rider money: collected money or delivery fees? Waiting for Seif
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
