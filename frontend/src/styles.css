@@ -82,6 +82,10 @@
 }
 
 :root {
+  /* The app is light only: the browser's own pop-ups (the date calendar) stay light in a dark-mode
+     device, and use the app's blue where the browser allows it. */
+  color-scheme: light;
+  accent-color: var(--primary);
   --radius: 0.75rem;
   --font-sans:
     Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
