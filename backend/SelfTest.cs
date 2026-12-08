@@ -55,6 +55,8 @@ public static class SelfTest
         Check(order.Status == OrderStatus.New && order.Total == 120, "a new order is New, total = price + fee");
         Check(Fails(() => order.Deliver(120, now), 409), "a New order cannot be delivered");
         Check(Fails(() => order.SendBack("Not home"), 409), "a New order cannot be sent back");
+        var fresh = new Order { Id = 3, Price = 10, DeliveryFee = 5 };
+        Check(Passes(() => fresh.Cancel(now)) && fresh.Status == OrderStatus.Cancelled, "a New order can be cancelled");
 
         Check(Passes(order.CheckDeletable) && Passes(() => order.Edit(order.PlaceId, 0, "Street 1", "Edited", 100, 20, false)),
             "a New order may be edited and deleted");
