@@ -4,7 +4,18 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-sixth update): the redesign builds again, and the sidebar's bottom holds only Log out, at Seif's request. Merged into `main`, not deployed yet._
+_2026-12-08 (thirty-seventh update): Mohamed's redesign, with the build fix and the Log-out-only sidebar, is on the live site, at Seif's "go"._
+
+- **Deployed:** `main` at the merge of #24, with `deploy\deploy.ps1`.
+- **Checked over HTTPS, without logging in:**
+  - The served app has the new login page, the `/register` page, the dark mode switch and the new toasts. The calendar, the customer list and the rider's name on sent-back orders are still there.
+  - The icon and the app manifest load. Open orders still need a login (401), and `http://` still sends to `https://`.
+- **Note:** the login page's photo loads from Wikimedia Commons (credited on the page), not from our site.
+- **Everything merged into `main` is on the live site.**
+
+### Thirty-sixth update (2026-12-08): the redesign builds, the sidebar holds only Log out
+
+_The redesign builds again, and the sidebar's bottom holds only Log out, at Seif's request._
 
 - **Build fixed:** the Button's `animatedLabel` now accepts "no label", which the Log out button passes when the sidebar is collapsed. One line in `components/ui/button.tsx`, so every button benefits.
 - **Sidebar bottom:** only Log out, on a computer (open or collapsed) and in the phone menu. "Change password" is still in the account menu at the top right on a computer, and on the rider's Account page.
@@ -462,7 +473,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] A sent-back order shows who sent it back, on Assign and Orders (Borha, 2026-12-08). New column and migration; API check and browser check
     - [x] Both on the live site (deployed 2026-12-08; the database change went through, the served app checked over HTTPS)
     - [x] Mohamed's redesign builds again (type fix in `button.tsx`), and the sidebar's bottom holds only Log out (Seif, 2026-12-08). Seen locally on computer and phone sizes
-    - [!] Mohamed's redesign on the live site — waits on Seif's go-ahead to deploy
+    - [x] Mohamed's redesign on the live site (deployed 2026-12-08; the served app checked over HTTPS)
     - [!] The local backend's database setting points at the live database since 22:20 — waits on Seif to say whether that was meant
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
@@ -521,9 +532,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put Mohamed's redesign on the live site, then walk through it on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
+Walk through the redesigned live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Say whether pointing the local backend at the live database (changed at 22:20) was meant.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
