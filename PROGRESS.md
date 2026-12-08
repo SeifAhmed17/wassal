@@ -4,7 +4,17 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-seventh update): Mohamed's redesign, with the build fix and the Log-out-only sidebar, is on the live site, at Seif's "go"._
+_2026-12-08 (thirty-eighth update): Seif confirmed that local runs use the live database on purpose._
+
+- **Decision:** on this computer, the backend's local database setting points at the live MonsterASP database, and `npm run dev` sends `/api` to the live site. Both are on purpose: the team works on the shared live data.
+- **What it means:**
+  - A local run of the backend reads and changes the shop's real data.
+  - [!] `backend/Tests/api-check.ps1` creates riders, customers and orders. Run it only against a backend on the local `Wassal` database, never against one started the normal way.
+- **Claude's local tests** start the backend with the local `Wassal` database and the app with `VITE_API_PROXY_TARGET=http://localhost:5250`, so they never touch the live data.
+
+### Thirty-seventh update (2026-12-08): the redesign is live
+
+_Mohamed's redesign, with the build fix and the Log-out-only sidebar, is on the live site, at Seif's "go"._
 
 - **Deployed:** `main` at the merge of #24, with `deploy\deploy.ps1`.
 - **Checked over HTTPS, without logging in:**
@@ -474,7 +484,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Both on the live site (deployed 2026-12-08; the database change went through, the served app checked over HTTPS)
     - [x] Mohamed's redesign builds again (type fix in `button.tsx`), and the sidebar's bottom holds only Log out (Seif, 2026-12-08). Seen locally on computer and phone sizes
     - [x] Mohamed's redesign on the live site (deployed 2026-12-08; the served app checked over HTTPS)
-    - [!] The local backend's database setting points at the live database since 22:20 — waits on Seif to say whether that was meant
+    - [x] Local runs use the live database on purpose (Seif, 2026-12-08). The API check runs only against the local `Wassal` database
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -534,7 +544,6 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 Walk through the redesigned live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
-- Say whether pointing the local backend at the live database (changed at 22:20) was meant.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
