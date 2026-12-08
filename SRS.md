@@ -2,7 +2,7 @@
 
 Data Structures II project · Faculty of Computers and AI, Hurghada University · Version 2.0, 8 December 2026
 
-**Status.** The design was approved on 7 December 2026 and the build starts now, so this document describes what Wassal *will* do. `PROGRESS.md` says which parts are already built. Version 1.0 of this document described the console program "Hurghada Delivery"; it stays in the git history.
+**Status.** The app is built: the API and the app are finished and work locally. The deploy script is written and tried locally, but Wassal is not online yet: it waits on the hosting account. `PROGRESS.md` says where each part stands. Version 1.0 of this document described the console program "Hurghada Delivery"; it stays in the git history.
 
 ## 1. Introduction
 
@@ -292,7 +292,7 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 | `AspNet…` | Accounts and roles, made by ASP.NET Core Identity |
 
 - Times are stored in UTC and shown in Egypt's time.
-- Each order has a version stamp (`RowVersion`). If two people change the same order at the same moment, the second change is refused: "This order was changed by someone else. Reload and try again." Orders carry money, so nothing is overwritten silently.
+- Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state and refuses a stale request with 409.
 - One EF Core migration, `InitialCreate`, makes the tables. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
 - One SQL Server database on MonsterASP is shared by the live site and every teammate, so whatever a teammate adds while trying the app shows on the live site at once. Until that database exists, development uses a local one.
 
@@ -320,11 +320,12 @@ Status codes: 400 wrong input, 401 not logged in, 403 not allowed, 404 not found
 - The access token lasts 15 minutes and lives only in the page's memory. The refresh token sits in an HttpOnly cookie that page scripts cannot read, and the database keeps only its SHA-256 hash. Each refresh token works once and is replaced on every use.
 - Every endpoint checks the user's role. A rider gets "not found" for another rider's order, so nothing leaks.
 - Secrets (the database connection string, the token signing key, the first leader's password) are never in the code or on GitHub. Each teammate keeps them in .NET user secrets, and online the deploy script writes them on the server.
+- Limiting repeated login attempts is not built yet. The owner decides on it before going live, and it is recommended.
 
 ### NFR2 — The money is safe
 
 - A prepaid order always stores 0 collected.
-- Two people changing one order at once cannot overwrite each other (section 6).
+- A money move (deliver, not delivered, cancel, undo delivered, fix amount, assign) is checked against the order's current state, and a stale one is refused with 409. Two saves that clash at the same instant are also refused. Editing an order's details from two screens opened at different times is not caught: the last save wins (section 6).
 - A refused request changes nothing, and assigning is all or nothing.
 
 ### NFR3 — Clear input rules
@@ -358,7 +359,7 @@ The rider's pages are designed for a phone screen. The leader's pages are design
 |---|---|---|
 | Backend self-test | `dotnet run -- --test` in `backend/` | The graph (the lecture examples, and 41 km and 76 km on the city map), the fee, every order rule, prepaid orders storing 0, Egypt's days, the input rules, and the trip, by hand and against brute force. No database needed |
 | API check | `backend/api-check.ps1`, against a running server | The money and security paths end to end: accounts, the forced password change, orders, assigning, the trip, delivering, the reports, the leader's fixes, refresh tokens |
-| Frontend tests | `npm test` in `frontend/` | Keeping the user logged in, the form rules, the map helper |
+| Frontend tests | `npm test` in `frontend/` (25 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map helper, money and day formatting, the new-order detection |
 | In the browser | By hand, locally and then online | One leader and two riders go through a full day, including adding Wassal to a phone's home screen |
 
 ## 10. Out of scope
@@ -386,18 +387,26 @@ The project splits into five areas, one per team member or pair. Backend paths a
 
 ## 12. Running it
 
-These steps work once the build is done; `PROGRESS.md` says where it stands. You need the .NET 10 SDK, Node.js, and the database connection string, which Seif sends to each teammate himself. Never put the connection string in a file in the project.
+You need the .NET 10 SDK, Node.js, and a SQL Server database: a local one, or the connection string Seif sends to each teammate himself. Never put the connection string, a key or a password in a file in the project.
 
-Once, in `backend/`:
+Once, in `backend/` (`<...>` marks a value you choose or receive):
 
 ```
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<the string from Seif>"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<the string from Seif, or your local one>"
 dotnet user-secrets set "Jwt:Key" "<any 32 or more random characters>"
+dotnet user-secrets set "FirstLeader:Name" "<name>"
+dotnet user-secrets set "FirstLeader:Email" "<email>"
+dotnet user-secrets set "FirstLeader:Password" "<password>"
 ```
+
+The three `FirstLeader` values are only used the first time the app starts on a database that has no leader. A new local database also needs its tables once: `dotnet ef database update --project backend`.
 
 | Command | Folder | What it does |
 |---|---|---|
-| `dotnet run` | `backend/` | Starts the API on `http://localhost:5250`, with Swagger at `/swagger` |
+| `dotnet run --project backend`, or `dotnet run` | project root, or `backend/` | Starts the API on `http://localhost:5250` in the Development environment (`launchSettings.json`), with Swagger at `/swagger` |
 | `dotnet run -- --test` | `backend/` | Runs the self-test |
-| `npm install`, then `npm run dev` | `frontend/` | Starts the app on `http://localhost:5174` |
-| `deploy/deploy.ps1` | the project root | Builds everything and publishes it to MonsterASP (Seif only: it needs the site's password file) |
+| `npm install`, then `npm run dev` | `frontend/` | Starts the app on `http://localhost:5174`, which sends `/api` to the API on 5250 |
+| `npm run check` | `frontend/` | Formats, lints, checks the types and runs the 25 tests |
+| `npm run build` | `frontend/` | Checks the types and builds the app into `frontend/dist` |
+| `deploy/deploy.ps1 -BuildOnly` | the project root | Builds the API and the app into `%TEMP%\wassal-site` and stops. Try it with `dotnet Wassal.dll` inside that folder (set `ASPNETCORE_ENVIRONMENT` to `Development` to read your user secrets) |
+| `deploy/deploy.ps1` | the project root | Builds everything and publishes it to MonsterASP (Seif only: it needs the site's password files). Not run yet: the hosting account does not exist |
