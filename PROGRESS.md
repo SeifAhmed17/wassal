@@ -4,14 +4,24 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirty-fourth update): cancelled orders in the rider's History and the rider's name on sent-back orders are on the live site, at Seif's "انشر"._
+_2026-12-08 (thirty-fifth update): Mohamed Hany's frontend redesign is in `main` (branch `hama`, PR #22, merged by Marwan). It does not build yet, so it is not on the live site._
+
+- **What it changes:** 50 frontend files. A new look for every page, a dark mode switch, a `/register` page that tells riders to ask the leader for an account, toasts by `react-toastify` instead of `sonner`, and `react-icons` instead of `lucide-react`. 4 new tests (37 in all). The backend is unchanged.
+- **[!] The build fails:** one type error in `frontend/src/components/app/shell.tsx` line 132 (the Log out button passes `animatedLabel={... undefined ...}`, which the strict settings refuse). `deploy\deploy.ps1` would stop at the build, so nothing can be deployed until it is fixed.
+- **Checked:** the 37 tests pass, the backend builds with 0 warnings, and no algorithm or graph words are on any page.
+- **Watch:** `npm run dev` now sends `/api` to the live site, so a local run reads and changes the shop's real data unless `VITE_API_PROXY_TARGET=http://localhost:5250` is set (README says so). Claude's local tests set it, so they never reach the live site.
+- **Live site:** unchanged, still the version of #20.
+
+### Thirty-fourth update (2026-12-08): cancelled in History and sent-back-by are live
+
+_Cancelled orders in the rider's History and the rider's name on sent-back orders are on the live site, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #20, with `deploy\deploy.ps1`.
 - **Database:** the live site added the `SentBackById` column by itself as it started; it answers, so the change went through (a failed change stops it from starting).
 - **Checked over HTTPS, without logging in:**
   - The served app holds the new History wording and the rider's name on sent-back orders; the API description lists `sentBackBy`.
   - History and open orders still need a login (401). A login with an account that does not exist gets 401, so the database answers.
-- **Everything merged into `main` is on the live site.** Marwan and Borha can try both now.
+- Marwan and Borha can try both now.
 
 ### Thirty-third update (2026-12-08): cancelled orders in History, the rider's name on sent-back orders
 
@@ -439,6 +449,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Rider's History shows his orders the leader cancelled (Marwan, 2026-12-08). API check and phone-size browser check
     - [x] A sent-back order shows who sent it back, on Assign and Orders (Borha, 2026-12-08). New column and migration; API check and browser check
     - [x] Both on the live site (deployed 2026-12-08; the database change went through, the served app checked over HTTPS)
+    - [!] Mohamed's redesign (PR #22, in `main`): the build fails on a type error in `shell.tsx` line 132 — waits on a fix, then a look in the browser, then Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -496,8 +507,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Walk through the live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
+Fix the build of Mohamed's redesign (one type error in `shell.tsx`), look at it in the browser against the local API, then deploy it on Seif's word. Meanwhile, walk through the live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
+- Say whether Claude fixes the type error, or Mohamed does.
 - Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
