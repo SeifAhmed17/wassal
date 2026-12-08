@@ -178,7 +178,7 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
         <Field form={form} name="name" label="Full name">
           <Input id="name" autoFocus placeholder="Full name" {...form.getFieldProps("name")} />
         </Field>
-        <Field form={form} name="email" label="Email (the login name; Wassal never sends mail)">
+        <Field form={form} name="email" label="Email">
           <Input
             id="email"
             type="email"
