@@ -4,7 +4,34 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-07 (tenth update): the design changed a lot after the design file was written. Nothing built yet._
+_2026-12-08 (eleventh update): design approved, both build plans written, the team's SRS rewritten for Wassal as a 13-page PDF, Claude taken out of the repo's contributors. Nothing built yet._
+
+- **SRS for the team rewritten for Wassal** (Seif asked for a PDF that explains the app to the team): `SRS.md` and `SRS.pdf`, 13 pages, in English like the app.
+  - Sections 1 to 4 cover what the app does: the two users, a day at the shop, 13 functional requirements and every page.
+  - Sections 5 to 12 cover how it works: the algorithms with a worked trip example and the "at most twice the best" argument, the tables, the API, security and money rules, testing, the code map (five areas, one per teammate or pair), and how to run it.
+  - Four diagrams in `docs/srs/`: a day at the shop, how the parts fit, the life of an order, and the trip example.
+  - `py docs/srs/build-pdf.py` makes the PDF again after any edit. It needs Python's `markdown` package once, and prints with Chrome. I built the PDF and checked every page: the diagrams show, the tables are whole, and no page is left half empty.
+  - It describes the design, because the app is not built yet; its status line says so. The frontend plan's last task now checks it against the built code instead of writing it from scratch.
+
+- **Design approved** (Seif: "تمام، كمّل"). The design file now says so.
+- **Backend plan written:** `docs/superpowers/plans/2026-12-07-wassal-backend.md`. It has 13 tasks, each with its full code, the commands to run, the expected output and a commit:
+  - 0: branch `wassal-web`. 1: the project, with the graph moved in. 2: the trip planner, checked against brute force. 3: order rules, delivery fee, Cairo days and input limits, all in the self-test.
+  - 4: database, seeding, startup and Swagger. 5: login and refresh tokens. 6: accounts. 7: map. 8: customers. 9: orders. 10: the rider's trip and history. 11: reports.
+  - 12: `api-check.ps1`, one script that re-checks the money and security paths end to end.
+  - Until Seif's MonsterASP database exists, the build uses a local `Wassal` database on this machine's SQL Server. I checked that SQL Server is running here and that `sqlcmd` is installed. Test accounts such as `leader@wassal.test` exist only in that local database.
+  - The self-review against the design found one gap, now fixed: editing an order is now a rule on the order like the others, as the design says, with two new self-test checks.
+- **Frontend and deploy plan written:** `docs/superpowers/plans/2026-12-07-wassal-frontend.md`, 18 tasks:
+  - 1 to 5: the project, the API client with one shared token refresh, the form rules, the app shell and login, and the map component.
+  - 6 to 14: one page per task (Map, Trip with the two dialogs, History and Account, Today, Orders, Assign, Customers, Reports, Accounts).
+  - 15 to 18: the automatic refresh notices and the home-screen icon, a full check and browser walk-through, `deploy.ps1`, and the SRS check.
+  - It has 25 frontend tests in all. Tasks 6 to 14 all touch `App.tsx`, so they run one after another. The walk-through and the deploy need the backend done first.
+  - I checked it against the backend plan: every request body and every answer the pages read match field for field.
+- **Claude taken out of the GitHub contributors** (Seif: "شيل نفسك من الcontributors دايما"):
+  - The one pushed commit was reworded without the `Co-Authored-By: Claude` line and force-pushed (`38b8332`). GitHub can take a while to refresh its contributors list.
+  - The plans no longer add that line to commits.
+  - The rule is now in Seif's global instructions, so it holds in every project.
+
+_Earlier, 2026-12-07 (tenth update): the design changed a lot after the design file was written. Nothing built yet._
 
 - **Database rule dropped** (Seif: "نشيلها"). The database now searches and sorts, so every page shows fresh data, even with several copies of the app running.
 - **AVL tree and hash table removed** (Seif: "نشيلهم خالص"). Lectures 2 and 5 are no longer covered. The "must include a tree" requirement is now met by the minimum spanning tree and its preorder walk in the rider's trip.
@@ -50,9 +77,10 @@ _2026-12-07 (tenth update): the design changed a lot after the design file was w
 - **The design file is out of date.** The design is being presented again in three parts:
   1. Accounts and login: revised with Seif's four comments (email, refresh token, leader, token lengths in settings). He had no further comments.
   2. Data, API and rules: decided in the interview above. Seif approved the summary.
-  3. Pages: decided in the interview above. The summary waits for Seif's OK.
+  3. Pages: decided in the interview above. Seif approved the summary.
 
-  The file gets rewritten after part 3.
+  The design file is now rewritten with all three parts and waits for Seif's review: `docs/superpowers/specs/2026-12-07-web-app-design.md`.
+- **Code on GitHub** (Seif asked): `SeifAhmed17/wassal`, private, branch `main`. The first commit holds the console version and the old design file. `.gitignore` keeps passwords and build output out. The rewritten design file and this update are not pushed yet.
 
 _Earlier, 2026-12-07 (ninth update): the project becomes an online web app with a real user. Design written, nothing built yet._
 
@@ -151,14 +179,15 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] 6. Reports — sort by price or distance with any of five algorithms, shows the number of comparisons
   - [x] SQLite storage — data survives closing and reopening the program
   - [x] Self-test — 36 checks, all pass
-- [~] SRS for the team — `SRS.md` and `SRS.pdf` (4 pages) written, waiting for Seif to read it. Will be rewritten for the web app
+- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `SRS.md` and `SRS.pdf` (13 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Describes the design; checked against the built code in the last build task
 - [~] Web app (decided 2026-12-07)
-  - [~] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it is presented again in three:
+  - [x] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it was agreed again in three:
     - [x] 1. Accounts and login: email, refresh token, the leader role, token lengths in settings
     - [x] 2. Data, API and rules: decided in an interview with Seif, summary approved
-    - [~] 3. Pages: rider pages for the phone, leader pages. Decided in an interview, the summary waits for Seif's OK
-  - [ ] Design file rewritten. The current file predates login and the removal of the AVL tree and hash table
-  - [ ] Implementation plan
+    - [x] 3. Pages: rider pages for the phone, leader pages. Decided in an interview, summary approved
+  - [x] Design file rewritten with all three parts, approved by Seif on 2026-12-07
+  - [x] GitHub repo `SeifAhmed17/wassal` (private), first commit pushed
+  - [x] Implementation plans: backend (13 tasks) and frontend with deploy (18 tasks), checked against the design and against each other
   - [ ] Backend: move into `backend/`, SQL Server with EF Core and migrations, Identity, JWT and refresh tokens, controllers, Swagger
   - [ ] Login and accounts: two roles, first leader from the server settings, forced password change, disable, password reset
   - [ ] Orders: assign, move, cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes
@@ -168,7 +197,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [ ] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map
   - [ ] Checked in the browser, locally
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
-  - [ ] SRS rewritten for the web app, PDF made again
+  - [ ] SRS checked against the built code, PDF made again (frontend plan, task 18)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
 - [ ] Prepare the demo / presentation
 
@@ -185,7 +214,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | `Models.cs` | `Customer`, `Order`, `Edge` |
 | `SelfTest.cs` | The checks behind `--test` |
 | `SRS.md` | Requirements document for the team (the source) |
-| `SRS.pdf` | The same document as a 4-page PDF, made from `SRS.md` |
+| `SRS.pdf` | The same document as a 13-page PDF, made from `SRS.md` by `docs/srs/build-pdf.py` |
+| `docs/srs/` | The SRS diagrams and the script that makes the PDF |
 
 ## Deliberately left out
 
@@ -199,4 +229,4 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Seif approves the part 3 (pages) summary. Then I rewrite the design file, then the implementation plan, then the build.
+Seif sends the SRS to the team, and picks how the build runs: a fresh helper per task (recommended), or everything in this session.

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 376" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Lanes -->
+  <rect x="0" y="0" width="336" height="32" rx="6" fill="#dbeafe"/>
+  <text x="168" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Leader · on a computer</text>
+  <rect x="344" y="0" width="336" height="32" rx="6" fill="#fef3c7"/>
+  <text x="512" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Rider · on a phone</text>
+  <rect x="0" y="36" width="336" height="340" rx="6" fill="#f5f9ff"/>
+  <rect x="344" y="36" width="336" height="340" rx="6" fill="#fffcf2"/>
+
+  <!-- Steps -->
+  <g font-size="12.5" fill="#4b5563">
+    <rect x="28" y="48" width="280" height="54" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="42" y="68" font-size="14" font-weight="700" fill="#1f2937">1 · Takes an order</text>
+    <text x="42" y="84">Finds the customer by mobile; the</text>
+    <text x="42" y="97">delivery fee shows at once.</text>
+
+    <rect x="28" y="114" width="280" height="54" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="42" y="134" font-size="14" font-weight="700" fill="#1f2937">2 · Hands orders out</text>
+    <text x="42" y="150">Ticks waiting orders and picks</text>
+    <text x="42" y="163">one rider for them.</text>
+
+    <rect x="372" y="180" width="280" height="54" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+    <text x="386" y="200" font-size="14" font-weight="700" fill="#1f2937">3 · Starts the trip at the shop</text>
+    <text x="386" y="216">Wassal puts his stops in a good</text>
+    <text x="386" y="229">order and keeps it.</text>
+
+    <rect x="372" y="246" width="280" height="54" rx="8" fill="#fff" stroke="#d97706" stroke-width="1.5"/>
+    <text x="386" y="266" font-size="14" font-weight="700" fill="#1f2937">4 · Delivers, stop by stop</text>
+    <text x="386" y="282">Calls, opens Google Maps, records the</text>
+    <text x="386" y="295">money, or writes why he could not.</text>
+
+    <rect x="28" y="312" width="280" height="54" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="42" y="332" font-size="14" font-weight="700" fill="#1f2937">5 · Follows the day</text>
+    <text x="42" y="348">Waiting, out, sent back, and</text>
+    <text x="42" y="361">each rider's money.</text>
+  </g>
+
+  <!-- Flow -->
+  <g fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)">
+    <path d="M168 102 V113"/>
+    <path d="M308 141 H340 V207 H371"/>
+    <path d="M512 234 V245"/>
+    <path d="M372 273 H340 V339 H309"/>
+  </g>
+</svg>
