@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, get } from "@/lib/api";
-import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
+import { cairoYmd, clampDay, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
 import type { OrderStatus, OrderView } from "@/lib/types";
 import { EditOrderDialog, FixAmountDialog, NewOrderDialog } from "./order-form";
@@ -104,6 +104,7 @@ export function OrdersPage() {
             value={date}
             max={today}
             onChange={(e) => setDate(e.target.value || today)}
+            onBlur={() => setDate(clampDay(date, "", today))}
           />
         </div>
         <div className="space-y-1.5">
