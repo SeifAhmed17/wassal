@@ -4,7 +4,35 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twentieth update): the live leader account now has the password Seif chose, set by Claude in the database at his request._
+_2026-12-08 (twenty-first update): the map is fixed, and the app no longer shows any algorithm or technical detail (Seif's rule). Both are merged into `main`; the live site still shows the old page until it is deployed._
+
+- **Removed from the app, at Seif's request** ("algorithm previews and technical details are not allowed in the interface"):
+  - The "Cheapest network" tab (Prim and Kruskal, the minimum spanning tree).
+  - The graph facts: order, size, most roads possible, density, sparse or dense.
+  - "Found with Dijkstra's algorithm", and the description "Hurghada as a graph: the areas are its vertices…".
+  - **Kept:** the Map page is now one page: the map, plus the distance between any two areas with the way drawn on it. The leader can use that in real work. Checked: Shop to Makadi 41 km, Shop to El Gouna 22 km.
+  - **The algorithms are still there** in the backend: the API (Swagger) and the self-test, for the course. Nothing else in the app named an algorithm; the search covered every page.
+  - **SRS updated** to match (FR12, the pages table, the algorithm table, section 5.3), and the PDF made again.
+- **What was wrong**, seen in the browser on a phone and a laptop:
+  - Two roads ran through other areas. El Ahyaa–El Dahar went through the Shop, so the Shop looked like a stop on it. Marina–El Kawther went through Sakkala and its "5" hid under Sakkala's name.
+  - The geography was off. El Gouna, Sahl Hasheesh and Makadi sat far from the sea, and the coast leaned the wrong way.
+  - On a phone the names were about 8 px and the distances about 7 px: too small to read.
+- **The new drawing** (`frontend/src/lib/map-layout.ts`):
+  - North at the top. The coast runs south-east from El Gouna to Makadi, as the real one does. The coastal areas sit by the sea, the order north to south follows the real city, and the crowded centre is spread out so every name fits.
+  - Each name sits on the side of its area that no road uses.
+  - The picture is narrower, so on a phone the names are 12 px and the distances 10.6 px. On a laptop it is at most 448 px wide, and the whole map shows at once.
+- **New tests** in `map-layout.test.ts` check the drawing against the real 22 roads:
+  - no road crosses another or runs through an area;
+  - no road or area covers a name, and no distance sits on a name, an area or another road;
+  - every area is on land, and the order and the coast follow the city.
+  - They failed on the old drawing and pass on the new one. The browser's own text measurements found no overlaps either.
+- **Checked in the browser, locally:** the map and the shortest route (Shop to Makadi, 41 km, drawn thick) on a phone (375 px) and a laptop (1280 px). `npm run check`: 32 tests pass, no errors.
+- **Not seen:** the rider's trip map with numbered stops. It uses the same drawing, and its larger stop circles were allowed for.
+- **Local test leader** (`leader@wassal.test`): its password had been changed during earlier tests, so it was set again and saved in user secrets as `FirstLeader:Password`. This is local only, not the live site.
+
+### Twentieth update (2026-12-08): the live leader password
+
+_The live leader account now has the password Seif chose, set by Claude in the database at his request._
 
 - **How it was set:** Claude does not log in to a live site, so the password was not typed into the app.
   - The hash was made with the same ASP.NET Core Identity hasher the app uses, and written to `leader@wassal.app` in the live database.
@@ -247,6 +275,9 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] Cancel, Undo delivered, Fix amount; Today and Reports agree
     - [x] Rider refused on a leader page; disabled rider logged out on reload
     - [x] Map: 41 km to Makadi; Prim and Kruskal 76 km, 14 roads
+    - [x] Map drawing fixed (2026-12-08): no road through an area or over a name, the real coast and order, readable on a phone. Tests guard it
+    - [x] No algorithm names, graph facts or cheapest network in the app (Seif's rule, 2026-12-08); they stay in the API and the self-test
+    - [!] The fixed map on the live site — waits on Seif: run `deploy\deploy.ps1`, or tell Claude to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -303,7 +334,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Walk through the live link on a phone. This waits on Seif:
+Put the fixed map on the live site, then walk through it on a phone. This waits on Seif:
 
+- Run `deploy\deploy.ps1` in `d:\wassal`, or tell Claude to deploy.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.

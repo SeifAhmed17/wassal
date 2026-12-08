@@ -1,4 +1,4 @@
-import { MAP_SIZE, PLACE_POSITIONS, SEA_PATH, roadKey } from "@/lib/map-layout";
+import { FONT, MAP_SIZE, PLACE_POSITIONS, SEA_PATH, labelAt, roadKey } from "@/lib/map-layout";
 import type { Place, Road } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -27,17 +27,17 @@ export function CityMap({
   return (
     <svg
       viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`}
-      className={cn("h-auto w-full", className)}
+      className={cn("mx-auto h-auto w-full max-w-md", className)}
       role="img"
       aria-label="Map of the delivery areas of Hurghada"
     >
       <path d={SEA_PATH} className="fill-sky-100" />
       <text
-        x={497}
-        y={400}
-        transform="rotate(90 497 400)"
+        x={345}
+        y={80}
         textAnchor="middle"
-        className="fill-sky-600 text-[13px] font-medium tracking-[0.3em]"
+        fontSize={FONT.km}
+        className="fill-sky-600 font-medium tracking-[0.3em]"
       >
         RED SEA
       </text>
@@ -61,11 +61,12 @@ export function CityMap({
             <text
               x={(a.x + b.x) / 2}
               y={(a.y + b.y) / 2}
-              dy={4}
+              dy="0.35em"
               textAnchor="middle"
               paintOrder="stroke"
+              fontSize={FONT.km}
               className={cn(
-                "stroke-white text-[11px] [stroke-width:4px]",
+                "stroke-white [stroke-width:4px]",
                 on ? "fill-primary font-semibold" : "fill-slate-500",
               )}
             >
@@ -81,6 +82,7 @@ export function CityMap({
         const stop = stopAt.get(place.id);
         const shop = place.id === 0;
         const big = shop || stop !== undefined;
+        const label = labelAt(at);
         return (
           <g key={place.id}>
             <circle
@@ -111,12 +113,13 @@ export function CityMap({
               </text>
             )}
             <text
-              x={at.x}
-              y={at.y + 30}
-              textAnchor="middle"
+              x={label.x}
+              y={label.y}
+              textAnchor={label.anchor}
               paintOrder="stroke"
+              fontSize={FONT.name}
               className={cn(
-                "stroke-white text-[13px] [stroke-width:4px]",
+                "stroke-white [stroke-width:4px]",
                 shop ? "fill-amber-700 font-semibold" : "fill-slate-700",
               )}
             >
