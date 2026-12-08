@@ -4,7 +4,22 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-first update): the map is fixed, and the app no longer shows any algorithm or technical detail (Seif's rule). Both are merged into `main`; the live site still shows the old page until it is deployed._
+_2026-12-08 (twenty-second update): the new map is live, and the date pickers no longer let you pick a day that does not work. The date fix is merged into `main` but not deployed yet._
+
+- **The map is live** (deployed by Claude at Seif's "انشر"). Checked over HTTPS without logging in:
+  - the site serves the new build, and it has no "Cheapest network", "Dijkstra", "Kruskal", "vertices" or "Density";
+  - HTTP still redirects to HTTPS, Swagger answers, and the API refuses requests without a login;
+  - the certificate is still valid until 4 March 2027.
+- **Date pickers** (Borha's report: Daily sales let him pick a first day of 31/12/2026, after the last day, and then only showed a warning):
+  - Daily sales: "From" only offers days up to "To", and "To" only offers days from "From" up to today. The range is at most 366 days, as the server allows.
+  - A day typed by hand outside those limits snaps back inside when the field is left. Before, the browser only enforced the limits in its calendar, not when a date was typed, which is how 31/12 got in.
+  - The same snap for the one-day pickers (Rider money, Orders) when a future day is typed.
+  - Checked in the browser: 31/12 in "From" goes back to the "To" day; a "To" before "From" goes back to "From"; a range over 366 days goes back to 366; a future day goes back to today. New test for the snapping; `npm run check`: 33 tests pass.
+- **To watch: the deploy deletes server files that are not in the build.** This time it deleted `.well-known`, left there by the SSL setup. HTTPS still works and the certificate lasts until 4 March 2027. If the renewal fails then, turn SSL off and on again in the MonsterASP panel.
+
+### Twenty-first update (2026-12-08): the map, and no technical details in the app
+
+_The map is fixed, and the app no longer shows any algorithm or technical detail (Seif's rule)._
 
 - **Removed from the app, at Seif's request** ("algorithm previews and technical details are not allowed in the interface"):
   - The "Cheapest network" tab (Prim and Kruskal, the minimum spanning tree).
@@ -277,7 +292,9 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] Map: 41 km to Makadi; Prim and Kruskal 76 km, 14 roads
     - [x] Map drawing fixed (2026-12-08): no road through an area or over a name, the real coast and order, readable on a phone. Tests guard it
     - [x] No algorithm names, graph facts or cheapest network in the app (Seif's rule, 2026-12-08); they stay in the API and the self-test
-    - [!] The fixed map on the live site — waits on Seif: run `deploy\deploy.ps1`, or tell Claude to deploy
+    - [x] The fixed map on the live site (deployed 2026-12-08; the served build checked over HTTPS)
+    - [x] Date pickers offer only days that work, and a typed day outside them snaps back (Borha's report, 2026-12-08)
+    - [!] The date-picker fix on the live site — waits on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -334,8 +351,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Put the fixed map on the live site, then walk through it on a phone. This waits on Seif:
+Put the date-picker fix on the live site, then walk through it on a phone. This waits on Seif:
 
-- Run `deploy\deploy.ps1` in `d:\wassal`, or tell Claude to deploy.
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.

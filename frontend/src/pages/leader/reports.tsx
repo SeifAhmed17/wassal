@@ -6,7 +6,7 @@ import { Table, Td, Th } from "@/components/app/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { get } from "@/lib/api";
-import { addDaysYmd, cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
+import { addDaysYmd, cairoYmd, clampDay, fmtDay, fmtEGP } from "@/lib/format";
 import { firstError, salesRangeSchema } from "@/lib/schemas";
 import type { RiderMoney, SalesDay } from "@/lib/types";
 
@@ -16,6 +16,11 @@ export function ReportsPage() {
   const [from, setFrom] = useState(addDaysYmd(today, -29));
   const [to, setTo] = useState(today);
   const problem = firstError(salesRangeSchema, { from, to });
+  // The pickers only offer days that make a range: from ≤ to ≤ today, at most 366 days.
+  // A day typed outside them is brought back in when the field is left.
+  const fromMin = addDaysYmd(to, -365);
+  const yearOn = addDaysYmd(from, 365);
+  const toMax = yearOn < today ? yearOn : today;
 
   const money = useQuery({
     queryKey: ["reports", "riders", day],
@@ -47,6 +52,7 @@ export function ReportsPage() {
               value={day}
               max={today}
               onChange={(e) => setDay(e.target.value || today)}
+              onBlur={() => setDay(clampDay(day, "", today))}
             />
           </div>
         </div>
@@ -70,8 +76,10 @@ export function ReportsPage() {
                 id="sales-from"
                 type="date"
                 value={from}
-                max={today}
-                onChange={(e) => setFrom(e.target.value)}
+                min={fromMin}
+                max={to}
+                onChange={(e) => setFrom(e.target.value || from)}
+                onBlur={() => setFrom(clampDay(from, fromMin, to))}
               />
             </div>
             <div className="space-y-1.5">
@@ -80,8 +88,10 @@ export function ReportsPage() {
                 id="sales-to"
                 type="date"
                 value={to}
-                max={today}
-                onChange={(e) => setTo(e.target.value)}
+                min={from}
+                max={toMax}
+                onChange={(e) => setTo(e.target.value || to)}
+                onBlur={() => setTo(clampDay(to, from, toMax))}
               />
             </div>
           </div>
