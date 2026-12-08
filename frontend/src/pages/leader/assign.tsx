@@ -1,0 +1,182 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Send } from "lucide-react";
+import { Fragment, useState } from "react";
+import { toast } from "sonner";
+import { EmptyState, PageHeader, Panel, SubmitButton } from "@/components/app/common";
+import { selectClass } from "@/components/app/field";
+import { Loading } from "@/components/app/loading";
+import { StatusBadge } from "@/components/app/status-badge";
+import { Table, Td, Th } from "@/components/app/table";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { api, get } from "@/lib/api";
+import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
+import { useRiders } from "@/lib/queries";
+import { assignSchema, firstError } from "@/lib/schemas";
+import type { OrderView } from "@/lib/types";
+
+/** The server sorts by area; this keeps that order and groups the orders under each area. */
+function byArea(orders: OrderView[]) {
+  const groups = new Map<string, OrderView[]>();
+  for (const order of orders)
+    groups.set(order.placeName, [...(groups.get(order.placeName) ?? []), order]);
+  return [...groups];
+}
+
+const plural = (n: number) => `${n} order${n === 1 ? "" : "s"}`;
+const checkbox = "size-5 accent-primary";
+
+export function AssignPage() {
+  const open = useQuery({
+    queryKey: ["orders", "open"],
+    queryFn: () => get<OrderView[]>("/orders/open"),
+  });
+  const riders = useRiders();
+  const [picked, setPicked] = useState<number[]>([]);
+  const [riderId, setRiderId] = useState("");
+  const active = riders.data?.filter((rider) => rider.active) ?? [];
+  const riderName = active.find((rider) => rider.id === riderId)?.name ?? "";
+  const problem = firstError(assignSchema, { orderIds: picked, riderId });
+
+  const assign = useMutation({
+    mutationFn: (body: { orderIds: number[]; riderId: string }) => api.post("/orders/assign", body),
+    onSuccess: (_data, body) => {
+      toast.success(`${plural(body.orderIds.length)} handed to ${riderName}.`);
+      setPicked([]);
+    },
+  });
+
+  const pick = (ids: number[], on: boolean) =>
+    setPicked((now) =>
+      on ? [...new Set([...now, ...ids])] : now.filter((id) => !ids.includes(id)),
+    );
+
+  return (
+    <>
+      <PageHeader
+        title="Assign"
+        description="Every order that is waiting or out with a rider, by area. Tick orders, pick a rider, assign. Orders already with a rider move to the one you pick."
+      />
+
+      <Panel className="mb-4 flex flex-wrap items-end gap-3 p-4">
+        <div className="min-w-[14rem] flex-1 space-y-1.5">
+          <Label htmlFor="assign-rider">Rider</Label>
+          <select
+            id="assign-rider"
+            className={selectClass}
+            value={riderId}
+            onChange={(e) => setRiderId(e.target.value)}
+          >
+            <option value="">Choose a rider</option>
+            {active.map((rider) => (
+              <option key={rider.id} value={rider.id}>
+                {rider.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <SubmitButton
+          loading={assign.isPending}
+          disabled={problem !== null}
+          onClick={() => assign.mutate({ orderIds: picked, riderId })}
+        >
+          <Send aria-hidden /> Assign
+        </SubmitButton>
+        {picked.length > 0 && (
+          <Button variant="ghost" onClick={() => setPicked([])}>
+            Clear
+          </Button>
+        )}
+        <p className="w-full text-sm text-muted-foreground">
+          {problem ?? `${plural(picked.length)} for ${riderName}.`}
+        </p>
+      </Panel>
+
+      <Panel>
+        <Loading query={open}>
+          {(orders) =>
+            orders.length === 0 ? (
+              <EmptyState
+                title="Nothing to assign"
+                description="New orders show up here until they are delivered or cancelled."
+              />
+            ) : (
+              <Table
+                head={
+                  <>
+                    <Th>
+                      <span className="sr-only">Pick</span>
+                    </Th>
+                    <Th>Customer</Th>
+                    <Th>Order</Th>
+                    <Th right>Total</Th>
+                    <Th>Now</Th>
+                    <Th>Taken</Th>
+                  </>
+                }
+              >
+                {byArea(orders).map(([area, rows]) => {
+                  const ids = rows.map((order) => order.id);
+                  return (
+                    <Fragment key={area}>
+                      <tr className="bg-slate-50">
+                        <Td>
+                          <input
+                            type="checkbox"
+                            className={checkbox}
+                            aria-label={`Pick every order in ${area}`}
+                            checked={ids.every((id) => picked.includes(id))}
+                            onChange={(e) => pick(ids, e.target.checked)}
+                          />
+                        </Td>
+                        <Td colSpan={5} className="font-semibold">
+                          {area} · {plural(rows.length)}
+                        </Td>
+                      </tr>
+                      {rows.map((order) => (
+                        <tr key={order.id}>
+                          <Td>
+                            <input
+                              type="checkbox"
+                              className={checkbox}
+                              aria-label={`Pick the order for ${order.customer.name}`}
+                              checked={picked.includes(order.id)}
+                              onChange={(e) => pick([order.id], e.target.checked)}
+                            />
+                          </Td>
+                          <Td>
+                            <p className="font-medium">{order.customer.name}</p>
+                            <p className="max-w-[16rem] text-xs text-muted-foreground">
+                              {order.address}
+                            </p>
+                          </Td>
+                          <Td className="max-w-[16rem]">{order.description}</Td>
+                          <Td right>{order.prepaid ? "Prepaid" : fmtEGP(order.total)}</Td>
+                          <Td>
+                            {order.rider ? (
+                              `With ${order.rider.name}`
+                            ) : (
+                              <StatusBadge order={order} />
+                            )}
+                            {order.status === "New" && order.notDeliveredReason && (
+                              <p className="mt-1 max-w-[14rem] text-xs text-warning">
+                                “{order.notDeliveredReason}”
+                              </p>
+                            )}
+                          </Td>
+                          <Td className="whitespace-nowrap text-xs text-muted-foreground">
+                            {fmtDay(cairoYmd(new Date(order.createdAt)))} {fmtTime(order.createdAt)}
+                          </Td>
+                        </tr>
+                      ))}
+                    </Fragment>
+                  );
+                })}
+              </Table>
+            )
+          }
+        </Loading>
+      </Panel>
+    </>
+  );
+}
