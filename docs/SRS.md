@@ -2,7 +2,7 @@
 
 Data Structures II project · Faculty of Computers and AI, Hurghada University · Version 2.0, 8 December 2026
 
-**Status.** The app is built: the API and the app are finished and work locally. The deploy script is written and tried locally, but Wassal is not online yet: it waits on the hosting account. `PROGRESS.md` says where each part stands. Version 1.0 of this document described the console program "Hurghada Delivery"; it stays in the git history.
+**Status.** The app is built and online at https://wassal.tryasp.net/. `PROGRESS.md` says where each part stands. Version 1.0 of this document described the console program "Hurghada Delivery"; it stays in the git history.
 
 ## 1. Introduction
 

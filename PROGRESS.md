@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-sixth update): New order now lists matching customers as the mobile is typed, at Seif's request. Merged into `main`, not deployed yet._
+_2026-12-08 (twenty-seventh update): the density removal, the self-test removal and the customer list in New order are on the live site, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #13, with `deploy\deploy.ps1` (10 files changed on the server).
+- **Checked over HTTPS, without logging in:**
+  - The site serves the new build, and it holds the customer list's text.
+  - The API description has no density; the map returns only `places` and `roads`.
+  - The API still refuses customers without a login (401), and `http://` still sends to `https://`.
+- **SRS status line fixed:** it still said Wassal was not online yet. It now gives the live address. The PDF is rebuilt.
+- **Everything merged into `main` is on the live site again.** What is left is Seif's phone walk-through.
+
+### Twenty-sixth update (2026-12-08): customers listed while typing
+
+_New order now lists matching customers as the mobile is typed, at Seif's request._
 
 - **Before:** nothing showed until the whole mobile was typed and Find pressed.
 - **Now:** after every key, up to 6 customers whose mobile starts with what is typed (or whose name contains it) appear under the field, each with name, mobile and area. Picking one fills in the order exactly as Find does. No match says so, and Find still adds a new customer.
@@ -339,7 +351,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Density removed from the code, the API, the self-test and the docs (Seif, 2026-12-08)
     - [x] Self-test removed (Seif, 2026-12-08): `SelfTest.cs`, `--test`, `MapData.BuildGraph`. The API check and the frontend tests stay
     - [x] New order lists matching customers while the mobile is typed (Seif, 2026-12-08)
-    - [!] The density and self-test removals and the customer list on the live site — wait on Seif's go-ahead to deploy
+    - [x] The density and self-test removals and the customer list on the live site (deployed 2026-12-08; checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -396,8 +408,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Put the density and self-test removals and the customer list on the live site, then walk through it on a phone. This waits on Seif:
+Walk through the live site on a phone. This waits on Seif:
 
-- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
