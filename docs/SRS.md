@@ -165,7 +165,7 @@ Only the leader fixes mistakes:
 
 ### FR11 — The rider's history
 
-Every order the rider has delivered, and every order of his that the leader cancelled, grouped by day, newest first, with the money he collected each day. A cancelled order is marked Cancelled, so he knows it is off.
+Every order the rider has delivered, and every order of his that the leader cancelled, grouped by day, newest first, with the money he collected each day. A cancelled order is marked Cancelled, so he knows it is off. At the top: how many he delivered, how many were cancelled, the money he collected, and his delivery fees (the fee of every order he delivered, prepaid ones included).
 
 ### FR12 — The map (leader)
 

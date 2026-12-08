@@ -4,7 +4,16 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifty-third update): the Orders table is lighter: one line per cell (Seif: "too crowded")._
+_2026-12-08 (fifty-fourth update): the rider's History shows his delivery fees (Seif)._
+
+- **Rider → History:** a fourth box beside Delivered, Cancelled and Collected: **Delivery fees**, the fee of every order he delivered, prepaid ones included. It is the same sum as his row in Reports → Rider money.
+  - On a computer the four boxes sit on one line; on a phone, two by two.
+- **Checked:** `npm run check` passes 38 tests. In the browser, as a local test rider with two deliveries: the box shows 126 EGP, the same as his Rider money in Reports.
+- **Not live yet:** #41, #42, #43 and this update wait for Seif's "انشر".
+
+### Fifty-third update (2026-12-08): the Orders table is lighter
+
+_The Orders table is lighter: one line per cell (Seif: "too crowded")._
 
 - **Orders table:** each cell holds one line now, so every row is one line high.
   - The column "Area and address" is now just "Area".
@@ -696,6 +705,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Assign: areas open and close; no hint line under the button (Seif, 2026-12-08). Browser check
     - [x] Table cells centred in their row; password hint and field errors in line with the labels; no footer, the © line in the sidebar (Seif, 2026-12-08). Browser check on computer and phone sizes
     - [x] Orders table: one line per cell, details on hover (Seif, 2026-12-08). Browser check
+    - [x] Rider's History: a Delivery fees box (Seif, 2026-12-08). Browser check as a test rider
     - [!] These on the live site — waiting for Seif's "انشر"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)

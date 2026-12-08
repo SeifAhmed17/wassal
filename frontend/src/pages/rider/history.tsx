@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   FiCheckCircle as CheckCircle,
   FiDollarSign as DollarSign,
+  FiTruck as Truck,
   FiXCircle as XCircle,
 } from "react-icons/fi";
 import { EmptyState, PageHeader, Panel } from "@/components/app/common";
@@ -33,13 +34,16 @@ export function HistoryPage() {
           const records = days.flatMap((day) =>
             day.orders.map((order) => ({ date: day.date, order })),
           );
-          const delivered = records.filter(({ order }) => order.status === "Delivered").length;
+          const deliveredOrders = records.filter(({ order }) => order.status === "Delivered");
+          const delivered = deliveredOrders.length;
+          // The rider's own money: the fee of every order he delivered, prepaid ones included.
+          const fees = deliveredOrders.reduce((sum, { order }) => sum + order.deliveryFee, 0);
           const cancelled = records.filter(({ order }) => order.status === "Cancelled").length;
           const collected = days.reduce((sum, day) => sum + day.collected, 0);
 
           return (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                   {
                     label: "Delivered",
@@ -57,6 +61,12 @@ export function HistoryPage() {
                     label: "Collected",
                     value: fmtEGP(collected),
                     icon: DollarSign,
+                    iconClass: "bg-primary-tint text-primary",
+                  },
+                  {
+                    label: "Delivery fees",
+                    value: fmtEGP(fees),
+                    icon: Truck,
                     iconClass: "bg-primary-tint text-primary",
                   },
                 ].map(({ label, value, icon: Icon, iconClass }) => (
