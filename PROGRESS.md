@@ -4,7 +4,26 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (thirteenth update): the frontend is built and checked in the browser against the local API. Left: the deploy script, the SRS check, and a final review._
+_2026-12-08 (fourteenth update): the web app is finished and pushed to GitHub (branch `wassal-web`). Only the real deploy is left, and it waits on Seif's MonsterASP site and database._
+
+- **Deploy script written**: `deploy/deploy.ps1` builds the API and the app together and publishes them to MonsterASP with Web Deploy.
+  - Tried with `-BuildOnly`: the built site ran on this machine and served the app, the icons and the API.
+  - The production settings it writes (database, JWT key) are deleted after the publish, even when the publish fails. Nothing secret is ever committed.
+  - Not tried for real: there is no MonsterASP site yet (see **Needs you** in the Next step below).
+- **SRS brought up to date** with the built code, and the PDF made again. It now says plainly that limiting login attempts is not built, and lists every setup command.
+- **Final review of the whole frontend**: no critical findings, one important. Fixed:
+  - **Important:** a dropped connection or a server error while renewing the login logged the user out. Now only a real "session ended" answer does. If the server can't be reached when the page opens, it says "Can't reach Wassal" with a Try again button, and keeps the page the user was on.
+  - Two tabs renewing the login at the same moment no longer knock each other out.
+  - Logging out with no connection keeps the session and says so, instead of pretending.
+  - The leader's password boxes are not kept in memory after use.
+  - Action buttons wrap instead of spilling out of the table. "Waiting" on Today now says it includes sent-back orders.
+  - The new-order fee clears while a new quote is coming. A dialog no longer closes when a drag ends outside it.
+  - After a refused change, the page reloads its data so it shows the truth.
+  - A new version of the site reaches users on their next visit: the page itself is never cached, only the versioned files are.
+- **Checked:** `npm run check` passes all 26 tests; the backend self-test passes; every fix above was seen in the browser.
+- **Left for later, on purpose:** the app downloads as one 574 kB file (about 175 kB compressed). Fine for now; split the leader pages out if riders on slow data complain.
+
+### Thirteenth update (2026-12-08): the frontend
 
 - **Frontend built**, in `frontend/` (React, TypeScript, Tailwind, the HHMS look). Each of the 15 build steps was written by a fresh helper, then checked by a separate reviewer:
   - Rider pages for the phone: login, the forced password change, My Trip with the map, Delivered / Not delivered, History, Account.
@@ -69,8 +88,13 @@ The frontend, from `d:\ds-project\frontend` (needs Node):
 
 - `npm install`, once.
 - `npm run dev`: the site on `http://localhost:5174`. It passes `/api` to the backend on 5250, so start the backend first.
-- `npm run check`: formatting, lint, types and the 25 tests.
+- `npm run check`: formatting, lint, types and the 26 tests.
 - `npm run build`: the production files in `frontend/dist`.
+
+The deploy, from `d:\ds-project` (needs the two files Seif keeps out of git in `deploy/`: the MonsterASP `.publishsettings` and `api-settings.json`, copied from `api-settings.example.json`):
+
+- `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1 -BuildOnly`: builds the whole site into `%TEMP%\wassal-site` without publishing. Run it with `dotnet Wassal.dll` from that folder.
+- `powershell -ExecutionPolicy Bypass -File deploy/deploy.ps1`: builds and publishes to MonsterASP.
 
 The console version, which predates the web app, is in the first commit on `main` (`38b8332`).
 
@@ -119,7 +143,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] 6. Reports — sort by price or distance with any of five algorithms, shows the number of comparisons
   - [x] SQLite storage — data survives closing and reopening the program
   - [x] Self-test — 36 checks, all pass
-- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `SRS.md` and `SRS.pdf` (13 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Describes the design; checked against the built code in the last build task
+- [x] SRS for the team — rewritten for Wassal on 2026-12-08: `SRS.md` and `SRS.pdf` (13 pages, 4 diagrams), made with `py docs/srs/build-pdf.py`. Checked against the built code and made again on 2026-12-08
 - [~] Web app (decided 2026-12-07)
   - [x] Design agreed with Seif in chat. The first version was agreed in five parts; after the changes it was agreed again in three:
     - [x] 1. Accounts and login: email, refresh token, the leader role, token lengths in settings
@@ -134,7 +158,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history. Exercised against the API
   - [x] Delivery fee: 15 + 2 × km, stored with each order, settings in `appsettings.json`. In the self-test; the quote gives 97 for Makadi (41 km)
   - [x] Rider trip (`TripPlanner.cs`) and its brute-force check: 30 random sets, always between the best and twice the best
-  - [x] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map. 15 steps, each reviewed; 25 tests
+  - [x] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map. 15 steps, each reviewed; 26 tests
   - [x] Checked in the browser, locally: the full walk-through against the API (see the update above)
     - [x] Accounts: add riders; forced password change at first login
     - [x] New order: known mobile fills in, unknown mobile saves the customer; fee and km shown
@@ -147,10 +171,13 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
     - [x] Map: 41 km to Makadi; Prim and Kruskal 76 km, 14 roads
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
-  - [ ] Final review of the whole frontend, then push
-  - [ ] Limit repeated login attempts before going live (recommended by the final review; Seif decides)
+  - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
+  - [x] Pushed to GitHub, branch `wassal-web`; `main` untouched
+  - [ ] Limit repeated login attempts before going live (recommended by both final reviews; Seif decides)
+  - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [!] Online on MonsterASP — blocked on Seif: a new site with its `.publishsettings` file, a new SQL Server database with its connection string, and whether the plan allows a second site and database
-  - [ ] SRS checked against the built code, PDF made again (frontend plan, task 18)
+    - [ ] Then: run the deploy, and walk through the live link on a phone (spec section 8)
+  - [x] SRS checked against the built code, PDF made again (13 pages)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
 - [ ] Prepare the demo / presentation
 
@@ -169,6 +196,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 | `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
 | `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
 | `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
+| `deploy/deploy.ps1` | Builds the API and the app together and publishes them to MonsterASP (`-BuildOnly` to build without publishing) |
+| `deploy/api-settings.example.json` | The shape of the production settings; the real `api-settings.json` stays out of git |
 | `SRS.md` | Requirements document for the team (the source) |
 | `SRS.pdf` | The same document as a 13-page PDF, made from `SRS.md` by `docs/srs/build-pdf.py` |
 | `docs/srs/` | The SRS diagrams and the script that makes the PDF |
@@ -186,4 +215,10 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Write the deploy script and check the SRS against the built code (frontend steps 17 and 18), then a final review of the whole frontend and a push. The real deploy waits on Seif's MonsterASP site and database.
+Deploy to MonsterASP and walk through the live link on a phone. This waits on Seif:
+
+- Check whether the MonsterASP plan allows a second site and a second database.
+- Create the `wassal` site and its SQL Server database.
+- Put the site's `.publishsettings` file and `api-settings.json` (from `deploy/api-settings.example.json`) in `d:\ds-project\deploy\`. Both stay out of git.
+- Decide on limiting repeated login attempts before going live.
+- Confirm the deadline, team size and what must be handed in.
