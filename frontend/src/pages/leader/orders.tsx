@@ -171,7 +171,7 @@ export function OrdersPage() {
                   <>
                     <Th>Time</Th>
                     <Th>Customer</Th>
-                    <Th>Area and address</Th>
+                    <Th>Area</Th>
                     <Th>Order</Th>
                     <Th right>Total</Th>
                     <Th>Rider</Th>
@@ -183,35 +183,28 @@ export function OrdersPage() {
                 {list.map((order) => (
                   <tr key={order.id}>
                     <Td className="tnum">{fmtTime(order.createdAt)}</Td>
-                    <Td>
-                      <p className="font-medium">{order.customer.name}</p>
-                      <p className="text-xs text-muted-foreground tnum">{order.customer.phone}</p>
+                    {/* One line per cell; the rest shows on hover. */}
+                    <Td className="whitespace-nowrap font-medium" title={order.customer.phone}>
+                      {order.customer.name}
                     </Td>
-                    <Td>
-                      <p>{order.placeName}</p>
-                      <p className="max-w-[14rem] text-xs text-muted-foreground">{order.address}</p>
+                    <Td className="whitespace-nowrap" title={order.address}>
+                      {order.placeName}
                     </Td>
-                    <Td className="max-w-[16rem]">{order.description}</Td>
-                    <Td right>
-                      <p className="font-semibold">{fmtEGP(order.total)}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {order.prepaid ? "Prepaid" : `fee ${fmtEGP(order.deliveryFee)}`}
-                      </p>
+                    <Td className="max-w-[16rem] truncate" title={order.description}>
+                      {order.description}
                     </Td>
-                    <Td>{order.rider?.name ?? "—"}</Td>
+                    <Td
+                      right
+                      className="whitespace-nowrap font-semibold"
+                      title={order.prepaid ? undefined : `fee ${fmtEGP(order.deliveryFee)}`}
+                    >
+                      {order.prepaid ? "Prepaid" : fmtEGP(order.total)}
+                    </Td>
+                    <Td className="whitespace-nowrap">{order.rider?.name ?? "—"}</Td>
                     <Td>
-                      <StatusBadge order={order} />
-                      {order.status === "New" && order.notDeliveredReason && (
-                        <p className="mt-1 max-w-[14rem] text-xs text-warning">
-                          {order.sentBackBy && `${order.sentBackBy.name}: `}“
-                          {order.notDeliveredReason}”
-                        </p>
-                      )}
-                      {order.status === "Delivered" && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          collected {fmtEGP(order.collectedAmount ?? 0)}
-                        </p>
-                      )}
+                      <span title={statusNote(order)}>
+                        <StatusBadge order={order} />
+                      </span>
                     </Td>
                     <Td right>
                       <RowActions order={order} open={setDialog} />
@@ -257,6 +250,14 @@ export function OrdersPage() {
       )}
     </>
   );
+}
+
+/** Why an order came back, or what was collected: shown on hover over its status. */
+function statusNote(order: OrderView) {
+  if (order.status === "New" && order.notDeliveredReason)
+    return `${order.sentBackBy ? `${order.sentBackBy.name}: ` : ""}“${order.notDeliveredReason}”`;
+  if (order.status === "Delivered") return `collected ${fmtEGP(order.collectedAmount ?? 0)}`;
+  return undefined;
 }
 
 function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) => void }) {

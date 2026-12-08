@@ -4,7 +4,18 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifty-second update): Reports gets day ranges and filters, Assign's areas open and close, table rows are centred, and the footer moves into the sidebar (Seif)._
+_2026-12-08 (fifty-third update): the Orders table is lighter: one line per cell (Seif: "too crowded")._
+
+- **Orders table:** each cell holds one line now, so every row is one line high.
+  - The column "Area and address" is now just "Area".
+  - Total shows the total, or "Prepaid". A long order description ends in "…".
+  - On hover: the customer's mobile (over the name), the address (over the area), the full description, the fee (over the total), and why an order came back or what was collected (over the status).
+- **Checked:** `npm run check` passes 38 tests. In the browser, as the local leader: every row is the same height, and a long description stays on one line.
+- **Not live yet:** #41, #42 and this update wait for Seif's "انشر".
+
+### Fifty-second update (2026-12-08): Reports ranges and filters; Assign areas open and close; centred rows; no footer
+
+_Reports gets day ranges and filters, Assign's areas open and close, table rows are centred, and the footer moves into the sidebar (Seif)._
 
 - **Reports → Rider money:** From and To boxes, like Daily sales (today by default), and an Area filter.
 - **Reports → Daily sales:** Rider and Area filters beside From and To.
@@ -684,6 +695,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Reports: Rider money has From, To and Area; Daily sales has Rider and Area (Seif, 2026-12-08). API check and browser check
     - [x] Assign: areas open and close; no hint line under the button (Seif, 2026-12-08). Browser check
     - [x] Table cells centred in their row; password hint and field errors in line with the labels; no footer, the © line in the sidebar (Seif, 2026-12-08). Browser check on computer and phone sizes
+    - [x] Orders table: one line per cell, details on hover (Seif, 2026-12-08). Browser check
     - [!] These on the live site — waiting for Seif's "انشر"
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
