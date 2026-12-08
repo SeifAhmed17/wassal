@@ -4,7 +4,16 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (eighteenth update): Wassal is live at http://wassal.tryasp.net/, but over plain HTTP only, so the login is not kept yet. The folder is now `d:\wassal`, with a Visual Studio solution._
+_2026-12-08 (nineteenth update): Wassal is live over HTTPS at https://wassal.tryasp.net/. The API document (Swagger) is at https://wassal.tryasp.net/swagger._
+
+- **HTTPS works** after Seif turned on SSL in the MonsterASP panel. The certificate covers `*.tryasp.net` (Let's Encrypt) and is valid until 4 March 2027; MonsterASP renews it.
+- **Plain HTTP now redirects** to HTTPS (307), for every page.
+- **Checked over HTTPS:** the app and every file it loads (script, styles, icons, manifest), with no plain-HTTP links; Swagger with all 36 endpoints; 401 without a login.
+- **The login cookie** comes back Secure, HttpOnly, SameSite=Strict, limited to `/api/v1/auth`, and is cleared on a failed renewal. Browsers now keep it, so a reload no longer asks for the password. Seen without logging in; Seif's first login confirms it end to end.
+
+### Eighteenth update (2026-12-08): live, the solution, the new folder
+
+_Wassal is live at http://wassal.tryasp.net/, but over plain HTTP only, so the login is not kept yet. The folder is now `d:\wassal`, with a Visual Studio solution._
 
 - **Deployed** with `deploy/deploy.ps1` (Seif's publish profile copied into the git-ignored `deploy/`):
   - The app, the icons and the manifest load; the page itself is never cached.
@@ -127,6 +136,8 @@ _The web app is finished and pushed to GitHub (branch `wassal-web`), with pull r
 
 In Visual Studio 2026: open `Wassal.slnx` and press F5 for the API.
 
+The live site: https://wassal.tryasp.net/, with the API document (Swagger) at https://wassal.tryasp.net/swagger.
+
 The backend, from `d:\wassal` (needs the .NET 10 SDK and SQL Server):
 
 - **Settings, once per machine:** user secrets in `backend/` (never a file in the repo):
@@ -235,7 +246,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Deploy script `deploy/deploy.ps1`: tried with `-BuildOnly`, the built site served the app, icons and API on this machine
   - [x] Database on MonsterASP (Seif, 2026-12-08): connected, the migration applied, 14 empty tables; settings in the git-ignored `deploy/api-settings.json`
   - [x] Website on MonsterASP: deployed to http://wassal.tryasp.net/ (2026-12-08). Checked: pages, Swagger (36 endpoints), 401 without a login, manifest, page not cached, the first-start data in the database
-  - [!] HTTPS on the site — blocked on Seif: turn on SSL for `wassal.tryasp.net` in the MonsterASP panel. Until then the login is not kept across reloads
+  - [x] HTTPS on the site: SSL turned on by Seif (2026-12-08). Let's Encrypt certificate until 4 March 2027; HTTP redirects to HTTPS; the login cookie is Secure
   - [ ] Walk through the live link on a phone (spec section 8). Seif logs in first as `leader@wassal.app` (password in `deploy/api-settings.json`) and changes the password
   - [x] Visual Studio solution `Wassal.slnx`, and the folder renamed to `d:\wassal`
   - [x] SRS checked against the built code, PDF made again (13 pages)
@@ -279,8 +290,7 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 ## Next step
 
-Turn on HTTPS for the site, then walk through the live link on a phone. This waits on Seif:
+Walk through the live link on a phone. This waits on Seif:
 
-- Turn on SSL for `wassal.tryasp.net` in the MonsterASP panel.
-- Log in at http://wassal.tryasp.net/ as `leader@wassal.app`; the password is in `d:\wassal\deploy\api-settings.json`. The app asks for a new one.
+- Log in at https://wassal.tryasp.net/ as `leader@wassal.app`; the password is in `d:\wassal\deploy\api-settings.json`. The app asks for a new one.
 - Confirm the deadline, team size and what must be handed in.

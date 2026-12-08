@@ -2,6 +2,8 @@
 
 A delivery web app for a shop in Hurghada, built as the Data Structures II course project. The leader takes orders and hands them to riders; each rider delivers from a phone. The city is a graph: Dijkstra prices each order by its distance from the shop, and a rider's stops are ordered by walking Prim's spanning tree in preorder.
 
+Live at https://wassal.tryasp.net/. The API document (Swagger, every endpoint, with a login button) is at https://wassal.tryasp.net/swagger.
+
 The full description is the SRS: [docs/SRS.md](docs/SRS.md) (also as [PDF](docs/SRS.pdf)). Where the project stands: [PROGRESS.md](PROGRESS.md).
 
 ## Folder map
