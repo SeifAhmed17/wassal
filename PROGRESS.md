@@ -4,7 +4,16 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (twenty-eighth update): the SRS no longer compares Wassal with the console program, at Seif's request ("شيله")._
+_2026-12-08 (twenty-ninth update): the date calendar follows the app's light theme, at Seif's request (his screenshot showed it dark on a light page). Merged into `main`, not deployed yet._
+
+- **Why it was dark:** the calendar is the browser's own pop-up. The app never said it is light only, so on a device in dark mode the browser drew the calendar dark.
+- **Fix:** two lines in `styles.css`: the page says it is light only (`color-scheme: light`), and the browser's own controls use the app's blue (`accent-color`). The checkboxes already used that blue, so nothing else changes.
+- **Checked:** in the browser pane with dark mode on, the date field now reports a light scheme and the app's blue. `npm run check` passes 33 tests.
+- **Not seen yet:** the open calendar itself. It is a separate browser window, so the pane cannot take a picture of it. Seif checks it on his device after the deploy.
+
+### Twenty-eighth update (2026-12-08): SRS without the console program table
+
+_The SRS no longer compares Wassal with the console program, at Seif's request ("شيله")._
 
 - **Removed:** section 1.3, the table of version 1.0 (the console program) against Wassal, and the sentence under it. Terms is now section 1.3.
 - **Kept:** the status line still says version 1.0 of the SRS described the console program and is in the git history; section 5.4 still says what was removed and why.
@@ -360,6 +369,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Self-test removed (Seif, 2026-12-08): `SelfTest.cs`, `--test`, `MapData.BuildGraph`. The API check and the frontend tests stay
     - [x] New order lists matching customers while the mobile is typed (Seif, 2026-12-08)
     - [x] The density and self-test removals and the customer list on the live site (deployed 2026-12-08; checked over HTTPS)
+    - [~] Date calendar follows the app's light theme on a dark-mode device (Seif, 2026-12-08): in `main`; the open calendar not seen yet
+    - [!] The calendar fix on the live site — waits on Seif's go-ahead to deploy
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
@@ -417,7 +428,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 
 ## Next step
 
-Walk through the live site on a phone. This waits on Seif:
+Put the calendar fix on the live site, then walk through it on a phone. This waits on Seif:
 
+- Tell Claude to deploy, or run `deploy\deploy.ps1` in `d:\wassal`.
+- Open a date on Orders or Reports with the device in dark mode: the calendar should be light.
 - Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
