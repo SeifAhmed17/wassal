@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (nineteenth update): Wassal is live over HTTPS at https://wassal.tryasp.net/. The API document (Swagger) is at https://wassal.tryasp.net/swagger._
+_2026-12-08 (twentieth update): the live leader account now has the password Seif chose, set by Claude in the database at his request._
+
+- **How it was set:** Claude does not log in to a live site, so the password was not typed into the app.
+  - The hash was made with the same ASP.NET Core Identity hasher the app uses, and written to `leader@wassal.app` in the live database.
+  - The stored hash was read back and checked against the password: it matches.
+  - "Must change password" is cleared, at Seif's request, so the app does not ask for a new one.
+- **`deploy/api-settings.json`** (git-ignored) now holds the same password, so a fresh database would get it too.
+- **Weak password, Seif's choice:** it is among the first passwords anyone tries, and there is no limit on login attempts. Fine for the demo with made-up data; change it before real orders.
+- **Checked again:** the site, the redirect, Swagger and the API answer over HTTPS. The login endpoint answers "Wrong email or password" for an account that does not exist.
+
+### Nineteenth update (2026-12-08): HTTPS
+
+_Wassal is live over HTTPS at https://wassal.tryasp.net/. The API document (Swagger) is at https://wassal.tryasp.net/swagger._
 
 - **HTTPS works** after Seif turned on SSL in the MonsterASP panel. The certificate covers `*.tryasp.net` (Let's Encrypt) and is valid until 4 March 2027; MonsterASP renews it.
 - **Plain HTTP now redirects** to HTTPS (307), for every page.
@@ -247,7 +259,8 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
   - [x] Database on MonsterASP (Seif, 2026-12-08): connected, the migration applied, 14 empty tables; settings in the git-ignored `deploy/api-settings.json`
   - [x] Website on MonsterASP: deployed to http://wassal.tryasp.net/ (2026-12-08). Checked: pages, Swagger (36 endpoints), 401 without a login, manifest, page not cached, the first-start data in the database
   - [x] HTTPS on the site: SSL turned on by Seif (2026-12-08). Let's Encrypt certificate until 4 March 2027; HTTP redirects to HTTPS; the login cookie is Secure
-  - [ ] Walk through the live link on a phone (spec section 8). Seif logs in first as `leader@wassal.app` (password in `deploy/api-settings.json`) and changes the password
+  - [x] Live leader password set to Seif's choice (in the database, verified against the stored hash); no forced change
+  - [ ] Walk through the live link on a phone (spec section 8). Seif logs in as `leader@wassal.app`
   - [x] Visual Studio solution `Wassal.slnx`, and the folder renamed to `d:\wassal`
   - [x] SRS checked against the built code, PDF made again (13 pages)
 - [!] Confirm constraints — blocked on Seif: deadline, team size, deliverables
@@ -292,5 +305,5 @@ The table above is the console version. The web app keeps lectures 4 and 6, and 
 
 Walk through the live link on a phone. This waits on Seif:
 
-- Log in at https://wassal.tryasp.net/ as `leader@wassal.app`; the password is in `d:\wassal\deploy\api-settings.json`. The app asks for a new one.
+- Log in at https://wassal.tryasp.net/ as `leader@wassal.app`, with the password Seif chose, and try every page on a phone.
 - Confirm the deadline, team size and what must be handed in.
