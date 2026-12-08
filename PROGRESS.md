@@ -4,12 +4,26 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifty-fourth update): the rider's History shows his delivery fees (Seif)._
+_2026-12-08 (fifty-fifth update): #41 to #44 are live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #44, with `deploy\deploy.ps1`. Four changes went live:
+  - #41: button text in the middle of every button; the Accounts field says just "Email".
+  - #42: Reports day ranges with Rider and Area filters; Assign's areas open and close, without the hint line; table cells centred; no footer, the © line in the sidebar; the password hint and field errors in line with the labels.
+  - #43: the Orders table with one line per cell.
+  - #44: the Delivery fees box on the rider's History.
+- **Checked over HTTPS, without logging in:**
+  - The served app has the new Reports filters, the "No deliveries in these days" message, the Delivery fees box, the opening Assign areas and the centred cells; it has none of "Area and address", "No deliveries that day" or the old top-aligned cells.
+  - The API description shows Rider money taking `from`, `to` and `placeId`, and Daily sales taking `from`, `to`, `riderId` and `placeId`.
+  - Open orders still need a login (401), and `http://` still sends to `https://`.
+- **Everything merged into `main` is on the live site.**
+
+### Fifty-fourth update (2026-12-08): the rider's History shows his delivery fees
+
+_The rider's History shows his delivery fees (Seif)._
 
 - **Rider → History:** a fourth box beside Delivered, Cancelled and Collected: **Delivery fees**, the fee of every order he delivered, prepaid ones included. It is the same sum as his row in Reports → Rider money.
   - On a computer the four boxes sit on one line; on a phone, two by two.
 - **Checked:** `npm run check` passes 38 tests. In the browser, as a local test rider with two deliveries: the box shows 126 EGP, the same as his Rider money in Reports.
-- **Not live yet:** #41, #42, #43 and this update wait for Seif's "انشر".
 
 ### Fifty-third update (2026-12-08): the Orders table is lighter
 
@@ -706,7 +720,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Table cells centred in their row; password hint and field errors in line with the labels; no footer, the © line in the sidebar (Seif, 2026-12-08). Browser check on computer and phone sizes
     - [x] Orders table: one line per cell, details on hover (Seif, 2026-12-08). Browser check
     - [x] Rider's History: a Delivery fees box (Seif, 2026-12-08). Browser check as a test rider
-    - [!] These on the live site — waiting for Seif's "انشر"
+    - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
   - [x] Final review of the whole frontend: 1 important and 11 small findings, fixed and seen in the browser (see the update above); one left on purpose (the 574 kB download)
