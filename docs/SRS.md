@@ -128,8 +128,8 @@ An order is always in one of four states. The arrows show who moves it.
 
 ### FR6 — Handing orders out (leader)
 
-- The Assign page lists every order that is New or With rider, whatever day it was made, sorted by area.
-- The leader ticks up to 50 orders and picks one active rider. The same page moves orders from one rider to another.
+- The Assign page lists every order that is New or With rider, whatever day it was made, grouped by area. Each area opens to show its orders, and can be ticked whole.
+- The leader ticks up to 50 orders and picks one active rider. An order already with a rider stays with him and cannot be ticked.
 - It is all or nothing: if one of the ticked orders cannot be assigned, none is.
 
 ### FR7 — The rider's trip
@@ -158,8 +158,8 @@ Only the leader fixes mistakes:
 ### FR10 — Following the day (leader)
 
 - **Today:** four numbers (waiting, sent back, with riders, delivered today) and a table of the active riders with their orders in hand, delivered today and their delivery fees today (the rider's own money, not the order money).
-- **Rider money:** for any chosen day, each rider's deliveries and his delivery fees (the rider's own money, not the order money).
-- **Daily sales:** for a range of days (the last 30 by default, at most 366), the orders delivered each day and their value: price plus fee, prepaid orders included. Days with no sales show 0.
+- **Rider money:** for a range of days (today by default, at most 366), each rider's deliveries and his delivery fees (the rider's own money, not the order money). It can be narrowed to one area.
+- **Daily sales:** for a range of days (the last 30 by default, at most 366), the orders delivered each day and their value: price plus fee, prepaid orders included. Days with no sales show 0. It can be narrowed to one rider, one area, or both.
 - **Orders:** the orders made on a chosen day, filtered by state and by rider.
 - "A day" always means a day in Egypt's time, whatever the server's clock says.
 
@@ -205,7 +205,7 @@ The drawing is a diagram with north at the top: El Gouna in the north, Makadi in
 | Orders | The orders of a chosen day with filters, edit, delete, cancel and the fixes, and the **New order** form (FR4, FR9) |
 | Assign | Orders to hand out or move, with checkboxes, and the rider to give them to (FR6) |
 | Customers | Search, add, edit, delete (FR3) |
-| Reports | Rider money for a day, and daily sales for a range of days (FR10) |
+| Reports | Rider money and daily sales, each for a range of days, with rider and area filters (FR10) |
 | Map | The map, and the distance between two areas (FR12) |
 | Accounts | Add, disable, enable, set a new password (FR2) |
 
@@ -285,7 +285,7 @@ Every path starts with `/api/v1`. Answers are JSON. An error is `{status, title,
 | Orders | Leader | `GET /orders?date=&status=&riderId=`, `GET /orders/open`, `GET /orders/quote?placeId=`, `POST /orders`, `PUT /orders/{id}`, `DELETE /orders/{id}`, `POST /orders/assign`, `POST /orders/{id}/cancel`, `POST /orders/{id}/undeliver`, `PUT /orders/{id}/amount` |
 | Rider | Rider | `GET /my/trip`, `POST /my/trip` (start), `POST /my/orders/{id}/deliver`, `POST /my/orders/{id}/not-delivered`, `GET /my/history` |
 | Map | Both / leader | `GET /map` (both); `GET /map/route?from=&to=`, `GET /map/network` (leader) |
-| Reports | Leader | `GET /reports/today`, `GET /reports/riders?date=`, `GET /reports/daily-sales?from=&to=` |
+| Reports | Leader | `GET /reports/today`, `GET /reports/riders?from=&to=&placeId=`, `GET /reports/daily-sales?from=&to=&riderId=&placeId=` |
 
 Status codes: 400 wrong input, 401 not logged in, 403 not allowed, 404 not found, 409 not possible now (for example, the order is in the wrong state).
 

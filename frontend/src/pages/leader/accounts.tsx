@@ -201,7 +201,7 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
             {...form.getFieldProps("password")}
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
+        <p className="-mt-2 px-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
         <DialogButtons
           onClose={onClose}
           loading={add.isPending}
@@ -244,7 +244,7 @@ function NewPasswordDialog({ account, onClose }: { account: UserView; onClose: (
             {...form.getFieldProps("password")}
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
+        <p className="-mt-2 px-2 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
         <DialogButtons
           onClose={onClose}
           loading={reset.isPending}

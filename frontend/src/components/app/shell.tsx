@@ -113,6 +113,11 @@ function NavMenu({
         >
           <LogOut aria-hidden />
         </Button>
+        {!collapsed && (
+          <p className="mt-4 px-3 text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Wassal
+          </p>
+        )}
       </div>
     </div>
   );
@@ -279,11 +284,6 @@ export function Shell() {
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
           <Outlet />
         </main>
-        <footer className="mt-auto border-t border-border bg-card px-4 py-4 sm:px-6 lg:px-10">
-          <p className="mx-auto w-full max-w-7xl text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Wassal
-          </p>
-        </footer>
       </div>
       {user?.role === "Rider" && <RiderWatcher />}
       {user?.role === "Leader" && <LeaderWatcher />}

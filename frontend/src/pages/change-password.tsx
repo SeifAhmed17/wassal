@@ -69,7 +69,7 @@ export function ChangePasswordPage() {
             {...form.getFieldProps("newPassword")}
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-foreground">{NEW_PASSWORD_HINT}</p>
+        <p className="-mt-2 px-2 text-xs text-muted-foreground">{NEW_PASSWORD_HINT}</p>
         <Field form={form} name="confirmPassword" label="New password again">
           <PasswordInput
             id="confirmPassword"
