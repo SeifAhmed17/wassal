@@ -11,6 +11,10 @@ public static class SelfTest
         TestSeededMap();
         TestTripByHand();
         TestTripAgainstBruteForce();
+        TestFee();
+        TestOrderRules();
+        TestEgyptTime();
+        TestInput();
         Console.WriteLine("All checks passed.");
     }
 
@@ -18,6 +22,130 @@ public static class SelfTest
     {
         if (!ok) throw new Exception("FAILED: " + what);
         Console.WriteLine("ok  " + what);
+    }
+
+    /// <summary>True when the action throws an AppError with this status code.</summary>
+    private static bool Fails(Action action, int status)
+    {
+        try { action(); return false; }
+        catch (AppError error) { return error.Status == status; }
+    }
+
+    /// <summary>True when the action runs without throwing.</summary>
+    private static bool Passes(Action action)
+    {
+        try { action(); return true; }
+        catch (AppError) { return false; }
+    }
+
+    private static void TestFee()
+    {
+        var city = new CityMap(MapData.BuildGraph(), baseFee: 15, feePerKm: 2);
+        Check(city.Quote(13) == (41, 97), "fee to Makadi: 41 km, 15 + 2 x 41 = 97 EGP");
+        Check(city.Quote(MapData.Shop) == (0, 15), "fee in the shop's own area: 0 km, 15 EGP");
+        Check(Fails(() => city.Quote(15), 400) && Fails(() => city.Quote(-1), 400), "an unknown area is refused with 400");
+    }
+
+    private static void TestOrderRules()
+    {
+        var now = new DateTime(2026, 12, 7, 10, 0, 0, DateTimeKind.Utc);
+        Guid rider = Guid.NewGuid();
+        var order = new Order { Id = 1, Price = 100, DeliveryFee = 20 };
+
+        Check(order.Status == OrderStatus.New && order.Total == 120, "a new order is New, total = price + fee");
+        Check(Fails(() => order.Deliver(120, now), 409), "a New order cannot be delivered");
+        Check(Fails(() => order.SendBack("Not home"), 409), "a New order cannot be sent back");
+
+        Check(Passes(order.CheckDeletable) && Passes(() => order.Edit(order.PlaceId, 0, "Street 1", "Edited", 100, 20, false)),
+            "a New order may be edited and deleted");
+        Check(Fails(order.Undeliver, 409) && Fails(() => order.FixAmount(1), 409), "a New order has no delivery to undo or fix");
+
+        order.Assign(rider);
+        Check(order.Status == OrderStatus.WithRider && order.RiderId == rider, "assigning gives the order to the rider");
+        Check(Passes(order.CheckDeletable) && Fails(order.Undeliver, 409), "a WithRider order may be deleted, but has no delivery to undo");
+        Guid rider2 = Guid.NewGuid();
+        order.Assign(rider2);
+        Check(order.RiderId == rider2, "a WithRider order may be given to another rider");
+        order.Assign(rider);
+
+        order.TripId = 5;
+        order.TripStop = 2;
+        order.SendBack("Customer not home");
+        Check(order.Status == OrderStatus.New && order.RiderId == null && order.TripId == null && order.TripStop == null
+              && order.NotDeliveredReason == "Customer not home",
+            "sending back frees the order from the rider and the trip and keeps the reason");
+
+        order.Assign(rider);
+        Check(order.NotDeliveredReason == null, "assigning again clears the reason");
+
+        order.TripId = 7;
+        order.TripStop = 1;
+        order.Edit(order.PlaceId, 0, "Street 2", "Edited", 100, 20, false);
+        Check(order.TripId == 7 && order.Address == "Street 2", "editing in the same area keeps the order in its trip");
+        order.Edit(13, 41, "Villa 9", "Edited", 100, 20, false);
+        Check(order.TripId == null && order.PlaceId == 13 && order.DistanceKm == 41, "a new area takes the order out of its trip");
+
+        order.Deliver(120, now);
+        Check(order.Status == OrderStatus.Delivered && order.CollectedAmount == 120 && order.DeliveredAt == now,
+            "delivering keeps the amount and the time");
+        Check(Fails(() => order.Deliver(1, now), 409) && Fails(() => order.SendBack("x"), 409),
+            "a delivered order cannot be delivered or sent back");
+        Check(Fails(() => order.Cancel(now), 409) && Fails(() => order.Assign(rider), 409)
+              && Fails(() => order.Edit(1, 3, "Street 1", "Edited", 10, 21, false), 409) && Fails(order.CheckDeletable, 409),
+            "a delivered order cannot be cancelled, assigned, edited or deleted");
+
+        order.FixAmount(110);
+        Check(order.CollectedAmount == 110, "the leader can fix the amount of a delivered order");
+        order.Undeliver();
+        Check(order.Status == OrderStatus.WithRider && order.CollectedAmount == null && order.DeliveredAt == null && order.RiderId == rider,
+            "undoing a delivery puts the order back with the same rider");
+        Check(Fails(() => order.FixAmount(50), 409), "only a delivered order has an amount to fix");
+
+        order.TripId = 9;
+        order.Cancel(now);
+        Check(order.Status == OrderStatus.Cancelled && order.CancelledAt == now && order.TripId == null,
+            "cancelling stamps the time and takes the order out of the trip");
+        Check(Fails(() => order.Edit(1, 3, "Street 1", "Edited", 10, 21, false), 409) && Fails(() => order.Assign(rider), 409),
+            "a cancelled order cannot be edited or assigned");
+        Check(Fails(() => order.Deliver(1, now), 409) && Fails(() => order.SendBack("x"), 409) && Fails(() => order.Cancel(now), 409)
+              && Fails(order.Undeliver, 409) && Fails(() => order.FixAmount(1), 409),
+            "a cancelled order cannot be delivered, sent back, cancelled again, undone or fixed");
+        Check(Passes(order.CheckDeletable), "a cancelled order may be deleted");
+
+        var prepaid = new Order { Id = 2, Price = 300, DeliveryFee = 30, Prepaid = true };
+        prepaid.Assign(rider);
+        prepaid.Deliver(330, now);
+        Check(prepaid.CollectedAmount == 0, "a prepaid order stores 0 collected, whatever the rider typed");
+        prepaid.FixAmount(50);
+        Check(prepaid.CollectedAmount == 0, "a prepaid order stays at 0 when the leader fixes the amount");
+    }
+
+    private static void TestEgyptTime()
+    {
+        // Egypt is UTC+2 in winter.
+        var lateEvening = new DateTime(2026, 12, 7, 21, 30, 0, DateTimeKind.Utc); // 23:30 in Cairo
+        Check(EgyptTime.DayOf(lateEvening) == new DateOnly(2026, 12, 7), "23:30 Cairo time counts for that day");
+        Check(EgyptTime.DayOf(lateEvening.AddHours(1)) == new DateOnly(2026, 12, 8), "00:30 Cairo time counts for the next day");
+
+        var (from, to) = EgyptTime.UtcRange(new DateOnly(2026, 12, 7));
+        Check(from == new DateTime(2026, 12, 6, 22, 0, 0) && to == new DateTime(2026, 12, 7, 22, 0, 0),
+            "7 December in Cairo runs from 22:00 UTC on the 6th to 22:00 UTC on the 7th");
+
+        // Summer time starts at midnight on the last Friday of April, so 00:00 does not exist that day.
+        var (springFrom, springTo) = EgyptTime.UtcRange(new DateOnly(2026, 4, 24));
+        Check(springTo > springFrom, "the day summer time starts still has a valid range");
+    }
+
+    private static void TestInput()
+    {
+        Check(Input.Phone("+20 100-123-4567") == "201001234567", "a phone loses spaces, dashes and the leading +");
+        Check(Fails(() => Input.Phone("123"), 400) && Fails(() => Input.Phone("010abc12345"), 400), "a short or non-digit phone is refused");
+        Check(Input.CleanPhone("abc") == "" && Input.CleanPhone("010 12") == "01012", "CleanPhone gives digits, or nothing");
+        Check(Input.Text("  Mona  ", "Name", 2, 60) == "Mona" && Fails(() => Input.Text(" M ", "Name", 2, 60), 400), "text is trimmed and its length checked");
+        Check(Fails(() => Input.Number(100_001, "Price", 0, 100_000), 400) && Input.Number(0, "Price", 0, 100_000) == 0, "numbers are checked against their range");
+        Check(Input.Email(" rider@wassal.test ") == "rider@wassal.test" && Fails(() => Input.Email("rider"), 400), "emails are checked");
+        Check(Input.Day(null, new DateOnly(2026, 1, 1)) == new DateOnly(2026, 1, 1) && Input.Day("2026-12-07", default) == new DateOnly(2026, 12, 7)
+              && Fails(() => Input.Day("7/12/2026", default), 400), "days are YYYY-MM-DD, or the default when missing");
     }
 
     private static void TestGraph()
