@@ -16,6 +16,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         order.HasOne(o => o.Customer).WithMany().HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);
         order.HasOne<Place>().WithMany().HasForeignKey(o => o.PlaceId).OnDelete(DeleteBehavior.Restrict);
         order.HasOne(o => o.Rider).WithMany().HasForeignKey(o => o.RiderId).OnDelete(DeleteBehavior.Restrict);
+        order.HasOne(o => o.SentBackBy).WithMany().HasForeignKey(o => o.SentBackById).OnDelete(DeleteBehavior.Restrict);
         order.HasOne<Trip>().WithMany().HasForeignKey(o => o.TripId).OnDelete(DeleteBehavior.Restrict);
         order.HasIndex(o => o.CreatedAt);
         order.HasIndex(o => o.DeliveredAt);

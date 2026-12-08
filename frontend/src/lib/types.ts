@@ -53,6 +53,7 @@ export type OrderView = {
   deliveredAt: string | null;
   cancelledAt: string | null;
   notDeliveredReason: string | null;
+  sentBackBy: { id: string; name: string } | null;
   tripStop: number | null;
 };
 

@@ -99,7 +99,7 @@ Expect ($r.Body.collectedAmount -eq 0) 'a prepaid order stores 0 collected, what
 Expect ((Call POST "/my/orders/$($atShop.id)/not-delivered" $r1.Token @{ reason = 'x' }).Status -eq 400) 'a one-letter reason is refused'
 Expect ((Call POST "/my/orders/$($atShop.id)/not-delivered" $r1.Token @{ reason = 'Customer not home' }).Status -eq 204) 'the rider sends one order back with a reason'
 $back = (Call GET '/orders/open' $leader).Body | Where-Object { $_.id -eq $atShop.id }
-Expect ($back.status -eq 'New' -and $back.notDeliveredReason -eq 'Customer not home' -and $null -eq $back.rider) 'the leader sees it waiting again, with the reason'
+Expect ($back.status -eq 'New' -and $back.notDeliveredReason -eq 'Customer not home' -and $null -eq $back.rider -and $back.sentBackBy.id -eq $r1.Id) 'the leader sees it waiting again, with the reason and who sent it back'
 Expect ($null -eq (Call GET '/my/trip' $r1.Token).Body.trip) 'with nothing left to deliver, the trip is over'
 
 # 6. Money
@@ -117,6 +117,11 @@ Expect ($r.Body.status -eq 'WithRider' -and $null -eq $r.Body.collectedAmount) '
 Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 197 }).Body.status -eq 'Delivered') 'the rider delivers it again'
 Expect ((Call DELETE "/orders/$($cash.id)" $leader).Status -eq 409) 'a delivered order cannot be deleted'
 Expect ((Call POST "/orders/$($atShop.id)/cancel" $leader).Body.status -eq 'Cancelled') 'the leader cancels the sent-back order'
+$gone = (Call POST '/orders' $leader @{ customerId = $customerId; placeId = 2; description = 'Changed my mind'; price = 20; prepaid = $false }).Body
+Expect ((Call POST '/orders/assign' $leader @{ orderIds = @($gone.id); riderId = $r1.Id }).Status -eq 204) 'one more order for rider 1'
+Expect ((Call POST "/orders/$($gone.id)/cancel" $leader).Body.status -eq 'Cancelled') 'the leader cancels it while rider 1 has it'
+$latest = @((Call GET '/my/history' $r1.Token).Body)[0]
+Expect ((@($latest.orders) | Where-Object { $_.id -eq $gone.id }).status -eq 'Cancelled' -and $latest.collected -eq 197) 'rider 1''s history shows it cancelled, and his money is unchanged'
 Expect ((Call DELETE "/customers/$customerId" $leader).Status -eq 409) 'a customer with orders cannot be deleted'
 
 # 8. Accounts

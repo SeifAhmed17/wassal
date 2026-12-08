@@ -324,6 +324,9 @@ namespace Wassal.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid?>("SentBackById")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("TripId")
                         .HasColumnType("int");
 
@@ -341,6 +344,8 @@ namespace Wassal.Data.Migrations
                     b.HasIndex("PlaceId");
 
                     b.HasIndex("RiderId");
+
+                    b.HasIndex("SentBackById");
 
                     b.HasIndex("TripId");
 
@@ -517,6 +522,11 @@ namespace Wassal.Data.Migrations
                         .HasForeignKey("RiderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Wassal.Models.AppUser", "SentBackBy")
+                        .WithMany()
+                        .HasForeignKey("SentBackById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Wassal.Models.Trip", null)
                         .WithMany()
                         .HasForeignKey("TripId")
@@ -525,6 +535,8 @@ namespace Wassal.Data.Migrations
                     b.Navigation("Customer");
 
                     b.Navigation("Rider");
+
+                    b.Navigation("SentBackBy");
                 });
 
             modelBuilder.Entity("Wassal.Models.RefreshToken", b =>

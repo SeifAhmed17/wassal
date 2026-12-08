@@ -68,18 +68,21 @@ public class MyController(AppDbContext db, CityMap city) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Everything he delivered, by Cairo day, newest first.</summary>
+    /// <summary>
+    /// Everything he delivered, and his orders the leader cancelled (so he knows they are off),
+    /// by Cairo day, newest first.
+    /// </summary>
     [HttpGet("history")]
     public async Task<List<HistoryDay>> History()
     {
         Guid me = User.Id();
-        // ponytail: returns every delivery; fine for a few thousand per rider, page it by month if it grows.
-        List<Order> delivered = await OrderView.Query(db)
-            .Where(o => o.RiderId == me && o.DeliveredAt != null)
-            .OrderByDescending(o => o.DeliveredAt)
+        // ponytail: returns every order; fine for a few thousand per rider, page it by month if it grows.
+        List<Order> done = await OrderView.Query(db)
+            .Where(o => o.RiderId == me && (o.DeliveredAt != null || o.CancelledAt != null))
+            .OrderByDescending(o => o.DeliveredAt ?? o.CancelledAt)
             .ToListAsync();
-        return delivered
-            .GroupBy(o => EgyptTime.DayOf(o.DeliveredAt!.Value))
+        return done
+            .GroupBy(o => EgyptTime.DayOf((o.DeliveredAt ?? o.CancelledAt)!.Value))
             .Select(day => new HistoryDay(day.Key, day.Select(o => OrderView.From(o, city)).ToList(), day.Sum(o => o.CollectedAmount ?? 0)))
             .ToList();
     }

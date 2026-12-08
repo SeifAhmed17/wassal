@@ -22,6 +22,8 @@ public class Order
     public int? TripStop { get; set; }
     public int? CollectedAmount { get; set; }
     public string? NotDeliveredReason { get; set; }
+    public Guid? SentBackById { get; set; }
+    public AppUser? SentBackBy { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? DeliveredAt { get; set; }
     public DateTime? CancelledAt { get; set; }
@@ -42,6 +44,7 @@ public class Order
         Require(IsOpen, "assigned");
         RiderId = riderId;
         NotDeliveredReason = null;
+        SentBackById = null;
         LeaveTrip();
     }
 
@@ -62,6 +65,7 @@ public class Order
     public void SendBack(string reason)
     {
         Require(Status == OrderStatus.WithRider, "sent back");
+        SentBackById = RiderId; // the leader sees who sent it back
         RiderId = null;
         NotDeliveredReason = reason;
         LeaveTrip();

@@ -21,6 +21,7 @@ const order = (id: number, status: OrderView["status"]): OrderView => ({
   deliveredAt: null,
   cancelledAt: null,
   notDeliveredReason: null,
+  sentBackBy: null,
   tripStop: null,
 });
 

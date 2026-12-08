@@ -31,7 +31,7 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 | Prepaid | An order paid in advance (by InstaPay, for example). The rider collects nothing |
 | Trip | The rider's round from the shop through his stops and back, fixed when he presses "Start trip" |
 | Stop | One area in a trip. Several orders to the same area make one stop |
-| Sent back | An order the rider could not deliver. He writes a reason, and it returns to the leader |
+| Sent back | An order the rider could not deliver. He writes a reason, and it returns to the leader with his name |
 
 ## 2. Overall description
 
@@ -39,7 +39,7 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 
 | User | Device | What Wassal does for them |
 |---|---|---|
-| Rider | Phone | Shows his orders and a good order to deliver them in, one stop at a time, with the customer's address, a call button and a Google Maps button. He marks each order "Delivered" with the money collected, or "Not delivered" with a reason. He sees everything he has ever delivered |
+| Rider | Phone | Shows his orders and a good order to deliver them in, one stop at a time, with the customer's address, a call button and a Google Maps button. He marks each order "Delivered" with the money collected, or "Not delivered" with a reason. He sees everything he has ever delivered, and his orders the leader cancelled |
 | Leader | Computer, and it works on a phone too | Takes orders and sees the delivery fee straight away, hands orders out to riders, and follows the day: what is waiting, what is out, what came back, and how much each rider collected. Creates and manages the accounts |
 
 There is no sign-up and no app for customers: customers order by phone, and the leader creates every account.
@@ -116,7 +116,7 @@ An order is always in one of four states. The arrows show who moves it.
 
 | State | Meaning |
 |---|---|
-| New | Waiting for a rider. If a rider sent it back, his reason is shown |
+| New | Waiting for a rider. If a rider sent it back, his name and his reason are shown |
 | With rider | Handed to a rider and not delivered yet |
 | Delivered | Delivered, with the amount collected |
 | Cancelled | Cancelled by the leader |
@@ -144,7 +144,7 @@ An order is always in one of four states. The arrows show who moves it.
 ### FR8 — Delivering (rider)
 
 - **Delivered** opens a small window with the order's total already filled in. The rider can change the amount, then confirms. For a prepaid order the window says "Prepaid: collect nothing", and Wassal stores 0 whatever is typed.
-- **Not delivered** opens a window where the reason must be written. The order goes back to the leader as New, with the reason shown.
+- **Not delivered** opens a window where the reason must be written. The order goes back to the leader as New, with the rider's name and the reason shown.
 - A rider can only see and change his own orders. Another rider's order answers "not found".
 
 ### FR9 — The leader's fixes
@@ -165,7 +165,7 @@ Only the leader fixes mistakes:
 
 ### FR11 — The rider's history
 
-Every order the rider has delivered, grouped by day, newest first, with the money he collected each day.
+Every order the rider has delivered, and every order of his that the leader cancelled, grouped by day, newest first, with the money he collected each day. A cancelled order is marked Cancelled, so he knows it is off.
 
 ### FR12 — The map (leader)
 
@@ -194,7 +194,7 @@ The drawing is a diagram with north at the top: El Gouna in the north, Makadi in
 | Page | What is on it |
 |---|---|
 | Trip (first page) | The next stop, the other stops, and the map with the trip (FR7); with no trip, his orders and "Start trip" |
-| History | Every delivery, by day, with each day's total (FR11) |
+| History | Every delivery, and his orders the leader cancelled, by day, with each day's total (FR11) |
 | Account | Name and email, change password, log out |
 
 **Leader** (made for a computer, with a sidebar; usable on a phone)
@@ -263,14 +263,14 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 | `Places` | The 15 areas. The id (0 to 14) is the graph's matrix index, and 0 is the shop |
 | `Roads` | The 22 roads: two place ids and the km |
 | `Customers` | Name, mobile (unique), area and address |
-| `Orders` | Customer, area, address, description, price, distance, fee, prepaid, rider, trip and stop number, amount collected, reason sent back, and the times it was made, delivered and cancelled |
+| `Orders` | Customer, area, address, description, price, distance, fee, prepaid, rider, trip and stop number, amount collected, who sent it back and why, and the times it was made, delivered and cancelled |
 | `Trips` | One row each time a rider presses "Start trip": the rider and the time |
 | `RefreshTokens` | One row per logged-in device: a hash of its token and when it runs out |
 | `AspNet…` | Accounts and roles, made by ASP.NET Core Identity |
 
 - Times are stored in UTC and shown in Egypt's time.
 - Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state, and a move that no longer fits (delivering a cancelled order, undoing a delivery twice) is refused with 409. Assigning an order that is already with a rider moves it, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant.
-- One EF Core migration, `InitialCreate`, makes the tables. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
+- Two EF Core migrations: `InitialCreate` makes the tables, and `SentBackBy` adds who sent an order back. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
 - One SQL Server database on MonsterASP is shared by the live site and every teammate, so whatever a teammate adds while trying the app shows on the live site at once. Until that database exists, development uses a local one.
 
 ## 7. API
