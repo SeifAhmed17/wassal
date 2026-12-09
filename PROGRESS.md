@@ -4,7 +4,27 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (seventy-second update): the app no longer adds sample customers; wiping the live data waits on two answers from Seif._
+_2026-12-09 (seventy-third update): #61 and #62 are live, and the live data is wiped except the leader and the riders (Seif)._
+
+- **Seif's answers:**
+  - Hama Hany is Mohammed Hany.
+  - Publish first, then wipe.
+- **Deployed:** `main` at the merge of #62, with `deploy\deploy.ps1`. That is the second cleanup, the new `Graph.cs`, and the seeder without sample customers.
+- **Checked over HTTPS, without logging in:**
+  - The site serves the same CSS file as the local build.
+  - The API description has 28 paths, and `/api/v1/auth/me` answers 404.
+  - Open orders need a login (401), and a wrong login is refused (401).
+  - `http://` still sends to `https://`, and the shorter manifest is served.
+- **Live data wiped, in one transaction:**
+  - Deleted: 14 customers, 21 orders, 21 trips, and the rider accounts Mohamed Ali and Walkthrough Rider (with their 3 login sessions).
+  - Kept: the map (15 areas, 21 roads), Shop Leader, Marwan Saber, and Hama Hany, renamed Mohammed Hany (same email and password).
+  - Order, trip and customer numbers start again from 1.
+- **Backup of what was deleted:** `D:\wassal-backups\live-data-2026-12-09.json`, outside the repository, never committed. It holds customer names, phone numbers and addresses, but no passwords.
+- **Left for Seif:** create the "Seif Ahmed" rider from the Accounts page, so that he chooses its email and password.
+
+### Seventy-second update (2026-12-09): the app no longer adds sample customers
+
+_The app no longer adds sample customers; wiping the live data waited on two answers from Seif (answered in the seventy-third update)._
 
 - **Why:** Seif: "امسح كل الseed data ما عدا حساب الليدر و 3 حسابات drivers: Seif Ahmed, Mohammed Hany, Marwan Saber".
 - **Code:** `DbSeeder` no longer adds the 7 sample customers and their orders. It still adds the roles, the map (15 areas, 21 roads) and the first leader. The SRS says so.
@@ -995,9 +1015,10 @@ The table above is the console version. The web app keeps lecture 4 without Krus
     - [x] Kruskal's removal on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] Second line-by-line cleanup (Seif, 2026-12-09); `GET /auth/me` and `expiresAt` removed (Seif). API check, tests, build and a browser walk-through as leader and rider, locally
     - [x] `Graph.cs` in the style of Seif's CP notebook: adjacency list, Dijkstra and Prim with a priority queue (Seif, 2026-12-09). Same distances and tree weights as before on the city and 300 random graphs; API check passes locally
-    - [ ] The second cleanup and the new `Graph.cs` on the live site: waits for Seif's "انشر"
+    - [x] The second cleanup and the new `Graph.cs` on the live site (deployed 2026-12-09, at Seif's "انشر وامسح"). Checked over HTTPS without logging in
     - [x] The app adds no sample customers or orders on a new database (Seif, 2026-12-09). Checked on a new empty local database
-    - [!] The live data wiped, except the leader and three riders: blocked on Seif (which riders stay, a yes to delete, and "انشر" first)
+    - [x] The live data wiped, except Shop Leader, Marwan Saber and Mohammed Hany (Seif, 2026-12-09). Counted in the live database afterwards; backup in `D:\wassal-backups`
+    - [ ] The "Seif Ahmed" rider account: Seif creates it from the Accounts page
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
@@ -1056,7 +1077,7 @@ The table above is the console version. The web app keeps lecture 4 without Krus
 
 ## Next step
 
-Put the second cleanup and the new `Graph.cs` live: this waits on Seif's "انشر".
+Create the "Seif Ahmed" rider account from the Accounts page on the live site. This waits on Seif.
 
 Walk through the redesigned live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 
