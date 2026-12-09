@@ -4,13 +4,21 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-third update): the login picture shows a delivery rider (Seif)._
+_2026-12-09 (sixty-fourth update): #53 is live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #53, with `deploy\deploy.ps1`: the login picture of a delivery rider.
+- **Checked over HTTPS, without logging in:** the served app has the new picture and not the drone view; the picture itself loads (200); open orders still need a login (401), and `http://` still sends to `https://`.
+- **Everything merged into `main` is on the live site.**
+
+### Sixty-third update (2026-12-09): the login picture shows a delivery rider
+
+_The login picture shows a delivery rider (Seif)._
 
 - **Why:** Seif wanted the picture on the login page to be about what Wassal does. It was a drone view of Hurghada.
 - **Now:** a delivery rider on a red scooter with a delivery box (Rowan Freeman on Unsplash; the Unsplash License needs no credit). It is on every page that uses the same card: log in, request access, first password, and "Can't reach Wassal".
 - **On a phone:** the picture is a short strip, so the small tagline under the headline is hidden there; otherwise it covered the rider. Laptops still show it.
 - **Checked:** the local login page on a laptop and a phone; `npm run check` passes 32 tests.
-- **Not live yet:** waits for Seif's "انشر".
+- **Not live yet:** waits for Seif's "انشر" (live in the sixty-fourth update).
 
 ### Sixty-second update (2026-12-09): #49 to #51 are live
 
@@ -834,7 +842,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Table header and hovered row in different colours: a solid green header, a bright mint hover (teal at 50%) unlike the pale area rows (Seif, 2026-12-09). Browser check on the local Customers, Orders and Assign pages
     - [x] The table colours on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] The login picture shows a delivery rider (Seif, 2026-12-09). Browser check, laptop and phone
-    - [!] The login picture on the live site — waiting for Seif's "انشر"
+    - [x] The login picture on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
