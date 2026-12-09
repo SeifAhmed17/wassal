@@ -147,9 +147,11 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
                 <p className={cn("font-medium", stop.done && "text-muted-foreground line-through")}>
                   {stop.placeName}
                 </p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {stop.orders.map((order) => order.customer.name).join(", ")}
-                </p>
+                {stop.orders.map((order) => (
+                  <p key={order.id} className="truncate text-sm text-muted-foreground">
+                    {order.customer.name} · {order.address}
+                  </p>
+                ))}
               </div>
             </div>
           ))}
@@ -249,6 +251,7 @@ function OrderList({ orders }: { orders: OrderView[] }) {
               {order.customer.name}{" "}
               <span className="text-muted-foreground">· {order.placeName}</span>
             </p>
+            <p className="text-sm">{order.address}</p>
             <p className="truncate text-sm text-muted-foreground">{order.description}</p>
           </div>
           <p className="shrink-0 text-sm font-semibold tnum">

@@ -107,7 +107,9 @@ export function HistoryPage() {
                         </Td>
                         <Td>
                           <p className="font-medium">{order.customer.name}</p>
-                          <p className="text-xs text-muted-foreground">{order.placeName}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {order.address}, {order.placeName}
+                          </p>
                         </Td>
                         <Td className="max-w-[18rem]">{order.description}</Td>
                         <Td>
