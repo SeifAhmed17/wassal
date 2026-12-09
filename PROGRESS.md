@@ -4,7 +4,22 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (seventy-third update): #61 and #62 are live, and the live data is wiped except the leader and the riders (Seif)._
+_2026-12-09 (seventy-fourth update): the 7 sample customers are back, on the live site too (Seif)._
+
+- **Why:** Seif: "رجع الseed data". Asked which, he chose the 7 sample customers, not the deleted data from the backup.
+- **Code (#64):** the seeder adds the 7 sample customers with one order each again, which undoes the seeder part of #62. The SRS says so again.
+- **Checked on a new empty local database:** 7 customers, 7 orders (#1 Ahmed Hassan, #2 Mona Ali, ...), 15 areas, 21 roads and 1 account. That database was then dropped.
+- **Deployed:** `main` at the merge of #64, with `deploy\deploy.ps1`. Seif's choice said to publish.
+- **The live database afterwards (read only):**
+  - 7 customers and orders #1 to #7, all new and waiting for a rider.
+  - 0 trips, 15 areas and 21 roads.
+  - The same 3 accounts: Shop Leader, Marwan Saber and Mohammed Hany.
+  - The home page answers 200, and open orders need a login (401).
+- **Still for Seif:** create the "Seif Ahmed" rider from the Accounts page.
+
+### Seventy-third update (2026-12-09): #61 and #62 are live, and the live data is wiped
+
+_#61 and #62 are live, and the live data is wiped except the leader and the riders (Seif)._
 
 - **Seif's answers:**
   - Hama Hany is Mohammed Hany.
@@ -1016,7 +1031,8 @@ The table above is the console version. The web app keeps lecture 4 without Krus
     - [x] Second line-by-line cleanup (Seif, 2026-12-09); `GET /auth/me` and `expiresAt` removed (Seif). API check, tests, build and a browser walk-through as leader and rider, locally
     - [x] `Graph.cs` in the style of Seif's CP notebook: adjacency list, Dijkstra and Prim with a priority queue (Seif, 2026-12-09). Same distances and tree weights as before on the city and 300 random graphs; API check passes locally
     - [x] The second cleanup and the new `Graph.cs` on the live site (deployed 2026-12-09, at Seif's "انشر وامسح"). Checked over HTTPS without logging in
-    - [x] The app adds no sample customers or orders on a new database (Seif, 2026-12-09). Checked on a new empty local database
+    - [x] Sample customers removed from the seeder (#62), then brought back at Seif's word (#64, 2026-12-09). Checked on a new empty local database: 7 customers, 7 orders
+    - [x] The 7 sample customers on the live site, orders #1 to #7 (deployed 2026-12-09). Counted in the live database
     - [x] The live data wiped, except Shop Leader, Marwan Saber and Mohammed Hany (Seif, 2026-12-09). Counted in the live database afterwards; backup in `D:\wassal-backups`
     - [ ] The "Seif Ahmed" rider account: Seif creates it from the Accounts page
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
