@@ -2,7 +2,6 @@ import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api, onSessionEnded, setAccessToken } from "./api";
 
-/** A fake server answer: below 400 it resolves, otherwise it rejects like axios does. */
 function reply(config: InternalAxiosRequestConfig, status: number, data: unknown = {}) {
   const response: AxiosResponse = { data, status, statusText: "", headers: {}, config };
   if (status < 400) return Promise.resolve(response);

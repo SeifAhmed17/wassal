@@ -8,7 +8,6 @@
     <UserSecretsId>wassal-3f6c1e2a-8d4b-4c7e-9a51-2b7d0e6f9c13</UserSecretsId>
   </PropertyGroup>
 
-  <!-- The project's own folders, usable in every file without a using line -->
   <ItemGroup>
     <Using Include="Wassal.Algorithms" />
     <Using Include="Wassal.Common" />
@@ -27,10 +26,6 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.12">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>

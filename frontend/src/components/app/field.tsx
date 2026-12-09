@@ -1,57 +1,47 @@
 import type { FormikErrors, FormikTouched } from "formik";
 import type { ReactNode } from "react";
-import { FiArrowLeft as ArrowLeft } from "react-icons/fi";
-import { FieldError, SubmitButton } from "@/components/app/common";
+import { FiAlertCircle as AlertCircle, FiArrowLeft as ArrowLeft } from "react-icons/fi";
+import { SubmitButton } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/input";
 import type { Place } from "@/lib/types";
 
-/** HHMS's Input look, for native selects. */
 export const selectClass =
   "h-11 w-full rounded-xl border border-border-strong bg-card px-4 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10";
 
-type FormLike<T> = {
-  values: T;
-  touched: FormikTouched<T>;
-  errors: FormikErrors<T>;
-};
-
-/** A label, the input given as children (its id must be `name`), and the error once touched. */
 export function Field<T>({
   form,
   name,
   label,
   children,
 }: {
-  form: FormLike<T>;
+  form: { touched: FormikTouched<T>; errors: FormikErrors<T> };
   name: keyof T & string;
   label: string;
   children: ReactNode;
 }) {
-  const error = form.touched[name] ? form.errors[name] : undefined;
+  const error = form.touched[name] && form.errors[name];
   return (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
       {children}
-      <FieldError messages={typeof error === "string" ? [error] : undefined} />
+      {typeof error === "string" && (
+        <p className="mt-1 flex items-start gap-1 px-2 text-sm text-destructive" role="alert">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-/** The areas as <option>s, in id order, so the shop comes first. */
-export function PlaceOptions({ places }: { places: Place[] }) {
-  return (
-    <>
-      {places.map((place) => (
-        <option key={place.id} value={place.id}>
-          {place.name}
-        </option>
-      ))}
-    </>
-  );
-}
+export const PlaceOptions = ({ places }: { places: Place[] }) =>
+  places.map((place) => (
+    <option key={place.id} value={place.id}>
+      {place.name}
+    </option>
+  ));
 
-/** "Back" and the submit button at the bottom of a dialog's form. */
 export function DialogButtons({
   onClose,
   loading,

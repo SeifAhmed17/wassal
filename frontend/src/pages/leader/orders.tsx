@@ -7,17 +7,21 @@ import {
   FiTrash2 as Trash2,
   FiX as X,
 } from "react-icons/fi";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
-import { ConfirmDialog, EmptyState, PageHeader, Panel } from "@/components/app/common";
+import {
+  ConfirmDialog,
+  EmptyState,
+  Loading,
+  PageHeader,
+  Panel,
+  StatusBadge,
+} from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
 import { selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
-import { StatusBadge } from "@/components/app/status-badge";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input, Label } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { cairoYmd, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
@@ -34,24 +38,30 @@ type Dialog =
   | { kind: "confirm"; action: Action; order: OrderView }
   | null;
 
-const CONFIRM: Record<Action, { title: string; text: string; label: string; done: string }> = {
+const CONFIRM: Record<
+  Action,
+  { title: string; text: string; label: string; done: string; icon: ReactNode }
+> = {
   cancel: {
     title: "Cancel this order?",
     text: "It stays on the list as cancelled and leaves the rider's trip.",
     label: "Cancel order",
     done: "Order cancelled.",
+    icon: <X aria-hidden />,
   },
   delete: {
     title: "Delete this order?",
     text: "It is removed for good. Cancel it instead to keep a record.",
     label: "Delete order",
     done: "Order deleted.",
+    icon: <Trash2 aria-hidden />,
   },
   undeliver: {
     title: "Undo “delivered”?",
     text: "For a mistake: the order goes back to the same rider, not delivered yet, and its collected amount is cleared.",
     label: "Undo delivered",
     done: "The order is with the rider again.",
+    icon: <RotateCcw aria-hidden />,
   },
 };
 
@@ -158,7 +168,6 @@ export function OrdersPage() {
       <Panel>
         <Loading query={orders}>
           {(day) => {
-            // The day's orders are few, so the customer search filters them here.
             const list = day.filter((order) => customerMatches(order.customer, customer));
             return list.length === 0 ? (
               <EmptyState
@@ -183,7 +192,6 @@ export function OrdersPage() {
                 {list.map((order) => (
                   <tr key={order.id}>
                     <Td className="tnum">{fmtTime(order.createdAt)}</Td>
-                    {/* One line per cell; the rest shows on hover. */}
                     <Td className="whitespace-nowrap font-medium" title={order.customer.phone}>
                       {order.customer.name}
                     </Td>
@@ -224,35 +232,19 @@ export function OrdersPage() {
       {dialog?.kind === "amount" && <FixAmountDialog order={dialog.order} onClose={close} />}
       {dialog?.kind === "confirm" && (
         <ConfirmDialog
-          open
-          onOpenChange={close}
+          onClose={close}
           title={CONFIRM[dialog.action].title}
           description={CONFIRM[dialog.action].text}
           confirmLabel={CONFIRM[dialog.action].label}
-          confirmIcon={
-            dialog.action === "delete" ? (
-              <Trash2 aria-hidden />
-            ) : dialog.action === "cancel" ? (
-              <X aria-hidden />
-            ) : (
-              <RotateCcw aria-hidden />
-            )
-          }
+          confirmIcon={CONFIRM[dialog.action].icon}
           destructive={dialog.action !== "undeliver"}
-          onConfirm={() =>
-            // A refusal is already shown as a toast by the mutation cache; the window just closes.
-            act.mutateAsync({ action: dialog.action, order: dialog.order }).then(
-              () => undefined,
-              () => undefined,
-            )
-          }
+          onConfirm={() => act.mutateAsync(dialog)}
         />
       )}
     </>
   );
 }
 
-/** Why an order came back, or what was collected: shown on hover over its status. */
 function statusNote(order: OrderView) {
   if (order.status === "New" && order.notDeliveredReason)
     return `${order.sentBackBy ? `${order.sentBackBy.name}: ` : ""}“${order.notDeliveredReason}”`;

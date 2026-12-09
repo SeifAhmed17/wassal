@@ -13,7 +13,6 @@ const monthFormat = new Intl.DateTimeFormat("en-GB", {
   month: "long",
   year: "numeric",
 });
-// "09 Nov 2026": short enough for two fields side by side on a phone.
 const fieldFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   day: "2-digit",
@@ -21,12 +20,12 @@ const fieldFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 const WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const PANEL_WIDTH = 288; // w-72
+const PANEL_WIDTH = 288;
 const ymd = (date: Date) => date.toISOString().slice(0, 10);
+const monthOf = (day: string) => new Date(`${day.slice(0, 7)}-01T00:00:00Z`);
 const navClass =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-primary-tint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-30";
 
-/** A YYYY-MM-DD day picked from the site's own calendar; only days from min to max can be chosen. */
 export function DatePicker({
   id,
   value,
@@ -42,11 +41,10 @@ export function DatePicker({
 }) {
   const [open, setOpen] = useState(false);
   const [alignEnd, setAlignEnd] = useState(false);
-  const [month, setMonth] = useState(() => new Date(`${value.slice(0, 7)}-01T00:00:00Z`));
+  const [month, setMonth] = useState(() => monthOf(value));
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  // Open: the chosen day takes the focus, and a click anywhere else closes the calendar.
   useEffect(() => {
     if (!open) return;
     box.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
@@ -59,8 +57,7 @@ export function DatePicker({
 
   const toggle = () => {
     if (!open) {
-      setMonth(new Date(`${value.slice(0, 7)}-01T00:00:00Z`));
-      // Near the right edge (the To field on a phone) the calendar opens leftwards.
+      setMonth(monthOf(value));
       const left = trigger.current?.getBoundingClientRect().left ?? 0;
       setAlignEnd(left + PANEL_WIDTH > window.innerWidth - 8);
     }
@@ -105,7 +102,6 @@ export function DatePicker({
           open && "border-primary ring-4 ring-primary/10",
         )}
       >
-        {/* The label names the button, so the day is read out as its description. */}
         <span id={`${id}-value`}>{fieldFormat.format(new Date(`${value}T00:00:00Z`))}</span>
         <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </button>

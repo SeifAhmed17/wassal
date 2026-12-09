@@ -1,5 +1,3 @@
-// The API's shapes (base /api/v1, camelCase, enums as strings, times as ISO UTC).
-
 export type Role = "Leader" | "Rider";
 
 export type Me = {
@@ -10,16 +8,13 @@ export type Me = {
   mustChangePassword: boolean;
 };
 
-/** What login, refresh and change-password return. The refresh token is the HttpOnly cookie. */
-export type TokenResponse = { accessToken: string; expiresAt: string; user: Me };
+export type TokenResponse = { accessToken: string; user: Me };
 
 export type UserView = { id: string; name: string; email: string; role: Role; active: boolean };
 
 export type Place = { id: number; name: string };
 export type Road = { from: number; to: number; km: number };
-
 export type MapView = { places: Place[]; roads: Road[] };
-
 export type RouteView = { places: number[]; distanceKm: number };
 
 export type CustomerView = {
@@ -54,24 +49,19 @@ export type OrderView = {
   cancelledAt: string | null;
   notDeliveredReason: string | null;
   sentBackBy: { id: string; name: string } | null;
-  tripStop: number | null;
 };
 
 export type Quote = { distanceKm: number; deliveryFee: number };
 
-export type TripStop = {
-  number: number;
-  placeId: number;
-  placeName: string;
-  done: boolean;
-  orders: OrderView[];
-};
-export type TripLeg = { from: number; to: number; places: number[]; km: number };
 export type Trip = {
-  id: number;
-  startedAt: string;
-  stops: TripStop[];
-  legs: TripLeg[];
+  stops: {
+    number: number;
+    placeId: number;
+    placeName: string;
+    done: boolean;
+    orders: OrderView[];
+  }[];
+  legs: { places: number[] }[];
   totalKm: number;
 };
 export type MyTrip = { trip: Trip | null; waiting: OrderView[] };

@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
   FiAlertCircle as AlertCircle,
   FiChevronLeft as ChevronLeft,
@@ -8,19 +9,15 @@ import {
   FiX as X,
 } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { errorMessage } from "@/lib/api";
+import type { OrderStatus, OrderView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
-
-const MOBILE_PAGE_SIZES = [5, 10, 15];
-const DESKTOP_PAGE_SIZES = [10, 25, 50, 100];
 
 export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl capitalize">{title}</h1>
-      </div>
+      <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl capitalize">{title}</h1>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
@@ -39,15 +36,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
   );
 }
 
-export function EmptyState({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description?: string | undefined;
-  action?: ReactNode | undefined;
-}) {
+export function EmptyState({ title, description }: { title: string; description?: string }) {
   return (
     <div data-empty className="flex flex-col items-center px-6 py-14 text-center">
       <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-tint text-primary">
@@ -57,7 +46,6 @@ export function EmptyState({
       {description && (
         <p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">{description}</p>
       )}
-      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -65,20 +53,47 @@ export function EmptyState({
 export function SkeletonRows({ rows = 5, className }: { rows?: number; className?: string }) {
   return (
     <div className={cn("space-y-2 p-4", className)} aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-10 w-full" />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="animate-pulse rounded-xl bg-disabled/30 h-10 w-full" />
       ))}
     </div>
   );
 }
 
-export function FieldError({ messages }: { messages?: string[] | undefined }) {
-  if (!messages?.length) return null;
+export function Loading<T>({
+  query,
+  children,
+}: {
+  query: UseQueryResult<T>;
+  children: (data: T) => ReactNode;
+}) {
+  if (query.data !== undefined) return children(query.data);
+  if (query.isError)
+    return <EmptyState title="Could not load this" description={errorMessage(query.error)} />;
+  return <SkeletonRows />;
+}
+
+const STATUS: Record<OrderStatus, [string, string]> = {
+  New: ["Waiting", "bg-primary-tint text-primary"],
+  WithRider: ["With rider", "bg-muted text-fg-secondary"],
+  Delivered: ["Delivered", "bg-success-tint text-success"],
+  Cancelled: ["Cancelled", "bg-destructive-tint text-destructive"],
+};
+
+export function StatusBadge({ order }: { order: OrderView }) {
+  const [label, look] =
+    order.status === "New" && order.notDeliveredReason !== null
+      ? ["Sent back", "bg-warning-tint text-warning"]
+      : STATUS[order.status];
   return (
-    <p className="mt-1 flex items-start gap-1 px-2 text-sm text-destructive" role="alert">
-      <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-      {messages.join(" ")}
-    </p>
+    <span
+      className={cn(
+        "inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        look,
+      )}
+    >
+      {label}
+    </span>
   );
 }
 
@@ -86,7 +101,7 @@ export function SubmitButton({
   loading,
   children,
   ...props
-}: React.ComponentProps<typeof Button> & { loading?: boolean }) {
+}: ComponentProps<typeof Button> & { loading?: boolean }) {
   return (
     <Button {...props} disabled={loading || props.disabled}>
       {loading && <Loader2 className="animate-spin" aria-hidden />}
@@ -94,6 +109,8 @@ export function SubmitButton({
     </Button>
   );
 }
+
+const MOBILE = "(max-width: 639px)";
 
 export function Pager({
   page,
@@ -108,25 +125,20 @@ export function Pager({
   onPage: (p: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
-  const [isMobile, setIsMobile] = useState(
-    () =>
-      typeof window !== "undefined" && (window.matchMedia?.("(max-width: 639px)").matches ?? false),
-  );
-  const pageSizes = isMobile ? MOBILE_PAGE_SIZES : DESKTOP_PAGE_SIZES;
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE).matches);
+  const pageSizes = isMobile ? [5, 10, 15] : [10, 25, 50, 100];
   const pages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   useEffect(() => {
-    const media = window.matchMedia?.("(max-width: 639px)");
-    if (!media) return;
+    const media = window.matchMedia(MOBILE);
     const update = () => setIsMobile(media.matches);
-    update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
-    if (!pageSizes.some((size) => size === pageSize)) onPageSizeChange(10);
-  }, [onPageSizeChange, pageSize, pageSizes]);
+    if (!pageSizes.includes(pageSize)) onPageSizeChange(10);
+  });
 
   if (totalCount === 0) return null;
   return (
@@ -182,8 +194,7 @@ export function Pager({
 }
 
 export function ConfirmDialog({
-  open,
-  onOpenChange,
+  onClose,
   title,
   description,
   confirmLabel,
@@ -191,79 +202,70 @@ export function ConfirmDialog({
   onConfirm,
   destructive = true,
 }: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  title: ReactNode;
-  description?: ReactNode;
+  onClose: () => void;
+  title: string;
+  description: string;
   confirmLabel: string;
   confirmIcon: ReactNode;
-  onConfirm: () => Promise<void> | void;
+  onConfirm: () => Promise<unknown>;
   destructive?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={title}>
-      {description && <p className="text-sm leading-6 text-muted-foreground">{description}</p>}
+    <Modal onClose={onClose} title={title}>
+      <p className="text-sm leading-6 text-muted-foreground">{description}</p>
       <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" autoFocus onClick={() => onOpenChange(false)}>
+        <Button variant="outline" autoFocus onClick={onClose}>
           <X aria-hidden />
           Keep it
         </Button>
-        <Button
+        <SubmitButton
           variant={destructive ? "destructive" : "default"}
-          disabled={busy}
+          loading={busy}
           animatedLabel={confirmLabel}
           onClick={async () => {
             setBusy(true);
-            try {
-              await onConfirm();
-              onOpenChange(false);
-            } finally {
-              setBusy(false);
-            }
+            await onConfirm().catch(() => undefined);
+            setBusy(false);
+            onClose();
           }}
         >
-          {busy && <Loader2 className="animate-spin" aria-hidden />}
           {confirmIcon}
-        </Button>
+        </SubmitButton>
       </div>
     </Modal>
   );
 }
+
+const TONES: Record<"info" | "warning" | "danger", [string, string]> = {
+  info: ["border-info-border bg-primary-tint", "text-primary"],
+  warning: ["border-warning-border bg-warning-tint", "text-warning"],
+  danger: ["border-destructive-border bg-destructive-tint", "text-destructive"],
+};
 
 export function InlineAlert({
   tone = "info",
   title,
   children,
 }: {
-  tone?: "info" | "warning" | "danger";
-  title?: string;
+  tone?: keyof typeof TONES;
+  title: string;
   children?: ReactNode;
 }) {
-  const cls = {
-    info: "border-info-border bg-primary-tint text-foreground",
-    warning: "border-warning-border bg-warning-tint text-foreground",
-    danger: "border-destructive-border bg-destructive-tint text-foreground",
-  }[tone];
+  const [look, iconLook] = TONES[tone];
   return (
     <div
-      className={cn("flex gap-3 rounded-2xl border p-4 text-sm leading-6 shadow-sm", cls)}
+      className={cn(
+        "flex gap-3 rounded-2xl border p-4 text-sm leading-6 shadow-sm",
+        look,
+        "text-foreground",
+      )}
       role={tone === "danger" ? "alert" : "status"}
     >
-      <AlertCircle
-        className={cn(
-          "mt-0.5 size-4 shrink-0",
-          tone === "danger"
-            ? "text-destructive"
-            : tone === "warning"
-              ? "text-warning"
-              : "text-primary",
-        )}
-        aria-hidden
-      />
+      <AlertCircle className={cn("mt-0.5 size-4 shrink-0", iconLook)} aria-hidden />
       <div>
-        {title && <p className="font-medium">{title}</p>}
-        {children && <div className={cn(title && "mt-0.5", "text-fg-secondary")}>{children}</div>}
+        <p className="font-medium">{title}</p>
+        {children && <div className="mt-0.5 text-fg-secondary">{children}</div>}
       </div>
     </div>
   );

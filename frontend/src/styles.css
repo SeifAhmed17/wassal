@@ -1,140 +1,76 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
-/*
- * Design system definition.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root block defines the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-primary-hover: var(--primary-hover);
   --color-primary-tint: var(--primary-tint);
-  --color-teal: var(--teal);
-  --color-teal-tint: var(--teal-tint);
-  --color-fg-secondary: var(--fg-secondary);
-  --color-disabled: var(--disabled);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-tint: var(--destructive-tint);
   --color-destructive-border: var(--destructive-border);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-teal: var(--teal);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-disabled: var(--disabled);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
-  --color-success-border: var(--success-border);
   --color-warning: var(--warning);
   --color-warning-tint: var(--warning-tint);
   --color-warning-border: var(--warning-border);
   --color-info-border: var(--info-border);
-  --color-border-strong: var(--border-strong);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 }
 
 :root {
-  /* Light only, including native browser controls on dark-mode devices. */
   color-scheme: light;
   accent-color: var(--primary);
   --radius: 0.75rem;
   --font-sans:
     Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Source Code Pro", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --background: oklch(0.981 0.007 160.1);
   --foreground: oklch(0.308 0.057 169.4);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.308 0.057 169.4);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.308 0.057 169.4);
   --primary: oklch(0.508 0.105 165.6);
   --primary-hover: oklch(0.441 0.089 166.9);
   --primary-tint: oklch(0.965 0.017 162.8);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(1 0 0);
-  --secondary-foreground: oklch(0.308 0.057 169.4);
   --teal: oklch(0.845 0.13 165);
-  --teal-tint: oklch(0.965 0.017 162.8);
   --muted: oklch(0.965 0.017 162.8);
   --muted-foreground: oklch(0.53 0.038 162.2);
   --fg-secondary: oklch(0.409 0.056 167.6);
   --disabled: oklch(0.731 0.034 160.9);
   --accent: oklch(0.849 0.207 128.8);
-  --accent-foreground: oklch(0.308 0.057 169.4);
   --destructive: oklch(0.534 0.193 24.6);
   --destructive-tint: oklch(0.957 0.018 17.5);
   --destructive-border: oklch(0.795 0.089 15.8);
   --destructive-foreground: oklch(1 0 0);
   --success: oklch(0.508 0.105 165.6);
   --success-tint: oklch(0.965 0.017 162.8);
-  --success-border: oklch(0.9 0.024 155.1);
   --warning: oklch(0.494 0.109 66.9);
   --warning-tint: oklch(0.969 0.035 87.1);
   --warning-border: oklch(0.834 0.141 85.4);
   --info-border: oklch(0.9 0.024 155.1);
   --border: oklch(0.949 0.013 152.6);
   --border-strong: oklch(0.9 0.024 155.1);
-  --input: oklch(0.9 0.024 155.1);
-  --ring: oklch(0.508 0.105 165.6);
-  --chart-1: oklch(0.508 0.105 165.6);
-  --chart-2: oklch(0.849 0.207 128.8);
-  --chart-3: oklch(0.845 0.13 165);
-  --chart-4: oklch(0.53 0.038 162.2);
-  --chart-5: oklch(0.9 0.024 155.1);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.308 0.057 169.4);
-  --sidebar-primary: oklch(0.508 0.105 165.6);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.965 0.017 162.8);
-  --sidebar-accent-foreground: oklch(0.508 0.105 165.6);
-  --sidebar-border: oklch(0.949 0.013 152.6);
-  --sidebar-ring: oklch(0.508 0.105 165.6);
   --shadow-sm: 0 1px 2px oklch(0.308 0.057 169.4 / 0.08), 0 1px 1px oklch(0 0 0 / 0.04);
   --shadow-md: 0 4px 12px -2px oklch(0.308 0.057 169.4 / 0.16), 0 2px 6px -1px oklch(0 0 0 / 0.08);
   --shadow-lg: 0 16px 40px -8px oklch(0.308 0.057 169.4 / 0.25), 0 8px 16px -8px oklch(0 0 0 / 0.1);
@@ -156,11 +92,8 @@
     font-weight: 600;
     letter-spacing: -0.01em;
   }
-  /* Every clickable control shows the hand cursor, not only the Button component. */
   button:not(:disabled),
-  [role="button"]:not(:disabled),
-  [role="tab"],
-  summary {
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -173,13 +106,11 @@
   }
 }
 
-/* An empty list that ends a page fills the space down to the footer. */
 @layer components {
   main:has(> * > [data-empty]) {
     display: flex;
     flex-direction: column;
   }
-  /* Closed dialogs may come after it. */
   main > :has(> [data-empty]):not(:has(~ :not(dialog))) {
     flex: 1;
     display: flex;
@@ -188,8 +119,6 @@
   }
 }
 
-/* Every select: the arrow sits inside the field, and where the browser allows it (Chrome, Edge)
-   the open list uses the site's colours. Unlayered so the end padding wins over px-3. */
 select {
   appearance: none;
   padding-inline-end: 2.5rem;
@@ -237,8 +166,6 @@ select {
   }
 }
 
-/* Scrollbars inside the page (dialogs, tables, the sidebar) are invisible until the mouse is
-   over them; the page's own scrollbar is left as it is. */
 body * {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -252,14 +179,7 @@ body *:hover {
     "tnum" 1,
     "cv11" 1;
 }
-@utility mono-id {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-feature-settings: "zero" 1;
-}
 
-/* The city map (components/app/city-map.tsx) drawn over OpenStreetMap. Outside the layers, so it
-   wins over leaflet.css. */
 .leaflet-container {
   font-family: var(--font-sans);
 }

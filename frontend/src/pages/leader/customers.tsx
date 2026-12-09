@@ -8,14 +8,12 @@ import {
 } from "react-icons/fi";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { ConfirmDialog, EmptyState, PageHeader, Panel } from "@/components/app/common";
+import { ConfirmDialog, EmptyState, Loading, PageHeader, Panel } from "@/components/app/common";
 import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
 import { Modal } from "@/components/app/modal";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input, Label } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { useMapData } from "@/lib/queries";
 import { cleanPhone, customerSchema } from "@/lib/schemas";
@@ -147,18 +145,12 @@ export function CustomersPage() {
       )}
       {deleting && (
         <ConfirmDialog
-          open
-          onOpenChange={() => setDeleting(null)}
+          onClose={() => setDeleting(null)}
           title={`Delete ${deleting.name}?`}
           description="The customer is removed for good."
           confirmLabel="Delete customer"
           confirmIcon={<Trash2 aria-hidden />}
-          onConfirm={() =>
-            remove.mutateAsync(deleting.id).then(
-              () => undefined,
-              () => undefined,
-            )
-          }
+          onConfirm={() => remove.mutateAsync(deleting.id)}
         />
       )}
     </>
@@ -200,11 +192,7 @@ function CustomerDialog({
   });
 
   return (
-    <Modal
-      open
-      onOpenChange={onClose}
-      title={customer ? `Edit ${customer.name}` : "Add a customer"}
-    >
+    <Modal onClose={onClose} title={customer ? `Edit ${customer.name}` : "Add a customer"}>
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <Field form={form} name="name" label="Name">
           <Input id="name" autoFocus placeholder="Customer name" {...form.getFieldProps("name")} />

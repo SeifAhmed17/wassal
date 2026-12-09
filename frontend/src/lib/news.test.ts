@@ -22,15 +22,12 @@ const order = (id: number, status: OrderView["status"]): OrderView => ({
   cancelledAt: null,
   notDeliveredReason: null,
   sentBackBy: null,
-  tripStop: null,
 });
 
 describe("new order detection", () => {
   it("counts the trip's undelivered orders and the waiting ones", () => {
     const data: MyTrip = {
       trip: {
-        id: 1,
-        startedAt: "2026-12-07T09:00:00Z",
         totalKm: 6,
         legs: [],
         stops: [

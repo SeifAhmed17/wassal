@@ -1,9 +1,5 @@
 namespace Wassal.Models;
 
-/// <summary>
-/// A delivery. Its status is worked out from the other columns, so it can never disagree
-/// with them, and every change of status goes through one of the methods below (design 4.5).
-/// </summary>
 public class Order
 {
     public int Id { get; set; }
@@ -41,7 +37,7 @@ public class Order
 
     public void Assign(Guid riderId)
     {
-        Require(Status == OrderStatus.New, "assigned"); // an order already with a rider stays with him
+        Require(Status == OrderStatus.New, "assigned");
         RiderId = riderId;
         NotDeliveredReason = null;
         SentBackById = null;
@@ -65,7 +61,7 @@ public class Order
     public void SendBack(string reason)
     {
         Require(Status == OrderStatus.WithRider, "sent back");
-        SentBackById = RiderId; // the leader sees who sent it back
+        SentBackById = RiderId;
         RiderId = null;
         NotDeliveredReason = reason;
         LeaveTrip();
@@ -84,7 +80,6 @@ public class Order
         CollectedAmount = Prepaid ? 0 : amount;
     }
 
-    /// <summary>The leader's edit. In a new area the trip's stop order no longer fits, so the order leaves the trip.</summary>
     public void Edit(int placeId, int distanceKm, string address, string description, int price, int deliveryFee, bool prepaid)
     {
         Require(IsOpen, "edited");
@@ -100,11 +95,7 @@ public class Order
 
     public void CheckDeletable() => Require(Status != OrderStatus.Delivered, "deleted");
 
-    public void LeaveTrip()
-    {
-        TripId = null;
-        TripStop = null;
-    }
+    private void LeaveTrip() => (TripId, TripStop) = (null, null);
 
     private void Require(bool allowed, string action)
     {

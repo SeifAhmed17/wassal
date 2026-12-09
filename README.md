@@ -13,11 +13,10 @@ backend/                  The API: ASP.NET Core on .NET 10, SQL Server, EF Core
   Algorithms/             Graph.cs (Dijkstra, Prim, Kruskal), TripPlanner.cs (the rider's trip)
   Controllers/            Auth, Users, Map, Customers, Orders, My (the rider's own), Reports
   Models/                 One class per table; Order.cs holds the order rules
-  Data/                   AppDbContext, the first-start data (DbSeeder, MapData)
-    Configurations/       One EF configuration per table: lengths, indexes, foreign keys
+  Data/                   AppDbContext (tables, lengths, indexes), the first-start data (DbSeeder, MapData)
     Migrations/
   Services/               CityMap (the map kept in memory, the fee), TokenService (login tokens)
-  Common/                 Errors, input rules, Cairo time, the Swagger setup
+  Common/                 Errors, input rules, Cairo time
   Dtos/                   OrderView: how an order is sent to the app
   Tests/                  api-check.ps1 (end to end, local only)
   Program.cs              Startup
@@ -25,7 +24,7 @@ frontend/                 The app: React 19, TypeScript, Tailwind, built with Vi
   src/pages/              Login and password pages
     rider/                The rider's pages, for the phone
     leader/               The leader's pages
-  src/components/app/     The shell and menu, dialogs, tables, the SVG city map
+  src/components/app/     The shell and menu, dialogs, tables, the city map
   src/components/ui/      Base UI pieces (buttons, inputs)
   src/lib/                API client, login state, form rules, queries, map layout
   src/test/               Test setup (the tests sit next to the code they check)
@@ -34,7 +33,6 @@ deploy/                   deploy.ps1: builds both and publishes to MonsterASP
 docs/
   SRS.md, SRS.pdf         The requirements document: start here
   srs/                    Its diagrams and the script that makes the PDF
-  superpowers/            The design and the build plans
 PROGRESS.md               What is done, what is left, what is blocked
 ```
 

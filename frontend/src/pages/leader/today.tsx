@@ -7,8 +7,7 @@ import {
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { Link } from "react-router-dom";
-import { EmptyState, PageHeader, Panel } from "@/components/app/common";
-import { Loading } from "@/components/app/loading";
+import { EmptyState, Loading, PageHeader, Panel } from "@/components/app/common";
 import { Table, Td, Th } from "@/components/app/table";
 import { fmtEGP } from "@/lib/format";
 import { todayQuery } from "@/lib/queries";

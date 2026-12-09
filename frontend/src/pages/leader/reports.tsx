@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { EmptyState, InlineAlert, PageHeader, Panel } from "@/components/app/common";
+import { EmptyState, InlineAlert, Loading, PageHeader, Panel } from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
 import { selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
 import { Table, Td, Th } from "@/components/app/table";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/input";
 import { get } from "@/lib/api";
 import { addDaysYmd, cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
@@ -14,7 +13,6 @@ import type { RiderMoney, SalesDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Days = { from: string; to: string };
-type Option = { value: string; label: string };
 
 export function ReportsPage() {
   const today = cairoYmd();
@@ -114,7 +112,6 @@ export function ReportsPage() {
   );
 }
 
-/** From and To boxes whose calendars only offer days that make a range: from ≤ to ≤ today, at most 366 days. */
 function DayRange({
   id,
   days,
@@ -157,7 +154,6 @@ function DayRange({
   );
 }
 
-/** A labelled drop-down whose first choice, All, means no filter. */
 function Filter({
   id,
   label,
@@ -168,7 +164,7 @@ function Filter({
   id: string;
   label: string;
   value: string;
-  options: Option[];
+  options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
   return (

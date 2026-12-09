@@ -1,8 +1,3 @@
-# End-to-end check of the Wassal API against a running server (dotnet run --project backend).
-# Covers the money and security paths. Each run adds two riders, a customer and three orders,
-# so run it on the local database only. The team's user secrets may point at the live database:
-# start the server with $env:ConnectionStrings__DefaultConnection set to a local database first.
-# Usage: powershell -ExecutionPolicy Bypass -File backend/Tests/api-check.ps1 -LeaderEmail leader@wassal.test -LeaderPassword <password>
 param(
     [Parameter(Mandatory = $true)] [string] $LeaderEmail,
     [Parameter(Mandatory = $true)] [string] $LeaderPassword,
@@ -47,12 +42,10 @@ function Login([string] $Email, [string] $Password) {
 
 $run = Get-Random -Minimum 1000000 -Maximum 9999999
 
-# 1. The leader
 $leader = Login $LeaderEmail $LeaderPassword
 $me = (Call GET '/auth/me' $leader).Body
 Expect ($me.role -eq 'Leader' -and -not $me.mustChangePassword) 'the leader is logged in and has changed his first password'
 
-# 2. Two new riders: until they change the first password, everything else is refused
 $riders = @()
 foreach ($n in 1, 2) {
     $email = "check$run-$n@wassal.test"
@@ -68,7 +61,6 @@ $r1 = $riders[0]
 $r2 = $riders[1]
 Expect ((Call GET '/orders/open' $r1.Token).Status -eq 403) 'a rider cannot open the leader''s orders'
 
-# 3. Orders
 $quote = (Call GET '/orders/quote?placeId=13' $leader).Body
 Expect ($quote.distanceKm -eq 55 -and $quote.deliveryFee -eq 125) 'Makadi: 55 km from the shop, fee 15 + 2 x 55 = 125'
 
@@ -83,7 +75,6 @@ $prepaid = (Call POST '/orders' $leader @{ customerId = $customerId; placeId = 2
 $atShop = (Call POST '/orders' $leader @{ customerId = $customerId; placeId = 0; description = 'Next door'; price = 10; deliveryFee = 0; prepaid = $false }).Body
 Expect ($atShop.deliveryFee -eq 0) 'the leader can set the fee, here 0 for free delivery'
 
-# 4. Assigning, and the trip
 $ids = @($cash.id, $prepaid.id, $atShop.id)
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = $ids; riderId = $r1.Id }).Status -eq 204) 'three orders assigned to rider 1'
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = @($cash.id); riderId = $r2.Id }).Status -eq 409) 'an order already with rider 1 cannot be assigned to rider 2'
@@ -93,7 +84,6 @@ Expect ($null -eq $trip.trip -and $trip.waiting.Count -eq 3) 'before starting: n
 $trip = (Call POST '/my/trip' $r1.Token).Body
 Expect ($trip.trip.stops.Count -eq 3 -and $trip.trip.stops[0].number -eq 0 -and $trip.trip.legs.Count -eq 3 -and $trip.waiting.Count -eq 0) 'trip started: stop 0 in the shop''s area, then two areas, three legs'
 
-# 5. Delivering
 $r = Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 225 }
 Expect ($r.Status -eq 200 -and $r.Body.status -eq 'Delivered' -and $r.Body.collectedAmount -eq 225) 'cash order delivered, 225 collected'
 $r = Call POST "/my/orders/$($prepaid.id)/deliver" $r1.Token @{ collectedAmount = 50 }
@@ -104,7 +94,6 @@ $back = (Call GET '/orders/open' $leader).Body | Where-Object { $_.id -eq $atSho
 Expect ($back.status -eq 'New' -and $back.notDeliveredReason -eq 'Customer not home' -and $null -eq $back.rider -and $back.sentBackBy.id -eq $r1.Id) 'the leader sees it waiting again, with the reason and who sent it back'
 Expect ($null -eq (Call GET '/my/trip' $r1.Token).Body.trip) 'with nothing left to deliver, the trip is over'
 
-# 6. Money
 $row = (Call GET '/reports/today' $leader).Body.riders | Where-Object { $_.id -eq $r1.Id }
 Expect ($row.delivered -eq 2 -and $row.fees -eq ($cash.deliveryFee + $prepaid.deliveryFee) -and $row.inHand -eq 0) 'today: rider 1 delivered 2 and earned their two delivery fees, prepaid one included'
 $day = (Call GET '/reports/riders' $leader).Body | Where-Object { $_.id -eq $r1.Id }
@@ -121,7 +110,6 @@ Expect ($area.delivered -eq 1 -and $area.fees -eq $prepaid.deliveryFee) 'rider m
 $mine = (Call GET "/reports/daily-sales?riderId=$($r1.Id)&placeId=13" $leader).Body
 Expect ($mine.Count -eq 30 -and $mine[-1].orders -eq 1 -and $mine[-1].sales -eq ($cash.price + $cash.deliveryFee)) 'daily sales for one rider and one area: just the cash order'
 
-# 7. The leader's fixes
 Expect ((Call PUT "/orders/$($cash.id)/amount" $leader @{ collectedAmount = 190 }).Body.collectedAmount -eq 190) 'the leader fixes a wrong amount'
 $r = Call POST "/orders/$($cash.id)/undeliver" $leader
 Expect ($r.Body.status -eq 'WithRider' -and $null -eq $r.Body.collectedAmount) 'the leader undoes a wrong "delivered"'
@@ -135,12 +123,10 @@ $latest = @((Call GET '/my/history' $r1.Token).Body)[0]
 Expect ((@($latest.orders) | Where-Object { $_.id -eq $gone.id }).status -eq 'Cancelled' -and $latest.collected -eq 225) 'rider 1''s history shows it cancelled, and his money is unchanged'
 Expect ((Call DELETE "/customers/$customerId" $leader).Status -eq 409) 'a customer with orders cannot be deleted'
 
-# 8. Accounts
 Expect ((Call POST "/users/$($me.id)/disable" $leader).Status -eq 409) 'the leader cannot disable himself'
 Expect ((Call POST "/users/$($r2.Id)/disable" $leader).Status -eq 204) 'the leader disables rider 2'
 Expect ((Call POST '/auth/login' $null @{ email = $r2.Email; password = 'Rider1234' }).Status -eq 401) 'a disabled rider cannot log in'
 
-# 9. Refresh tokens (curl.exe keeps the HttpOnly cookie in a file)
 $jar = [IO.Path]::GetTempFileName()
 $old = [IO.Path]::GetTempFileName()
 $body = [IO.Path]::GetTempFileName()

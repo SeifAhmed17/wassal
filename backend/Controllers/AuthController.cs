@@ -9,6 +9,8 @@ namespace Wassal.Controllers;
 [Route("api/v1/auth")]
 public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenService tokens) : ControllerBase
 {
+    private const string RefreshCookie = "wassal_refresh";
+
     public record LoginRequest(string? Email, string? Password);
     public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
     public record MeView(Guid Id, string Name, string Email, string Role, bool MustChangePassword);
@@ -18,32 +20,20 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     public async Task<TokenResponse> Login(LoginRequest request)
     {
         AppUser? user = await users.FindByEmailAsync((request.Email ?? "").Trim());
-
-        // Same answer for a wrong email and a wrong password, so nobody can test which emails exist.
         if (user is null || !await users.CheckPasswordAsync(user, request.Password ?? ""))
             throw AppError.Unauthorized("Wrong email or password.");
         if (await users.IsLockedOutAsync(user))
             throw AppError.Unauthorized("This account is disabled. Contact your leader.");
-
         return await IssueAsync(user);
     }
 
     [HttpPost("refresh")]
     public async Task<ActionResult<TokenResponse>> Refresh()
     {
-        string? token = Request.Cookies[TokenService.RefreshCookie];
-        RefreshToken? stored = null;
-        if (token is not null)
-        {
-            string hash = TokenService.Hash(token);
-            stored = await db.RefreshTokens.SingleOrDefaultAsync(t => t.TokenHash == hash);
-        }
-        if (stored is null || stored.ExpiresAt <= DateTime.UtcNow)
-        {
-            return ExpiredSession();
-        }
+        string? hash = CookieHash();
+        RefreshToken? stored = hash is null ? null : await db.RefreshTokens.SingleOrDefaultAsync(t => t.TokenHash == hash);
+        if (stored is null || stored.ExpiresAt <= DateTime.UtcNow) return ExpiredSession();
 
-        // Each refresh token works once: it is replaced by a new one.
         db.RefreshTokens.Remove(stored);
         AppUser? user = await users.FindByIdAsync(stored.UserId.ToString());
         if (user is null || await users.IsLockedOutAsync(user))
@@ -57,12 +47,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
-        string? token = Request.Cookies[TokenService.RefreshCookie];
-        if (token is not null)
-        {
-            string hash = TokenService.Hash(token);
-            await db.RefreshTokens.Where(t => t.TokenHash == hash).ExecuteDeleteAsync();
-        }
+        if (CookieHash() is { } hash) await db.RefreshTokens.Where(t => t.TokenHash == hash).ExecuteDeleteAsync();
         ClearCookie();
         return NoContent();
     }
@@ -86,8 +71,6 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
 
         user.MustChangePassword = false;
         (await users.UpdateAsync(user)).ThrowIfFailed();
-
-        // Every other phone has to log in again; this one gets a fresh pair.
         await db.RefreshTokens.Where(t => t.UserId == user.Id).ExecuteDeleteAsync();
         return await IssueAsync(user);
     }
@@ -97,39 +80,37 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
         MeView me = await DescribeAsync(user);
         var (accessToken, expiresAt) = tokens.CreateAccessToken(user, me.Role);
 
-        DateTime now = DateTime.UtcNow, refreshExpires = now.AddDays(tokens.RefreshDays);
+        DateTime now = DateTime.UtcNow, refreshExpires = now.AddDays(7);
         string refreshToken = TokenService.NewRefreshToken();
-        await db.RefreshTokens.Where(t => t.UserId == user.Id && t.ExpiresAt <= now).ExecuteDeleteAsync(); // tidy up
+        await db.RefreshTokens.Where(t => t.UserId == user.Id && t.ExpiresAt <= now).ExecuteDeleteAsync();
         db.RefreshTokens.Add(new RefreshToken { UserId = user.Id, TokenHash = TokenService.Hash(refreshToken), ExpiresAt = refreshExpires });
         await db.SaveChangesAsync();
 
-        Response.Cookies.Append(TokenService.RefreshCookie, refreshToken, CookieOptions(refreshExpires));
+        Response.Cookies.Append(RefreshCookie, refreshToken, CookieOptions(refreshExpires));
         return new TokenResponse(accessToken, expiresAt, me);
     }
 
-    // Returned, not thrown: the error handler would wipe the Set-Cookie that deletes the cookie.
+    private string? CookieHash() => Request.Cookies[RefreshCookie] is { } token ? TokenService.Hash(token) : null;
+
     private ObjectResult ExpiredSession()
     {
         ClearCookie();
         return Problem(statusCode: 401, title: "Not logged in", detail: "Please log in again.");
     }
 
-    private void ClearCookie() => Response.Cookies.Delete(TokenService.RefreshCookie, CookieOptions(null));
+    private void ClearCookie() => Response.Cookies.Delete(RefreshCookie, CookieOptions(null));
 
     private static CookieOptions CookieOptions(DateTime? expires) => new()
     {
-        HttpOnly = true,              // page scripts cannot read it
-        Secure = true,                // https only (browsers also accept it on http://localhost)
+        HttpOnly = true,
+        Secure = true,
         SameSite = SameSiteMode.Strict,
-        Path = TokenService.RefreshPath,
+        Path = "/api/v1/auth",
         Expires = expires,
     };
 
-    private async Task<MeView> DescribeAsync(AppUser user)
-    {
-        IList<string> roles = await users.GetRolesAsync(user);
-        return new MeView(user.Id, user.FullName, user.Email ?? "", roles.FirstOrDefault() ?? "", user.MustChangePassword);
-    }
+    private async Task<MeView> DescribeAsync(AppUser user) =>
+        new(user.Id, user.FullName, user.Email ?? "", (await users.GetRolesAsync(user)).FirstOrDefault() ?? "", user.MustChangePassword);
 
     private async Task<AppUser> CurrentUserAsync() =>
         await users.FindByIdAsync(User.Id().ToString()) ?? throw AppError.Unauthorized("Please log in again.");

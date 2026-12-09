@@ -2,7 +2,6 @@ import { Children, useState, type ComponentProps, type ReactNode } from "react";
 import { Pager } from "@/components/app/common";
 import { cn } from "@/lib/utils";
 
-/** A responsive table with a capped page size and horizontal scrolling on narrow screens. */
 export function Table({
   head,
   children,

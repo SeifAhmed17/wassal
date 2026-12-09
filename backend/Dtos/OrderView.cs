@@ -6,7 +6,6 @@ public record CustomerRef(int Id, string Name, string Phone);
 public record PersonRef(Guid Id, string Name);
 public record AmountRequest(int CollectedAmount);
 
-/// <summary>An order as every answer shows it (design section 4.5).</summary>
 public record OrderView(
     int Id, DateTime CreatedAt, OrderStatus Status, CustomerRef Customer,
     int PlaceId, string PlaceName, string Address, string Description,
@@ -22,7 +21,6 @@ public record OrderView(
         o.CollectedAmount, o.DeliveredAt, o.CancelledAt, o.NotDeliveredReason,
         o.SentBackBy is null ? null : new PersonRef(o.SentBackBy.Id, o.SentBackBy.FullName), o.TripStop);
 
-    /// <summary>Orders with what a view needs loaded.</summary>
     public static IQueryable<Order> Query(AppDbContext db) =>
         db.Orders.Include(o => o.Customer).Include(o => o.Rider).Include(o => o.SentBackBy);
 }
