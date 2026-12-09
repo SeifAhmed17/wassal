@@ -28,6 +28,15 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
+        // MapData holds the lengths: a road measured again there gets its new length here too.
+        foreach (Road road in await db.Roads.ToListAsync())
+        {
+            Edge? edge = MapData.Roads.FirstOrDefault(e =>
+                (e.From == road.FromPlaceId && e.To == road.ToPlaceId) || (e.From == road.ToPlaceId && e.To == road.FromPlaceId));
+            if (edge is not null) road.Km = edge.Km;
+        }
+        await db.SaveChangesAsync();
+
         if ((await users.GetUsersInRoleAsync(Roles.Leader)).Count == 0)
         {
             string Need(string key) => config[key] is { Length: > 0 } value
