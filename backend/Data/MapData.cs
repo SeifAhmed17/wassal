@@ -1,14 +1,11 @@
 namespace Wassal.Data;
 
 /// <summary>
-/// The city map: 15 areas and 22 roads. Place 0 is the shop: every delivery starts there.
+/// The city map: 15 areas and 21 roads. Place 0 is the shop: every delivery starts there.
 /// Each length is the driving distance Google Maps gave on 2026-12-09 for its first (suggested)
 /// route, rounded to whole km; the shop and El Dahar are 220 m apart, written as 1 km.
-/// The points measured: the shop is Salta3 Burger (27.25349, 33.81423); El Dahar is El-Dahar Square,
-/// Sakkala the NBE branch on Sakkala Square, El Helal Helal Supermarket, El Ahyaa Al Ahyaa Paradise,
-/// El Kawther the "El Kawther district" pin, El Mamsha the Tourist Promenade (Sindbad Aqua Park),
-/// Hurghada University South Valley University Hurghada Branch, and the others their own Google pins.
-/// The seeder copies these lengths into the database on every start.
+/// The exact points measured are in frontend/src/lib/map-layout.ts, where the map draws them; the
+/// shop is Salta3 Burger. The seeder makes the database's roads match these on every start.
 /// </summary>
 public static class MapData
 {
@@ -28,9 +25,8 @@ public static class MapData
         ("El Ahyaa", "El Gouna", 14), ("El Helal", "Sakkala", 6), ("Sakkala", "Marina", 1),
         ("Sakkala", "El Kawther", 6), ("Marina", "El Kawther", 7), ("El Kawther", "El Mamsha", 1),
         ("El Kawther", "Airport", 5), ("El Kawther", "Mubarak 6", 6), ("Mubarak 6", "Airport", 7),
-        ("Mubarak 6", "Hurghada University", 30), ("Hurghada University", "Airport", 25),
-        ("El Mamsha", "Senzo Mall", 16), ("Airport", "Senzo Mall", 13),
-        ("Hurghada University", "Senzo Mall", 39), ("Senzo Mall", "Sahl Hasheesh", 12),
+        ("El Ahyaa", "Hurghada University", 7), ("Hurghada University", "El Gouna", 18),
+        ("El Mamsha", "Senzo Mall", 16), ("Airport", "Senzo Mall", 13), ("Senzo Mall", "Sahl Hasheesh", 12),
         ("Sahl Hasheesh", "Makadi", 15),
     });
 
