@@ -4,7 +4,34 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-08 (fifty-fifth update): #41 to #44 are live, at Seif's "انشر"._
+_2026-12-09 (fifty-sixth update): the map's road lengths are real driving distances from Google Maps (Seif)._
+
+- **The 22 roads:** each length is now the distance Google Maps gives by car for its suggested route, rounded to whole km. Before, they were made-up numbers.
+  - The shop is Salta3 Burger (Seif's Google Maps link), 220 m from El-Dahar Square, written as 1 km.
+  - Each area is one point on Google Maps, named in `backend/Data/MapData.cs` so the measurement can be repeated.
+- **New distance and fee from the shop:**
+
+  | Area | km | Fee (EGP) | | Area | km | Fee (EGP) |
+  |---|---|---|---|---|---|---|
+  | El Dahar | 1 | 17 | | Mubarak 6 | 17 | 49 |
+  | El Helal | 2 | 19 | | El Ahyaa | 19 | 53 |
+  | Sakkala | 5 | 25 | | Senzo Mall | 28 | 71 |
+  | Marina | 6 | 27 | | El Gouna | 33 | 81 |
+  | El Kawther | 11 | 37 | | Sahl Hasheesh | 40 | 95 |
+  | El Mamsha | 12 | 39 | | Hurghada University | 41 | 97 |
+  | Airport | 16 | 47 | | Makadi | 55 | 125 |
+
+- **The database follows:** on every start the app copies the lengths from `MapData.cs` into the database, so the live site gets them at the next deploy. Old orders keep their fee; new orders use the new distances.
+- **Open question:** Google puts Hurghada University in the north, about 3 km from El Ahyaa, but the map joins it only to Mubarak 6, the Airport and Senzo Mall in the south. So its fee is 97 EGP (41 km), while the real drive from the shop is about 22 km. Waiting for Seif's decision.
+- **Checked:**
+  - `npm run check` passes 38 tests; the drawing test still finds no label over a road or a name with the new numbers.
+  - The API check passed on the local database, with Makadi at 55 km and a fee of 125 EGP; the spanning tree is 14 roads and 124 km.
+  - The Map page as the local leader: Shop to Makadi shows 55 km, and the drawing shows all 22 new lengths.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Fifty-fifth update (2026-12-08): #41 to #44 are live
+
+_#41 to #44 are live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #44, with `deploy\deploy.ps1`. Four changes went live:
   - #41: button text in the middle of every button; the Accounts field says just "Email".
@@ -720,6 +747,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Table cells centred in their row; password hint and field errors in line with the labels; no footer, the © line in the sidebar (Seif, 2026-12-08). Browser check on computer and phone sizes
     - [x] Orders table: one line per cell, details on hover (Seif, 2026-12-08). Browser check
     - [x] Rider's History: a Delivery fees box (Seif, 2026-12-08). Browser check as a test rider
+    - [x] The 22 road lengths are Google Maps driving distances; the database takes them on every start (Seif, 2026-12-09). API check and browser check, locally
+    - [ ] Hurghada University placed where Google puts it (north, beside El Ahyaa) — waiting for Seif's decision
+    - [!] The Google distances on the live site — waiting for Seif's "انشر"
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)

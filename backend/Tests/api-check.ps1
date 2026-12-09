@@ -70,11 +70,11 @@ Expect ((Call GET '/orders/open' $r1.Token).Status -eq 403) 'a rider cannot open
 
 # 3. Orders
 $quote = (Call GET '/orders/quote?placeId=13' $leader).Body
-Expect ($quote.distanceKm -eq 41 -and $quote.deliveryFee -eq 97) 'Makadi: 41 km from the shop, fee 15 + 2 x 41 = 97'
+Expect ($quote.distanceKm -eq 55 -and $quote.deliveryFee -eq 125) 'Makadi: 55 km from the shop, fee 15 + 2 x 55 = 125'
 
 $phone = "0109$run"
 $r = Call POST '/orders' $leader @{ newCustomer = @{ name = "Check Customer $run"; phone = $phone; placeId = 13; address = 'Street 1, Building 2' }; description = 'Check order'; price = 100; prepaid = $false }
-Expect ($r.Status -eq 201 -and $r.Body.total -eq 197 -and $r.Body.status -eq 'New') 'a new customer and his order are saved together, total 197'
+Expect ($r.Status -eq 201 -and $r.Body.total -eq 225 -and $r.Body.status -eq 'New') 'a new customer and his order are saved together, total 225'
 $cash = $r.Body
 $customerId = $cash.customer.id
 $r = Call POST '/orders' $leader @{ newCustomer = @{ name = 'Someone Else'; phone = $phone; placeId = 2; address = 'Street 9' }; description = 'Copy'; price = 10; prepaid = $false }
@@ -87,15 +87,15 @@ Expect ($atShop.deliveryFee -eq 0) 'the leader can set the fee, here 0 for free 
 $ids = @($cash.id, $prepaid.id, $atShop.id)
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = $ids; riderId = $r1.Id }).Status -eq 204) 'three orders assigned to rider 1'
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = @($cash.id); riderId = $r2.Id }).Status -eq 409) 'an order already with rider 1 cannot be assigned to rider 2'
-Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r2.Token @{ collectedAmount = 197 }).Status -eq 404) 'rider 2 gets 404 on rider 1''s order'
+Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r2.Token @{ collectedAmount = 225 }).Status -eq 404) 'rider 2 gets 404 on rider 1''s order'
 $trip = (Call GET '/my/trip' $r1.Token).Body
 Expect ($null -eq $trip.trip -and $trip.waiting.Count -eq 3) 'before starting: no trip, three waiting orders'
 $trip = (Call POST '/my/trip' $r1.Token).Body
 Expect ($trip.trip.stops.Count -eq 3 -and $trip.trip.stops[0].number -eq 0 -and $trip.trip.legs.Count -eq 3 -and $trip.waiting.Count -eq 0) 'trip started: stop 0 in the shop''s area, then two areas, three legs'
 
 # 5. Delivering
-$r = Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 197 }
-Expect ($r.Status -eq 200 -and $r.Body.status -eq 'Delivered' -and $r.Body.collectedAmount -eq 197) 'cash order delivered, 197 collected'
+$r = Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 225 }
+Expect ($r.Status -eq 200 -and $r.Body.status -eq 'Delivered' -and $r.Body.collectedAmount -eq 225) 'cash order delivered, 225 collected'
 $r = Call POST "/my/orders/$($prepaid.id)/deliver" $r1.Token @{ collectedAmount = 50 }
 Expect ($r.Body.collectedAmount -eq 0) 'a prepaid order stores 0 collected, whatever the rider typed'
 Expect ((Call POST "/my/orders/$($atShop.id)/not-delivered" $r1.Token @{ reason = 'x' }).Status -eq 400) 'a one-letter reason is refused'
@@ -125,14 +125,14 @@ Expect ($mine.Count -eq 30 -and $mine[-1].orders -eq 1 -and $mine[-1].sales -eq 
 Expect ((Call PUT "/orders/$($cash.id)/amount" $leader @{ collectedAmount = 190 }).Body.collectedAmount -eq 190) 'the leader fixes a wrong amount'
 $r = Call POST "/orders/$($cash.id)/undeliver" $leader
 Expect ($r.Body.status -eq 'WithRider' -and $null -eq $r.Body.collectedAmount) 'the leader undoes a wrong "delivered"'
-Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 197 }).Body.status -eq 'Delivered') 'the rider delivers it again'
+Expect ((Call POST "/my/orders/$($cash.id)/deliver" $r1.Token @{ collectedAmount = 225 }).Body.status -eq 'Delivered') 'the rider delivers it again'
 Expect ((Call DELETE "/orders/$($cash.id)" $leader).Status -eq 409) 'a delivered order cannot be deleted'
 Expect ((Call POST "/orders/$($atShop.id)/cancel" $leader).Body.status -eq 'Cancelled') 'the leader cancels the sent-back order'
 $gone = (Call POST '/orders' $leader @{ customerId = $customerId; placeId = 2; description = 'Changed my mind'; price = 20; prepaid = $false }).Body
 Expect ((Call POST '/orders/assign' $leader @{ orderIds = @($gone.id); riderId = $r1.Id }).Status -eq 204) 'one more order for rider 1'
 Expect ((Call POST "/orders/$($gone.id)/cancel" $leader).Body.status -eq 'Cancelled') 'the leader cancels it while rider 1 has it'
 $latest = @((Call GET '/my/history' $r1.Token).Body)[0]
-Expect ((@($latest.orders) | Where-Object { $_.id -eq $gone.id }).status -eq 'Cancelled' -and $latest.collected -eq 197) 'rider 1''s history shows it cancelled, and his money is unchanged'
+Expect ((@($latest.orders) | Where-Object { $_.id -eq $gone.id }).status -eq 'Cancelled' -and $latest.collected -eq 225) 'rider 1''s history shows it cancelled, and his money is unchanged'
 Expect ((Call DELETE "/customers/$customerId" $leader).Status -eq 409) 'a customer with orders cannot be deleted'
 
 # 8. Accounts

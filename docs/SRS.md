@@ -22,7 +22,7 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 |---|---|
 | Shop | Area number 0 on the map. Every delivery starts and ends there |
 | Area | One of the 15 places on the map, for example El Dahar or Makadi. Every address has one |
-| Road | A direct connection between two areas, with a length in km. There are 22, and their lengths are approximate |
+| Road | A direct connection between two areas, with a length in km. There are 22. Each length is the driving distance Google Maps gives between the two areas (measured on 9 December 2026, rounded to whole km); the shop is Salta3 Burger in El Dahar |
 | Leader | The person at the shop who takes the orders, hands them to riders and follows the money. Creates the accounts |
 | Rider | Delivers the orders and collects the money |
 | Customer | Someone who orders, known by a unique mobile number |
@@ -105,7 +105,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 
 - The order form starts with the mobile number. As it is typed, matching customers are listed under it; picking one, or typing a known number in full, fills in his name, area and address. A new customer is completed in the same form and saved together with his order.
 - An order has a description, a price, a delivery fee, an area and an address (the customer's by default), and a "Prepaid" box.
-- The fee appears as soon as the area is known: **15 EGP + 2 EGP per km** of the shortest distance from the shop, found by Dijkstra. Makadi, for example, is 41 km away, so its fee is 15 + 2 × 41 = 97 EGP.
+- The fee appears as soon as the area is known: **15 EGP + 2 EGP per km** of the shortest distance from the shop, found by Dijkstra. Makadi, for example, is 55 km away, so its fee is 15 + 2 × 55 = 125 EGP.
 - The leader can change the fee of one order, for example to 0 for a free delivery. The fee is stored with the order, so old orders keep theirs if the formula's two numbers change. Those two numbers are settings on the server.
 
 ### FR5 — The life of an order
@@ -173,7 +173,7 @@ One page with the drawing of the city. The leader picks two areas and sees how f
 
 The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend, and the API gives the cheapest network (Prim and Kruskal) (section 5).
 
-The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not a real map, just as the road lengths are approximate.
+The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not drawn to scale; the numbers on the roads are the real driving distances.
 
 ### FR13 — On the phone
 
@@ -227,7 +227,7 @@ The graph and its algorithms are the team's own code, carried over from the cons
 
 ### 5.1 The delivery fee: Dijkstra
 
-When the app starts, `CityMap` runs Dijkstra once from the shop. The distance to each area sets that area's fee: 15 + 2 × km. From the shop to Makadi, for example, is 41 km.
+When the app starts, `CityMap` runs Dijkstra once from the shop. The distance to each area sets that area's fee: 15 + 2 × km. From the shop to Makadi, for example, is 55 km.
 
 ### 5.2 The rider's trip: Dijkstra, Prim and a preorder walk
 
@@ -250,7 +250,7 @@ The very shortest round through many stops is the travelling salesman problem, w
 
 ### 5.3 The cheapest network: Prim and Kruskal
 
-The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 76 km.
+The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 124 km.
 
 ### 5.4 What was removed, and why
 
