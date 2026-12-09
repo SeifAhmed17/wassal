@@ -4,7 +4,16 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (fifty-ninth update): a table's header and its hovered row have different colours (Seif)._
+_2026-12-09 (sixtieth update): tables get a solid green header and a clear green hover (Seif)._
+
+- **Why:** Seif found the light lime hover from the fifty-ninth update too faint, too light and ugly.
+- **Now:** every table's header is the app's green (`--primary`) with white text, and the row under the mouse is the same green at 18%. One is dark and one is light, so they no longer look alike, and the hover stays in the app's own green.
+- **Checked:** on the local Customers page with the mouse over a row, and the Orders and Assign tables; `npm run check` passes 32 tests.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Fifty-ninth update (2026-12-09): a table's header and its hovered row have different colours
+
+_A table's header and its hovered row have different colours (Seif). Replaced in the sixtieth update._
 
 - **Why:** the header used `--muted` and the hovered row `--primary-tint`, and the theme gives both the same pale green, so they looked alike.
 - **Now:** the header is grey-green (`--border-strong` at 70%), and the row under the mouse is a light lime (the accent colour at 20%). It is one change in `components/app/table.tsx`, so every table gets it.
@@ -793,7 +802,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The 22 road lengths are Google Maps driving distances; the database takes them on every start (Seif, 2026-12-09). API check and browser check, locally
     - [x] Hurghada University placed where Google puts it, joined to El Ahyaa (7 km) and El Gouna (18 km); 21 roads (Seif, 2026-12-09). API check, locally
     - [x] The map is the real street map (OpenStreetMap), each area at its exact point, on the Map page and the rider's trip (Seif, 2026-12-09). Browser check as the leader and as a test rider, laptop and phone
-    - [x] Table header and hovered row in different colours (Seif, 2026-12-09). Browser check on the local Customers page
+    - [x] Table header and hovered row in different colours: a solid green header, a green hover at 18% (Seif, 2026-12-09). Browser check on the local Customers, Orders and Assign pages
     - [!] The table colours on the live site — waiting for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
