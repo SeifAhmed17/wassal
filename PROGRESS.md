@@ -4,7 +4,16 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (fifty-eighth update): #46 and #47 are live, at Seif's "انشر"._
+_2026-12-09 (fifty-ninth update): a table's header and its hovered row have different colours (Seif)._
+
+- **Why:** the header used `--muted` and the hovered row `--primary-tint`, and the theme gives both the same pale green, so they looked alike.
+- **Now:** the header is grey-green (`--border-strong` at 70%), and the row under the mouse is a light lime (the accent colour at 20%). It is one change in `components/app/table.tsx`, so every table gets it.
+- **Checked:** on the local Customers page, with the mouse over a row; `npm run check` passes 32 tests.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Fifty-eighth update (2026-12-09): #46 and #47 are live
+
+_#46 and #47 are live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #47, with `deploy\deploy.ps1`. Two changes went live:
   - #46: the 22 road lengths are Google Maps driving distances.
@@ -14,7 +23,7 @@ _2026-12-09 (fifty-eighth update): #46 and #47 are live, at Seif's "انشر"._
   - The app started after the deploy (the API answers, and `/api/v1/map` needs a login: 401). The roads are replaced at start-up, before the app answers, so the live database now has the 21 new roads.
   - The API description is complete, open orders still need a login (401), and `http://` still sends to `https://`.
 - **Not seen on the live site:** the new fees and the map itself, because Claude does not log in there. Seif can open the Map page to see them: Shop to Makadi should be 55 km.
-- **Everything merged into `main` is on the live site.**
+- **Everything merged into `main` is on the live site** (until the fifty-ninth update).
 
 ### Fifty-seventh update (2026-12-09): a real street map, every area at its exact point; Hurghada University in the north
 
@@ -784,6 +793,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The 22 road lengths are Google Maps driving distances; the database takes them on every start (Seif, 2026-12-09). API check and browser check, locally
     - [x] Hurghada University placed where Google puts it, joined to El Ahyaa (7 km) and El Gouna (18 km); 21 roads (Seif, 2026-12-09). API check, locally
     - [x] The map is the real street map (OpenStreetMap), each area at its exact point, on the Map page and the rider's trip (Seif, 2026-12-09). Browser check as the leader and as a test rider, laptop and phone
+    - [x] Table header and hovered row in different colours (Seif, 2026-12-09). Browser check on the local Customers page
+    - [!] The table colours on the live site — waiting for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
