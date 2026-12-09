@@ -4,7 +4,20 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-sixth update): #55 is live, at Seif's "publish"._
+_2026-12-09 (sixty-seventh update): the rider sees the address on every order (Seif)._
+
+- **Why:** Seif: the rider must see the address. It was only on the next stop's card.
+- **Now the address also shows:**
+  - In the order list before the trip starts.
+  - Under each stop in "Route stops", next to the customer's name.
+  - In "Waiting for your next trip".
+  - In History, under the customer's name, before the area.
+- **Checked:** the local trip and History pages on a phone, with a trip of 3 stops and one waiting order; `npm run check` passes 32 tests. The SRS says it too.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Sixty-sixth update (2026-12-09): #55 is live
+
+_#55 is live, at Seif's "publish"._
 
 - **Deployed:** `main` at the merge of #55, with `deploy\deploy.ps1`: the code cleanup.
 - **Checked over HTTPS, without logging in:**
@@ -12,7 +25,7 @@ _2026-12-09 (sixty-sixth update): #55 is live, at Seif's "publish"._
   - The API started on the live database: a wrong login is refused (401), and open orders still need a login (401).
   - Swagger answers, and `/openapi/v1.json` has the same 30 paths. `http://` still sends to `https://`.
 - **Not seen live:** a real login and the fees on the live pages, because Claude does not log in to the live site.
-- **Everything merged into `main` is on the live site.**
+- **Everything merged into `main` is on the live site** (until the sixty-seventh update).
 
 ### Sixty-fifth update (2026-12-09): the code is cleaned up: no comments, nothing unused, shorter
 
@@ -884,6 +897,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The login picture on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] Code cleanup (Seif, 2026-12-09): no comments, unused parts removed, shorter. API check, tests and every page checked locally
     - [x] The cleanup on the live site (deployed 2026-12-09, at Seif's "publish"). Checked over HTTPS without logging in
+    - [x] The rider sees the address on every order: order list, route stops, waiting orders, History (Seif, 2026-12-09). Browser check on a phone
+    - [!] The addresses on the live site — waiting for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip

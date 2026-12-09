@@ -134,11 +134,11 @@ An order is always in one of four states. The arrows show who moves it.
 
 ### FR7 — The rider's trip
 
-- A rider with orders sees them and a **Start trip** button, which he presses at the shop.
+- A rider with orders sees them, each with its address, and a **Start trip** button, which he presses at the shop.
 - Wassal then puts his stops in order (section 5.2) and saves that order. It does not change during the trip, even if he reloads the page.
-- The trip page shows the **next stop** in large type: the customer's name, the address and area, the orders there with their totals (or "Prepaid"), a call button and a Google Maps button. The other stops follow, done ones ticked. At the bottom, the city map shows the trip with the stops numbered.
+- The trip page shows the **next stop** in large type: the customer's name, the address and area, the orders there with their totals (or "Prepaid"), a call button and a Google Maps button. The other stops follow, with each customer's address, done ones ticked. At the bottom, the city map shows the trip with the stops numbered.
 - Orders to the shop's own area are stop 0, delivered first as he leaves.
-- Orders handed to him during a trip wait in a "Waiting for your next trip" box.
+- Orders handed to him during a trip wait in a "Waiting for your next trip" box, with their addresses.
 - When nothing is left to deliver, the trip is over.
 
 ### FR8 — Delivering (rider)
