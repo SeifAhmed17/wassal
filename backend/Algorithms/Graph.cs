@@ -81,27 +81,4 @@ public class Graph(string[] names)
         }
         return tree;
     }
-
-    public List<Edge> Kruskal()
-    {
-        List<Edge> sorted = Edges();
-        sorted.Sort((x, y) => x.Km.CompareTo(y.Km));
-
-        int[] group = Enumerable.Range(0, Order).ToArray();
-        int GroupOf(int place)
-        {
-            while (group[place] != place) place = group[place];
-            return place;
-        }
-
-        var tree = new List<Edge>();
-        foreach (Edge edge in sorted)
-        {
-            int a = GroupOf(edge.From), b = GroupOf(edge.To);
-            if (a == b) continue;
-            group[a] = b;
-            tree.Add(edge);
-        }
-        return tree;
-    }
 }
