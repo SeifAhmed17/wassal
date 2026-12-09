@@ -19,9 +19,9 @@ public class MapController(CityMap city) : ControllerBase
     [Authorize(Roles = Roles.Leader)]
     public RouteView Route(int from, int to)
     {
-        var (dist, prev) = city.Graph.ShortestPaths(city.RequirePlace(from));
-        return Graph.Reachable(dist[city.RequirePlace(to)])
-            ? new(Graph.Route(prev, to), dist[to])
+        var (dist, par) = city.Graph.Dijkstra(city.RequirePlace(from));
+        return dist[city.RequirePlace(to)] != Graph.INF
+            ? new(Graph.Route(par, to), dist[to])
             : throw AppError.Conflict("There is no road between these two areas.");
     }
 }

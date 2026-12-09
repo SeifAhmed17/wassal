@@ -1,15 +1,10 @@
-"""Makes docs/SRS.pdf from docs/SRS.md: the markdown becomes an HTML page, and Chrome (or Edge) prints it.
-
-Run from anywhere:  py docs/srs/build-pdf.py
-Needs the markdown package once:  py -m pip install --user markdown
-"""
 import pathlib
 import subprocess
 import tempfile
 
 import markdown
 
-DOCS = pathlib.Path(__file__).resolve().parents[1]  # the docs folder, where SRS.md lives
+DOCS = pathlib.Path(__file__).resolve().parents[1]
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",

@@ -11,10 +11,9 @@ import {
   StatusBadge,
   SubmitButton,
 } from "@/components/app/common";
-import { selectClass } from "@/components/app/field";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/input";
+import { Label, selectClass } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { cairoYmd, fmtDay, fmtEGP, fmtTime, plural } from "@/lib/format";
@@ -32,7 +31,7 @@ function byArea(orders: OrderView[]) {
   return [...groups];
 }
 
-const checkbox = "size-5 accent-primary disabled:cursor-not-allowed disabled:opacity-40";
+const checkbox = "size-5 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function AssignPage() {
   const open = useQuery({
@@ -154,7 +153,6 @@ export function AssignPage() {
                         </Td>
                         <Td colSpan={5} className="p-0">
                           <button
-                            type="button"
                             aria-expanded={isOpen}
                             onClick={() => toggleArea(area)}
                             className="flex w-full items-center gap-2 px-4 py-3 text-left font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"

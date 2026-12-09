@@ -4,7 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Wassal</RootNamespace>
     <UserSecretsId>wassal-3f6c1e2a-8d4b-4c7e-9a51-2b7d0e6f9c13</UserSecretsId>
   </PropertyGroup>
 

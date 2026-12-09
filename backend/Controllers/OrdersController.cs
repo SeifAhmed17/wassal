@@ -58,7 +58,7 @@ public class OrdersController(AppDbContext db, CityMap city, UserManager<AppUser
     }
 
     [HttpPut("{id:int}")]
-    public async Task<OrderView> Update(int id, UpdateOrderRequest request) => await ChangeAsync(id, order =>
+    public Task<OrderView> Update(int id, UpdateOrderRequest request) => ChangeAsync(id, order =>
         Fill(order, request.PlaceId, request.Address, request.Description, request.Price, request.DeliveryFee, request.Prepaid));
 
     [HttpDelete("{id:int}")]
@@ -89,14 +89,14 @@ public class OrdersController(AppDbContext db, CityMap city, UserManager<AppUser
     }
 
     [HttpPost("{id:int}/cancel")]
-    public async Task<OrderView> Cancel(int id) => await ChangeAsync(id, o => o.Cancel(DateTime.UtcNow));
+    public Task<OrderView> Cancel(int id) => ChangeAsync(id, o => o.Cancel(DateTime.UtcNow));
 
     [HttpPost("{id:int}/undeliver")]
-    public async Task<OrderView> Undeliver(int id) => await ChangeAsync(id, o => o.Undeliver());
+    public Task<OrderView> Undeliver(int id) => ChangeAsync(id, o => o.Undeliver());
 
     [HttpPut("{id:int}/amount")]
-    public async Task<OrderView> FixAmount(int id, AmountRequest request) =>
-        await ChangeAsync(id, o => o.FixAmount(Input.Number(request.CollectedAmount, "Collected amount", 0, 200_000)));
+    public Task<OrderView> FixAmount(int id, AmountRequest request) =>
+        ChangeAsync(id, o => o.FixAmount(Input.Number(request.CollectedAmount, "Collected amount", 0, 200_000)));
 
     private void Fill(Order order, int placeId, string? address, string? description, int price, int? deliveryFee, bool prepaid)
     {

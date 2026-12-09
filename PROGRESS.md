@@ -4,7 +4,48 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (seventieth update): #59 is live, at Seif's "انشر"._
+_2026-12-09 (seventy-first update): a second line-by-line cleanup, and the graph written like Seif's CP notebook (Seif)._
+
+- **Second cleanup (Seif: "check all the codes, line by line, remove any unnecessary code"):** every file read again, line by line.
+  - Backend: 22 files, 128 lines out and 93 in (the graph rewrite included).
+    - Settings that only repeated the defaults went: the password rules, the log level, the project namespace.
+    - Code that could never matter went: checks that cannot fail, extra steps, and a second database query in the riders report.
+    - The login token no longer carries the name and email, which nothing read.
+  - Frontend: 37 files, 222 lines out and 136 in.
+    - Styles that repeated the base rules went.
+    - Unused props and fields went, and copies were merged into one.
+    - The unused `globals` package went.
+    - The look is the same: the built CSS only lost the rules nobody used.
+- **Removed at Seif's word ("شيلهم الاتنين"):** `GET /api/v1/auth/me`, which no page called, and `expiresAt` in the login answer, which nothing read. The API check now takes the leader's details from the login answer.
+- **`Graph.cs` in the style of `D:\CP-References\CP-Reference.pdf` (Seif):**
+  - An adjacency list (`adj` of `{v, w}`) replaces the matrix. The names follow the notebook: `INF`, `dist`, `par`, `src`, `pq`, `u`, `v`, `w`, `d`.
+  - Dijkstra is the notebook's version: a priority queue, and a stale entry is skipped (`if (d > dist[u]) continue;`).
+  - The notebook has no Prim, only Kruskal, so Prim is written as Dijkstra's twin: a priority queue, `key`, `par` and `vis`. The only difference is the test: `w < key[v]` instead of `d + w < dist[v]`.
+  - The code has no comments, unlike the notebook, because Seif removed every comment earlier.
+- **Checked, locally:**
+  - The new graph code against the old one:
+    - Same distances from every area, on the city and on 300 random graphs, and every route has its stated length.
+    - Same tree weight for Prim every time.
+    - Of 2,000 random trips on the city, 1,995 are the same and 5 are shorter because ties break differently; none is longer.
+    - The SRS example is still A, B, C = 12 km.
+  - `dotnet build` with 0 warnings. `api-check.ps1` passes all 49 checks; there are 49 instead of 50 because two checks became one, and nothing was dropped. The API description has 28 paths.
+  - `npm run check`: 32 tests pass, with the same 3 old warnings, and `npm run build` works.
+  - A browser walk-through as a new test leader (laptop size) and a new test rider (phone size):
+    - The leader pages: Today, Map (Shop to Makadi is still 55 km), the New order dialog, the Reports calendar, and Assign.
+    - The rider's trip, planned by the new code: 4 stops, 163 km, with an address on every stop. One delivery was confirmed.
+- **SRS:** section 5 now says "adjacency list" and "priority queue", explains that Dijkstra and Prim differ in one line, and 5.3 notes the change. `GET /auth/me` is out of the API table. The PDF is made again.
+- **Waiting on Seif:** the frontend review lists six whole features that may not be needed. Nothing was removed; Seif decides:
+  - the Map page;
+  - folding the sidebar on a laptop;
+  - the laptop profile menu;
+  - the rider's Account page;
+  - the separate page sizes on phones;
+  - the trip progress card.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Seventieth update (2026-12-09): #59 is live
+
+_#59 is live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #59, with `deploy\deploy.ps1`: Kruskal and `/api/v1/map/network` removed.
 - **Checked over HTTPS, without logging in:**
@@ -839,7 +880,7 @@ Source: `Data Structures II / Lectures` on Google Drive, read 2026-11-25.
 | 5 | Hashing: separate chaining, linear, quadratic, double hashing | `HashTable.cs`: separate chaining only |
 | 6 | Graph density: size, order, max edges, sparse vs dense | `Graph.cs` |
 
-The table above is the console version. The web app keeps lecture 4 without Kruskal (removed 2026-12-09: Prim gives the same tree), and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lecture 6 (density) was removed on 2026-12-08: the map never changes, so the number was always 0.21. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07.
+The table above is the console version. The web app keeps lecture 4 without Kruskal (removed 2026-12-09: Prim gives the same tree), and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lecture 6 (density) was removed on 2026-12-08: the map never changes, so the number was always 0.21. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07. Since 2026-12-09 the graph is an adjacency list, and Dijkstra and Prim use a priority queue, in the style of Seif's CP notebook.
 
 ## Plan
 
@@ -936,6 +977,9 @@ The table above is the console version. The web app keeps lecture 4 without Krus
     - [x] The addresses on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] Kruskal and `/map/network` removed, Prim kept (Seif, 2026-12-09). API check passes locally
     - [x] Kruskal's removal on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
+    - [x] Second line-by-line cleanup (Seif, 2026-12-09); `GET /auth/me` and `expiresAt` removed (Seif). API check, tests, build and a browser walk-through as leader and rider, locally
+    - [x] `Graph.cs` in the style of Seif's CP notebook: adjacency list, Dijkstra and Prim with a priority queue (Seif, 2026-12-09). Same distances and tree weights as before on the city and 300 random graphs; API check passes locally
+    - [ ] The second cleanup and the new `Graph.cs` on the live site: waits for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
@@ -965,7 +1009,7 @@ The table above is the console version. The web app keeps lecture 4 without Krus
 | `README.md` | What Wassal is, the folder map, how to run it |
 | `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
 | `backend/Program.cs` | Startup: secrets, Identity, JWT, errors, Swagger, the forced-password-change rule |
-| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
+| `backend/Algorithms/` | `Graph.cs`: adjacency list, Dijkstra and Prim with a priority queue, in the style of Seif's CP notebook. `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
 | `backend/Data/` | `AppDbContext.cs` (the tables' lengths, indexes and keys), the seed (`DbSeeder.cs`, `MapData.cs`), `Migrations/` |
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
@@ -993,6 +1037,8 @@ The table above is the console version. The web app keeps lecture 4 without Krus
 - **Editing the map from the menu.** Places and roads are seeded once in `Database.cs`.
 
 ## Next step
+
+Put the second cleanup and the new `Graph.cs` live: this waits on Seif's "انشر".
 
 Walk through the redesigned live site on a phone, with Marwan and Borha trying their two requests. This waits on Seif:
 

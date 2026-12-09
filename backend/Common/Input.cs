@@ -18,7 +18,7 @@ public static class Input
     {
         string text = (value ?? "").Replace(" ", "").Replace("-", "").Trim();
         if (text.StartsWith('+')) text = text[1..];
-        return text.Length > 0 && text.All(char.IsAsciiDigit) ? text : "";
+        return text.All(char.IsAsciiDigit) ? text : "";
     }
 
     public static string Phone(string? value) =>

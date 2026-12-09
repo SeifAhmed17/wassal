@@ -18,22 +18,13 @@ export function PageHeader({ title, actions }: { title: string; actions?: ReactN
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl capitalize">{title}</h1>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions}
     </div>
   );
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border border-border bg-card shadow-sm shadow-foreground/[0.03]",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+  return <div className={cn("rounded-2xl border bg-card shadow-sm", className)}>{children}</div>;
 }
 
 export function EmptyState({ title, description }: { title: string; description?: string }) {
@@ -54,7 +45,7 @@ export function SkeletonRows({ rows = 5, className }: { rows?: number; className
   return (
     <div className={cn("space-y-2 p-4", className)} aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="animate-pulse rounded-xl bg-disabled/30 h-10 w-full" />
+        <div key={i} className="h-10 animate-pulse rounded-xl bg-disabled/30" />
       ))}
     </div>
   );
@@ -142,7 +133,7 @@ export function Pager({
 
   if (totalCount === 0) return null;
   return (
-    <div className="flex flex-col gap-3 border-t border-border px-4 py-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t px-4 py-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
         <span className="tnum">
           Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of{" "}
@@ -152,7 +143,7 @@ export function Pager({
           Rows per page
           <select
             aria-label="Rows per page"
-            className="h-9 rounded-lg border border-border-strong bg-card py-1 pl-2.5 pr-8 text-sm text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="h-9 rounded-lg border border-border-strong bg-card py-1 pl-2.5 text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
             value={pageSize}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
           >
@@ -226,7 +217,6 @@ export function ConfirmDialog({
           onClick={async () => {
             setBusy(true);
             await onConfirm().catch(() => undefined);
-            setBusy(false);
             onClose();
           }}
         >
@@ -238,7 +228,7 @@ export function ConfirmDialog({
 }
 
 const TONES: Record<"info" | "warning" | "danger", [string, string]> = {
-  info: ["border-info-border bg-primary-tint", "text-primary"],
+  info: ["border-border-strong bg-primary-tint", "text-primary"],
   warning: ["border-warning-border bg-warning-tint", "text-warning"],
   danger: ["border-destructive-border bg-destructive-tint", "text-destructive"],
 };
@@ -256,9 +246,8 @@ export function InlineAlert({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-2xl border p-4 text-sm leading-6 shadow-sm",
+        "flex gap-3 rounded-2xl border p-4 text-sm leading-6 text-foreground shadow-sm",
         look,
-        "text-foreground",
       )}
       role={tone === "danger" ? "alert" : "status"}
     >

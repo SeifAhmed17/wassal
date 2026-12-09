@@ -4,81 +4,82 @@ public record Edge(int From, int To, int Km);
 
 public class Graph(string[] names)
 {
-    private const int Infinity = int.MaxValue;
-    private readonly int[,] km = new int[names.Length, names.Length];
+    public const int INF = int.MaxValue;
+    private readonly int n = names.Length;
+    private readonly List<(int v, int w)>[] adj = names.Select(_ => new List<(int v, int w)>()).ToArray();
 
     public string[] Names { get; } = names;
-    public int Order => Names.Length;
 
-    public void AddRoad(int a, int b, int distance) => km[a, b] = km[b, a] = distance;
+    public void AddRoad(int u, int v, int w)
+    {
+        adj[u].Add((v, w));
+        adj[v].Add((u, w));
+    }
 
     public List<Edge> Edges()
     {
-        var edges = new List<Edge>();
-        for (int a = 0; a < Order; a++)
-            for (int b = a + 1; b < Order; b++)
-                if (km[a, b] != 0) edges.Add(new(a, b, km[a, b]));
+        List<Edge> edges = [];
+        for (int u = 0; u < n; u++)
+            foreach (var (v, w) in adj[u])
+                if (u < v) edges.Add(new(u, v, w));
         return edges;
     }
 
-    public (int[] dist, int[] prev) ShortestPaths(int source)
+    public (int[] dist, int[] par) Dijkstra(int src)
     {
-        var dist = new int[Order];
-        var prev = new int[Order];
-        var finished = new bool[Order];
-        Array.Fill(dist, Infinity);
-        Array.Fill(prev, -1);
-        dist[source] = 0;
-
-        for (int round = 0; round < Order; round++)
+        int[] dist = new int[n], par = new int[n];
+        Array.Fill(dist, INF);
+        PriorityQueue<int, int> pq = new();
+        dist[src] = 0; par[src] = -1;
+        pq.Enqueue(src, 0);
+        while (pq.TryDequeue(out int u, out int d))
         {
-            int selected = -1;
-            for (int i = 0; i < Order; i++)
-                if (!finished[i] && dist[i] != Infinity && (selected == -1 || dist[i] < dist[selected]))
-                    selected = i;
-            if (selected == -1) break;
-
-            finished[selected] = true;
-            for (int next = 0; next < Order; next++)
+            if (d > dist[u]) continue;
+            foreach (var (v, w) in adj[u])
             {
-                if (km[selected, next] == 0 || finished[next]) continue;
-                int through = dist[selected] + km[selected, next];
-                if (through < dist[next]) (dist[next], prev[next]) = (through, selected);
+                if (d + w < dist[v])
+                {
+                    dist[v] = d + w;
+                    par[v] = u;
+                    pq.Enqueue(v, dist[v]);
+                }
             }
         }
-        return (dist, prev);
+        return (dist, par);
     }
 
-    public static bool Reachable(int distance) => distance != Infinity;
-
-    public static List<int> Route(int[] prev, int target)
+    public static List<int> Route(int[] par, int target)
     {
-        var route = new List<int>();
-        for (int at = target; at != -1; at = prev[at]) route.Add(at);
-        route.Reverse();
-        return route;
+        List<int> path = [];
+        for (int u = target; u != -1; u = par[u]) path.Add(u);
+        path.Reverse();
+        return path;
     }
 
-    public List<Edge> Prim(int start)
+    public List<Edge> Prim(int src)
     {
-        var tree = new List<Edge>();
-        var inTree = new bool[Order];
-        inTree[start] = true;
-
-        while (tree.Count < Order - 1)
+        int[] key = new int[n], par = new int[n];
+        bool[] vis = new bool[n];
+        Array.Fill(key, INF);
+        List<Edge> treeEdges = [];
+        PriorityQueue<int, int> pq = new();
+        key[src] = 0; par[src] = -1;
+        pq.Enqueue(src, 0);
+        while (pq.TryDequeue(out int u, out _))
         {
-            Edge? cheapest = null;
-            for (int a = 0; a < Order; a++)
+            if (vis[u]) continue;
+            vis[u] = true;
+            if (par[u] != -1) treeEdges.Add(new(par[u], u, key[u]));
+            foreach (var (v, w) in adj[u])
             {
-                if (!inTree[a]) continue;
-                for (int b = 0; b < Order; b++)
-                    if (!inTree[b] && km[a, b] != 0 && (cheapest == null || km[a, b] < cheapest.Km))
-                        cheapest = new(a, b, km[a, b]);
+                if (!vis[v] && w < key[v])
+                {
+                    key[v] = w;
+                    par[v] = u;
+                    pq.Enqueue(v, key[v]);
+                }
             }
-            if (cheapest == null) break;
-            inTree[cheapest.To] = true;
-            tree.Add(cheapest);
         }
-        return tree;
+        return treeEdges;
     }
 }

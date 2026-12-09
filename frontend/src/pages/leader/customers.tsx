@@ -9,11 +9,11 @@ import {
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { ConfirmDialog, EmptyState, Loading, PageHeader, Panel } from "@/components/app/common";
-import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
+import { DialogButtons, Field, PlaceOptions } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, selectClass } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { useMapData } from "@/lib/queries";
 import { cleanPhone, customerSchema } from "@/lib/schemas";
@@ -92,7 +92,7 @@ export function CustomersPage() {
                           <div
                             role="group"
                             aria-label={`Actions for ${customer.name}`}
-                            className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-muted/50 p-1"
+                            className="inline-flex items-center gap-0.5 rounded-xl border bg-muted/50 p-1"
                           >
                             <Button
                               size="icon"
@@ -107,7 +107,7 @@ export function CustomersPage() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              className="size-9 text-destructive hover:bg-destructive/10"
                               aria-label={`Delete ${customer.name}`}
                               title={
                                 customer.orderCount > 0
@@ -126,7 +126,7 @@ export function CustomersPage() {
                   ))}
                 </Table>
                 {list.length === 100 && (
-                  <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                  <p className="border-t px-4 py-3 text-xs text-muted-foreground">
                     Showing the first 100. Type more of the name or mobile to narrow it down.
                   </p>
                 )}

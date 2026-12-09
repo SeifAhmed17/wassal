@@ -1,5 +1,4 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api, onSessionEnded, setAccessToken } from "./api";
 
 function reply(config: InternalAxiosRequestConfig, status: number, data: unknown = {}) {
@@ -28,7 +27,7 @@ describe("api", () => {
       if (config.url === "/auth/refresh") {
         refreshCalls++;
         await pause();
-        return reply(config, 200, { accessToken: "fresh", expiresAt: "", user: rider });
+        return reply(config, 200, { accessToken: "fresh", user: rider });
       }
       return config.headers.get("Authorization") === "Bearer fresh"
         ? reply(config, 200, { url: config.url })

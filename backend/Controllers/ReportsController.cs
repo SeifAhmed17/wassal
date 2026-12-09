@@ -46,13 +46,11 @@ public class ReportsController(AppDbContext db, UserManager<AppUser> users) : Co
         var (_, _, start, end) = Days(from, to, 1);
         var query = db.Orders.Where(o => o.DeliveredAt >= start && o.DeliveredAt < end && o.RiderId != null);
         if (placeId is not null) query = query.Where(o => o.PlaceId == placeId);
-        var delivered = await query.Select(o => new { RiderId = o.RiderId!.Value, o.DeliveryFee }).ToListAsync();
-        List<Guid> ids = delivered.Select(d => d.RiderId).Distinct().ToList();
-        Dictionary<Guid, string> names = await db.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
+        var delivered = await query.Select(o => new { RiderId = o.RiderId!.Value, o.Rider!.FullName, o.DeliveryFee }).ToListAsync();
 
         return delivered
             .GroupBy(d => d.RiderId)
-            .Select(g => new RiderDay(g.Key, names[g.Key], g.Count(), g.Sum(d => d.DeliveryFee)))
+            .Select(g => new RiderDay(g.Key, g.First().FullName, g.Count(), g.Sum(d => d.DeliveryFee)))
             .OrderBy(r => r.Name)
             .ToList();
     }

@@ -6,9 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/input";
 import type { Place } from "@/lib/types";
 
-export const selectClass =
-  "h-11 w-full rounded-xl border border-border-strong bg-card px-4 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10";
-
 export function Field<T>({
   form,
   name,

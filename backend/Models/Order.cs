@@ -41,7 +41,6 @@ public class Order
         RiderId = riderId;
         NotDeliveredReason = null;
         SentBackById = null;
-        LeaveTrip();
     }
 
     public void Cancel(DateTime now)

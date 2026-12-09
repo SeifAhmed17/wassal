@@ -14,7 +14,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     public record LoginRequest(string? Email, string? Password);
     public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
     public record MeView(Guid Id, string Name, string Email, string Role, bool MustChangePassword);
-    public record TokenResponse(string AccessToken, DateTime ExpiresAt, MeView User);
+    public record TokenResponse(string AccessToken, MeView User);
 
     [HttpPost("login")]
     public async Task<TokenResponse> Login(LoginRequest request)
@@ -53,10 +53,6 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     }
 
     [Authorize]
-    [HttpGet("me")]
-    public async Task<MeView> Me() => await DescribeAsync(await CurrentUserAsync());
-
-    [Authorize]
     [HttpPost("change-password")]
     public async Task<TokenResponse> ChangePassword(ChangePasswordRequest request)
     {
@@ -64,10 +60,8 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
         if (request.NewPassword is not null && request.NewPassword == request.CurrentPassword)
             throw AppError.BadRequest("Choose a password different from the current one.");
         IdentityResult changed = await users.ChangePasswordAsync(user, request.CurrentPassword ?? "", request.NewPassword ?? "");
-        if (!changed.Succeeded)
-            throw AppError.BadRequest(changed.Errors.Any(e => e.Code == "PasswordMismatch")
-                ? "The current password is wrong."
-                : string.Join(" ", changed.Errors.Select(e => e.Description)));
+        if (changed.Errors.Any(e => e.Code == "PasswordMismatch")) throw AppError.BadRequest("The current password is wrong.");
+        changed.ThrowIfFailed();
 
         user.MustChangePassword = false;
         (await users.UpdateAsync(user)).ThrowIfFailed();
@@ -78,7 +72,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
     private async Task<TokenResponse> IssueAsync(AppUser user)
     {
         MeView me = await DescribeAsync(user);
-        var (accessToken, expiresAt) = tokens.CreateAccessToken(user, me.Role);
+        string accessToken = tokens.CreateAccessToken(user, me.Role);
 
         DateTime now = DateTime.UtcNow, refreshExpires = now.AddDays(7);
         string refreshToken = TokenService.NewRefreshToken();
@@ -87,7 +81,7 @@ public class AuthController(AppDbContext db, UserManager<AppUser> users, TokenSe
         await db.SaveChangesAsync();
 
         Response.Cookies.Append(RefreshCookie, refreshToken, CookieOptions(refreshExpires));
-        return new TokenResponse(accessToken, expiresAt, me);
+        return new TokenResponse(accessToken, me);
     }
 
     private string? CookieHash() => Request.Cookies[RefreshCookie] is { } token ? TokenService.Hash(token) : null;

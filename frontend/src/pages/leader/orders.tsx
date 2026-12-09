@@ -18,10 +18,9 @@ import {
   StatusBadge,
 } from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
-import { selectClass } from "@/components/app/field";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, selectClass } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { cairoYmd, fmtEGP, fmtTime } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
@@ -261,7 +260,7 @@ function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) 
       <div
         role="group"
         aria-label={`Actions for ${order.customer.name}'s order`}
-        className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-muted/50 p-1"
+        className="inline-flex items-center gap-0.5 rounded-xl border bg-muted/50 p-1"
       >
         {live && (
           <>
@@ -278,7 +277,7 @@ function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) 
             <Button
               size="icon"
               variant="ghost"
-              className="size-9 text-warning hover:bg-warning/10 hover:text-warning"
+              className="size-9 text-warning hover:bg-warning/10"
               title="Cancel order"
               aria-label={`Cancel order for ${order.customer.name}`}
               onClick={() => confirm("cancel")}
@@ -315,7 +314,7 @@ function RowActions({ order, open }: { order: OrderView; open: (dialog: Dialog) 
           <Button
             size="icon"
             variant="ghost"
-            className="size-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="size-9 text-destructive hover:bg-destructive/10"
             title="Delete order"
             aria-label={`Delete order for ${order.customer.name}`}
             onClick={() => confirm("delete")}

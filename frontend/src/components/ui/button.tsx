@@ -24,7 +24,7 @@ type Look = {
 
 export const buttonVariants = ({ variant = "default", size = "default", className }: Look = {}) =>
   cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
     VARIANTS[variant],
     SIZES[size],
     className,
@@ -38,7 +38,7 @@ export function AnimatedButtonLabel({ children }: { children: ReactNode }) {
       </span>
       <span
         aria-hidden="true"
-        className="absolute left-1/2 top-full block w-full -translate-x-1/2 transition-transform duration-300 group-hover:-translate-y-full"
+        className="absolute left-1/2 top-full w-full -translate-x-1/2 transition-transform duration-300 group-hover:-translate-y-full"
       >
         {children}
       </span>

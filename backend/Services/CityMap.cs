@@ -7,7 +7,7 @@ public record FeeQuote(int DistanceKm, int DeliveryFee);
 public class CityMap(Graph graph)
 {
     private const int BaseFee = 15, FeePerKm = 2;
-    private readonly int[] fromShop = graph.ShortestPaths(MapData.Shop).dist;
+    private readonly int[] fromShop = graph.Dijkstra(MapData.Shop).dist;
 
     public Graph Graph { get; } = graph;
 
@@ -20,14 +20,14 @@ public class CityMap(Graph graph)
         return new CityMap(graph);
     }
 
-    public int RequirePlace(int id) => id >= 0 && id < Graph.Order ? id : throw AppError.BadRequest("Unknown area.");
+    public int RequirePlace(int id) => id >= 0 && id < Graph.Names.Length ? id : throw AppError.BadRequest("Unknown area.");
 
     public string NameOf(int id) => Graph.Names[id];
 
     public FeeQuote Quote(int placeId)
     {
         int km = fromShop[RequirePlace(placeId)];
-        return Graph.Reachable(km)
+        return km != Graph.INF
             ? new(km, BaseFee + FeePerKm * km)
             : throw AppError.Conflict($"The shop has no road to {NameOf(placeId)}.");
     }

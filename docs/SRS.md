@@ -217,12 +217,12 @@ This is the course part of the project, and all of it lives in the map.
 
 | Structure or algorithm | Its job in Wassal | Lecture | File |
 |---|---|---|---|
-| Graph (adjacency matrix) | The city: 15 areas and 21 roads | 4 | `Algorithms/Graph.cs` |
-| Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
-| Prim | The spanning tree that orders a rider's stops | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
+| Graph (adjacency list) | The city: 15 areas and 21 roads | 4 | `Algorithms/Graph.cs` |
+| Dijkstra, with a priority queue | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
+| Prim, with a priority queue | The spanning tree that orders a rider's stops | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
 | Preorder traversal | Walking Prim's tree gives the order of the stops | 1 | `Algorithms/TripPlanner.cs` |
 
-The graph and its algorithms are the team's own code, carried over from the console program.
+The graph and its algorithms are the team's own code, written in the style of the team's competitive-programming notebook. Each area keeps a list of its roads. Dijkstra and Prim are written the same way: a priority queue gives the next area, and an entry that is out of date is skipped when it comes out. The one difference is the test before an area is updated: Dijkstra compares the whole distance from the start (`d + w < dist[v]`), and Prim compares only the single road (`w < key[v]`).
 
 ### 5.1 The delivery fee: Dijkstra
 
@@ -249,13 +249,13 @@ The very shortest round through many stops is the travelling salesman problem, w
 
 ### 5.3 What was removed, and why
 
-On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. On 8 December 2026 density (lecture 6) went too: the map is set once and never changes, so its density was always the same 0.21 and served no purpose. On 9 December 2026 Kruskal went as well: it gave the same tree as Prim, and only an API that nothing used called it; Prim stays, because it orders the rider's stops. The course topics that remain are lecture 4 (the graph, Dijkstra and Prim), and lecture 1 through the preorder walk.
+On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. On 8 December 2026 density (lecture 6) went too: the map is set once and never changes, so its density was always the same 0.21 and served no purpose. On 9 December 2026 Kruskal went as well: it gave the same tree as Prim, and only an API that nothing used called it; Prim stays, because it orders the rider's stops. Also on 9 December 2026, the adjacency matrix became an adjacency list, and Dijkstra and Prim moved from round-by-round scans to a priority queue, like the team's notebook; they give the same distances and the same tree. The course topics that remain are lecture 4 (the graph, Dijkstra and Prim), and lecture 1 through the preorder walk.
 
 ## 6. Database
 
 | Table | What it holds |
 |---|---|
-| `Places` | The 15 areas. The id (0 to 14) is the graph's matrix index, and 0 is the shop |
+| `Places` | The 15 areas. The id (0 to 14) is the area's number in the graph, and 0 is the shop |
 | `Roads` | The 21 roads: two place ids and the km. At every start the app makes them match `Data/MapData.cs` |
 | `Customers` | Name, mobile (unique), area and address |
 | `Orders` | Customer, area, address, description, price, distance, fee, prepaid, rider, trip and stop number, amount collected, who sent it back and why, and the times it was made, delivered and cancelled |
@@ -274,7 +274,7 @@ Every path starts with `/api/v1`. Answers are JSON. An error is `{status, title,
 
 | Area | Who | Endpoints |
 |---|---|---|
-| Login | Everyone | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password`; `GET /auth/me` |
+| Login | Everyone | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password` |
 | Accounts | Leader | `GET /users`, `POST /users`; `POST /users/{id}/disable`, `/enable`, `/reset-password` |
 | Customers | Leader | `GET /customers?search=`, `GET /customers/by-phone?phone=`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` |
 | Orders | Leader | `GET /orders?date=&status=&riderId=`, `GET /orders/open`, `GET /orders/quote?placeId=`, `POST /orders`, `PUT /orders/{id}`, `DELETE /orders/{id}`, `POST /orders/assign`, `POST /orders/{id}/cancel`, `POST /orders/{id}/undeliver`, `PUT /orders/{id}/amount` |
@@ -348,7 +348,7 @@ The project splits into five areas, one per team member or pair. Backend paths a
 
 | Area | Files | Be ready to explain |
 |---|---|---|
-| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim, the trip method and why it is at most twice the best |
+| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency list, Dijkstra and Prim with a priority queue, the trip method and why it is at most twice the best |
 | Orders and customers | `Models/Order.cs` (the order rules), `Models/Customer.cs`, `Dtos/OrderView.cs`, `Controllers/OrdersController.cs`, `Controllers/CustomersController.cs`, `Controllers/MyController.cs` | The four states and each move, the fee, why assigning is all or nothing, how a trip is saved and shown |
 | Accounts and security | `Program.cs`, `Models/AppUser.cs`, `Services/TokenService.cs`, `Controllers/AuthController.cs`, `Controllers/UsersController.cs`, `Common/AppError.cs`, `Common/Input.cs` | Logging in, the access and refresh tokens, the forced password change, roles, errors and input rules |
 | Data and reports | `Models/`, `Data/AppDbContext.cs`, `Data/DbSeeder.cs`, `Data/Migrations/`, `Common/EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables (one class per table in `Models/`, their database rules in `Data/AppDbContext.cs`), the migration, the first-start data, Egypt's days, how the reports add up |

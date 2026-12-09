@@ -10,8 +10,8 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-3 py-5 sm:px-6 sm:py-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl shadow-foreground/10 lg:min-h-[700px] lg:grid-cols-2">
+    <main className="grid min-h-dvh place-items-center px-3 py-5 sm:px-6 sm:py-8">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[2rem] border bg-card shadow-xl shadow-foreground/10 lg:min-h-[700px] lg:grid-cols-2">
         <aside className="relative min-h-56 overflow-hidden bg-foreground sm:min-h-72 lg:min-h-full">
           <img
             src="https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?fm=jpg&q=70&w=1280&auto=format&fit=crop"
@@ -44,7 +44,7 @@ export function AuthCard({
               <img src="/favicon.svg" alt="" className="size-11 shrink-0 shadow-sm" />
               <span className="text-xl font-bold tracking-tight">Wassal</span>
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-[2rem]">{title}</h1>
+            <h1 className="text-3xl tracking-tight sm:text-[2rem]">{title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
             <div className="mt-7">{children}</div>
           </div>

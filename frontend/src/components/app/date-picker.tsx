@@ -4,7 +4,7 @@ import {
   FiChevronRight as ChevronRight,
 } from "react-icons/fi";
 import { useEffect, useRef, useState } from "react";
-import { selectClass } from "@/components/app/field";
+import { selectClass } from "@/components/ui/input";
 import { cairoYmd, fmtDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -30,13 +30,13 @@ export function DatePicker({
   id,
   value,
   min = "",
-  max = "9999-12-31",
+  max,
   onChange,
 }: {
   id: string;
   value: string;
   min?: string;
-  max?: string;
+  max: string;
   onChange: (day: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -91,14 +91,13 @@ export function DatePicker({
       <button
         ref={trigger}
         id={id}
-        type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-describedby={`${id}-value`}
         onClick={toggle}
         className={cn(
           selectClass,
-          "flex items-center justify-between gap-3 whitespace-nowrap text-left tnum",
+          "flex items-center justify-between gap-3 whitespace-nowrap tnum",
           open && "border-primary ring-4 ring-primary/10",
         )}
       >
@@ -111,13 +110,12 @@ export function DatePicker({
           role="dialog"
           aria-label="Choose a day"
           className={cn(
-            "absolute top-full z-30 mt-1.5 w-72 rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-md",
+            "absolute top-full z-30 mt-1.5 w-72 rounded-2xl border bg-card p-3 shadow-md",
             alignEnd ? "right-0" : "left-0",
           )}
         >
           <div className="mb-2 flex items-center justify-between">
             <button
-              type="button"
               aria-label="Previous month"
               className={navClass}
               disabled={ymd(new Date(Date.UTC(year, monthIndex, 0))) < min}
@@ -127,7 +125,6 @@ export function DatePicker({
             </button>
             <span className="text-sm font-semibold">{monthFormat.format(month)}</span>
             <button
-              type="button"
               aria-label="Next month"
               className={navClass}
               disabled={ymd(new Date(Date.UTC(year, monthIndex + 1, 1))) > max}
@@ -152,7 +149,6 @@ export function DatePicker({
               return (
                 <button
                   key={day}
-                  type="button"
                   aria-label={fmtDay(day)}
                   aria-pressed={chosen}
                   disabled={day < min || day > max}
@@ -171,9 +167,8 @@ export function DatePicker({
           </div>
 
           {today >= min && today <= max && (
-            <div className="mt-2 flex justify-end border-t border-border pt-2">
+            <div className="mt-2 flex justify-end border-t pt-2">
               <button
-                type="button"
                 onClick={() => pick(today)}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-primary transition hover:bg-primary-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >

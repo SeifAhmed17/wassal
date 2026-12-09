@@ -3,7 +3,6 @@ $ErrorActionPreference = 'Stop'
 
 function Invoke-Step([scriptblock]$Command, [string]$Failure) {
     $ErrorActionPreference = 'Continue'
-    $global:LASTEXITCODE = 0
     & $Command
     if (-not $? -or $LASTEXITCODE) { throw "$Failure (exit code $LASTEXITCODE)" }
 }

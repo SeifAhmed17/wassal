@@ -70,7 +70,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         });
     }
 
-    internal sealed class UtcConverter() : ValueConverter<DateTime, DateTime>(
+    class UtcConverter() : ValueConverter<DateTime, DateTime>(
         value => value,
         value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
 }

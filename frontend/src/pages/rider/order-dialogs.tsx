@@ -24,6 +24,14 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
     validationSchema: amountSchema,
     onSubmit: ({ collectedAmount }) => deliver.mutate(Number(collectedAmount)),
   });
+  const buttons = (
+    <DialogButtons
+      onClose={onClose}
+      loading={deliver.isPending}
+      label="Confirm delivered"
+      icon={<Check aria-hidden />}
+    />
+  );
 
   return (
     <Modal onClose={onClose} title={`Delivered to ${order.customer.name}`}>
@@ -36,14 +44,7 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
         >
           <p className="text-xl font-semibold">Prepaid: collect nothing.</p>
           <p className="mt-1 text-sm text-muted-foreground">{order.description}</p>
-          <div className="mt-4">
-            <DialogButtons
-              onClose={onClose}
-              loading={deliver.isPending}
-              label="Confirm delivered"
-              icon={<Check aria-hidden />}
-            />
-          </div>
+          <div className="mt-4">{buttons}</div>
         </form>
       ) : (
         <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
@@ -60,12 +61,7 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
               {...form.getFieldProps("collectedAmount")}
             />
           </Field>
-          <DialogButtons
-            onClose={onClose}
-            loading={deliver.isPending}
-            label="Confirm delivered"
-            icon={<Check aria-hidden />}
-          />
+          {buttons}
         </form>
       )}
     </Modal>

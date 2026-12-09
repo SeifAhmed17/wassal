@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,8 +43,7 @@ public class AppErrorHandler(IProblemDetailsService problems) : IExceptionHandle
         return problems.TryWriteAsync(new()
         {
             HttpContext = context,
-            ProblemDetails = new() { Status = error.Status, Title = error.Title, Detail = error.Message },
-            Exception = exception,
+            ProblemDetails = new() { Title = error.Title, Detail = error.Message },
         });
     }
 }
