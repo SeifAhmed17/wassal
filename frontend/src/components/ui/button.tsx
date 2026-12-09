@@ -1,50 +1,37 @@
-import * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
-type ButtonSize = "default" | "sm" | "lg" | "icon";
-
-const buttonBase =
-  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
-
-const variantClasses: Record<ButtonVariant, string> = {
+const VARIANTS = {
   default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
   destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
   outline:
     "border border-border-strong bg-card text-foreground shadow-sm hover:border-primary/40 hover:bg-primary-tint",
-  secondary: "bg-primary-tint text-fg-secondary hover:bg-border",
   ghost: "text-primary hover:bg-primary-tint",
-  link: "text-primary underline-offset-4 hover:underline",
 };
 
-const sizeClasses: Record<ButtonSize, string> = {
+const SIZES = {
   default: "h-11 px-5",
   sm: "h-9 rounded-lg px-3 text-xs",
   lg: "h-12 px-7",
   icon: "size-11",
 };
 
-function buttonVariants({
-  variant = "default",
-  size = "default",
-  className,
-}: {
-  variant?: ButtonVariant | undefined;
-  size?: ButtonSize | undefined;
+type Look = {
+  variant?: keyof typeof VARIANTS | undefined;
+  size?: keyof typeof SIZES | undefined;
   className?: string | undefined;
-} = {}) {
-  return cn(buttonBase, variantClasses[variant], sizeClasses[size], className);
-}
+};
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  animatedLabel?: string | undefined;
-}
+export const buttonVariants = ({ variant = "default", size = "default", className }: Look = {}) =>
+  cn(
+    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+    VARIANTS[variant],
+    SIZES[size],
+    className,
+  );
 
-export function AnimatedButtonLabel({ children }: { children: React.ReactNode }) {
+export function AnimatedButtonLabel({ children }: { children: ReactNode }) {
   return (
-    // The line is as tall as the box (leading-6 = h-6), so the text sits in its middle, level with the icon.
     <span className="relative block h-6 overflow-hidden leading-6">
       <span className="block transition-transform duration-300 group-hover:-translate-y-full">
         {children}
@@ -59,22 +46,25 @@ export function AnimatedButtonLabel({ children }: { children: React.ReactNode })
   );
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, animatedLabel, children, ...props }, ref) => (
+export function Button({
+  className,
+  variant,
+  size,
+  animatedLabel,
+  children,
+  ...props
+}: ComponentProps<"button"> & Look & { animatedLabel?: string | undefined }) {
+  return (
     <button
       className={buttonVariants({
         variant,
         size,
         className: cn(className, animatedLabel && "group"),
       })}
-      ref={ref}
       {...props}
     >
       {children}
       {animatedLabel && <AnimatedButtonLabel>{animatedLabel}</AnimatedButtonLabel>}
     </button>
-  ),
-);
-Button.displayName = "Button";
-
-export { Button, buttonVariants };
+  );
+}

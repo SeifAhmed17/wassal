@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Wassal.Controllers;
 
-/// <summary>The leader creates every account; there is no sign-up.</summary>
 [ApiController]
 [Route("api/v1/users")]
 [Authorize(Roles = Roles.Leader)]
@@ -22,7 +21,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
         return await (from user in db.Users
                       join userRole in db.UserRoles on user.Id equals userRole.UserId
                       join role in db.Roles on userRole.RoleId equals role.Id
-                      orderby role.Name, user.FullName // "Leader" sorts before "Rider"
+                      orderby role.Name, user.FullName
                       select new UserView(user.Id, user.FullName, user.Email!, role.Name!,
                           !(user.LockoutEnd != null && user.LockoutEnd > now)))
             .ToListAsync();
@@ -39,7 +38,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
             throw AppError.Conflict("An account with this email already exists.");
 
         var user = new AppUser { UserName = email, Email = email, FullName = name, MustChangePassword = true };
-        (await users.CreateAsync(user, request.Password ?? "")).ThrowIfFailed(); // also checks the password rules
+        (await users.CreateAsync(user, request.Password ?? "")).ThrowIfFailed();
         (await users.AddToRoleAsync(user, request.Role)).ThrowIfFailed();
         return Created($"/api/v1/users/{user.Id}", new UserView(user.Id, name, email, request.Role, true));
     }
@@ -50,7 +49,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
         if (id == User.Id()) throw AppError.Conflict("You cannot disable your own account.");
         AppUser user = await FindAsync(id);
         (await users.SetLockoutEnabledAsync(user, true)).ThrowIfFailed();
-        (await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue)).ThrowIfFailed(); // HHMS's way
+        (await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue)).ThrowIfFailed();
         await db.RefreshTokens.Where(t => t.UserId == id).ExecuteDeleteAsync();
         return NoContent();
     }
@@ -58,8 +57,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
     [HttpPost("{id:guid}/enable")]
     public async Task<IActionResult> Enable(Guid id)
     {
-        AppUser user = await FindAsync(id);
-        (await users.SetLockoutEndDateAsync(user, null)).ThrowIfFailed();
+        (await users.SetLockoutEndDateAsync(await FindAsync(id), null)).ThrowIfFailed();
         return NoContent();
     }
 
@@ -67,8 +65,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
     public async Task<IActionResult> ResetPassword(Guid id, PasswordRequest request)
     {
         AppUser user = await FindAsync(id);
-        string resetToken = await users.GeneratePasswordResetTokenAsync(user);
-        (await users.ResetPasswordAsync(user, resetToken, request.Password ?? "")).ThrowIfFailed(); // checks the rules first
+        (await users.ResetPasswordAsync(user, await users.GeneratePasswordResetTokenAsync(user), request.Password ?? "")).ThrowIfFailed();
         user.MustChangePassword = true;
         (await users.UpdateAsync(user)).ThrowIfFailed();
         await db.RefreshTokens.Where(t => t.UserId == id).ExecuteDeleteAsync();

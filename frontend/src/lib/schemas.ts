@@ -1,11 +1,7 @@
 import * as yup from "yup";
 
-// The same limits as the server (design section 4.9), so most mistakes never leave the phone.
-
-/** Digits only: spaces, dashes and a leading + removed, as the server stores phones. */
 export const cleanPhone = (raw: string) => raw.trim().replace(/[\s-]/g, "").replace(/^\+/, "");
 
-/** Whether a search (part of the name or of the mobile) fits a customer; an empty search fits all. */
 export function customerMatches(customer: { name: string; phone: string }, search: string) {
   const term = search.trim().toLowerCase();
   if (!term) return true;
@@ -15,7 +11,6 @@ export function customerMatches(customer: { name: string; phone: string }, searc
   );
 }
 
-/** The first broken rule's message, or null when the value passes. */
 export function firstError(schema: { validateSync: (value: unknown) => unknown }, value: unknown) {
   try {
     schema.validateSync(value);
@@ -32,17 +27,9 @@ const personName = yup
   .max(60, "Use at most 60 characters.")
   .required("Name is required.");
 
-const email = yup
-  .string()
-  .trim()
-  .email("Enter a valid email address.")
-  .max(100, "Use at most 100 characters.")
-  .required("Email is required.");
-
 export const NEW_PASSWORD_HINT =
   "At least 8 characters, including an uppercase letter, a lowercase letter, and a number.";
 
-/** Identity's rules on the server: at least 8 characters, uppercase, lowercase and a number. */
 const newPassword = yup
   .string()
   .min(8, "Use at least 8 characters.")
@@ -103,7 +90,12 @@ export const resetPasswordSchema = yup.object({ password: newPassword });
 
 export const userSchema = yup.object({
   name: personName,
-  email,
+  email: yup
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(100, "Use at most 100 characters.")
+    .required("Email is required."),
   role: yup.string().oneOf(["Leader", "Rider"], "Choose a role.").required("Choose a role."),
   password: newPassword,
 });
@@ -125,7 +117,6 @@ const orderFields = {
 
 export const editOrderSchema = yup.object(orderFields);
 
-/** customerId is set once the mobile was found; a new customer needs a name instead. */
 export const newOrderSchema = yup.object({
   phone,
   customerId: yup.number().nullable().defined(),
@@ -137,7 +128,6 @@ export const newOrderSchema = yup.object({
   ...orderFields,
 });
 
-/** The money a rider collected: "Delivered" and the leader's "Fix amount". */
 export const amountSchema = yup.object({ collectedAmount: wholeEGP("The amount", 200_000) });
 
 export const notDeliveredSchema = yup.object({
@@ -158,9 +148,6 @@ export const assignSchema = yup.object({
   riderId: yup.string().required("Choose a rider."),
 });
 
-const DAY_MS = 86_400_000;
-
-/** The server allows from ≤ to and at most 366 days counting both ends. */
 export const dayRangeSchema = yup.object({
   from: yup.string().required("Pick the first day."),
   to: yup
@@ -177,6 +164,6 @@ export const dayRangeSchema = yup.object({
       (to, context) =>
         !to ||
         !context.parent.from ||
-        (Date.parse(to) - Date.parse(context.parent.from)) / DAY_MS <= 365,
+        (Date.parse(to) - Date.parse(context.parent.from)) / 86_400_000 <= 365,
     ),
 });

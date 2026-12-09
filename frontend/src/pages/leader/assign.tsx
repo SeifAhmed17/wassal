@@ -2,21 +2,26 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { FiChevronDown as ChevronDown, FiSend as Send, FiX as X } from "react-icons/fi";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { EmptyState, PageHeader, Pager, Panel, SubmitButton } from "@/components/app/common";
+import {
+  EmptyState,
+  Loading,
+  PageHeader,
+  Pager,
+  Panel,
+  StatusBadge,
+  SubmitButton,
+} from "@/components/app/common";
 import { selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
-import { StatusBadge } from "@/components/app/status-badge";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/input";
 import { api, get } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { cairoYmd, fmtDay, fmtEGP, fmtTime } from "@/lib/format";
+import { cairoYmd, fmtDay, fmtEGP, fmtTime, plural } from "@/lib/format";
 import { useRiders } from "@/lib/queries";
 import { assignSchema, firstError } from "@/lib/schemas";
 import type { OrderView } from "@/lib/types";
 
-/** The server sorts by area; this keeps that order and groups the orders under each area. */
 function byArea(orders: OrderView[]) {
   const groups = new Map<string, OrderView[]>();
   for (const order of orders) {
@@ -27,7 +32,6 @@ function byArea(orders: OrderView[]) {
   return [...groups];
 }
 
-const plural = (n: number) => `${n} order${n === 1 ? "" : "s"}`;
 const checkbox = "size-5 accent-primary disabled:cursor-not-allowed disabled:opacity-40";
 
 export function AssignPage() {
@@ -40,19 +44,16 @@ export function AssignPage() {
   const [riderId, setRiderId] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  // Areas start closed: the leader opens the ones he wants to look into.
   const [openAreas, setOpenAreas] = useState<string[]>([]);
   const active = riders.data?.filter((rider) => rider.active) ?? [];
-  // Only waiting orders can be picked: one already with a rider stays with him.
   const waitingIds = new Set(open.data?.filter((order) => !order.rider).map((order) => order.id));
   const chosen = picked.filter((id) => waitingIds.has(id));
   const rider = active.find((r) => r.id === riderId);
-  const riderName = rider?.name ?? "";
-  const chosenRider = rider?.id ?? "";
-  const problem = firstError(assignSchema, { orderIds: chosen, riderId: chosenRider });
+  const body = { orderIds: chosen, riderId: rider?.id ?? "" };
+  const problem = firstError(assignSchema, body);
 
   const assign = useMutation({
-    mutationFn: (body: { orderIds: number[]; riderId: string }) => api.post("/orders/assign", body),
+    mutationFn: (assigned: typeof body) => api.post("/orders/assign", assigned),
   });
 
   const pick = (ids: number[], on: boolean) =>
@@ -87,20 +88,14 @@ export function AssignPage() {
           loading={assign.isPending}
           disabled={problem !== null}
           animatedLabel="Assign"
-          onClick={() => {
-            // The name is read now, so changing the dropdown while the request runs cannot change the toast.
-            const name = riderName;
-            const count = chosen.length;
-            assign.mutate(
-              { orderIds: chosen, riderId: chosenRider },
-              {
-                onSuccess: () => {
-                  toast.success(`${plural(count)} handed to ${name}.`);
-                  setPicked([]);
-                },
+          onClick={() =>
+            assign.mutate(body, {
+              onSuccess: () => {
+                toast.success(`${plural(chosen.length, "order")} handed to ${rider?.name ?? ""}.`);
+                setPicked([]);
               },
-            );
-          }}
+            })
+          }
         >
           <Send aria-hidden />
         </SubmitButton>
@@ -115,7 +110,6 @@ export function AssignPage() {
       <Panel>
         <Loading query={open}>
           {(orders) => {
-            // Each area is one row of the table, so the pages count areas.
             const areas = byArea(orders);
             const pageCount = Math.max(1, Math.ceil(areas.length / pageSize));
             const currentPage = Math.min(page, pageCount);
@@ -172,7 +166,7 @@ export function AssignPage() {
                                 !isOpen && "-rotate-90",
                               )}
                             />
-                            {area} · {plural(rows.length)}
+                            {area} · {plural(rows.length, "order")}
                           </button>
                         </Td>
                       </tr>,

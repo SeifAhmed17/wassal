@@ -8,41 +8,28 @@ namespace Wassal.Controllers;
 [Authorize]
 public class MapController(CityMap city) : ControllerBase
 {
-    public record PlaceView(int Id, string Name);
-    public record RoadView(int From, int To, int Km);
-    public record MapView(List<PlaceView> Places, List<RoadView> Roads);
+    public record MapView(List<Place> Places, List<Edge> Roads);
     public record RouteView(List<int> Places, int DistanceKm);
-    public record TreeView(List<RoadView> Roads, int TotalKm);
+    public record TreeView(List<Edge> Roads, int TotalKm);
     public record NetworkView(TreeView Prim, TreeView Kruskal);
 
-    /// <summary>The whole map: its areas and roads. The rider's trip page draws it too.</summary>
     [HttpGet]
-    public MapView Get()
-    {
-        Graph g = city.Graph;
-        return new MapView(
-            g.Names.Select((name, id) => new PlaceView(id, name)).ToList(),
-            g.Edges().Select(Road).ToList());
-    }
+    public MapView Get() =>
+        new(city.Graph.Names.Select((name, id) => new Place { Id = id, Name = name }).ToList(), city.Graph.Edges());
 
-    /// <summary>Dijkstra between two areas.</summary>
     [HttpGet("route")]
     [Authorize(Roles = Roles.Leader)]
     public RouteView Route(int from, int to)
     {
-        city.RequirePlace(from);
-        city.RequirePlace(to);
-        var (dist, prev) = city.Graph.ShortestPaths(from);
-        if (!Graph.Reachable(dist[to])) throw AppError.Conflict("There is no road between these two areas.");
-        return new RouteView(Graph.Route(prev, to), dist[to]);
+        var (dist, prev) = city.Graph.ShortestPaths(city.RequirePlace(from));
+        return Graph.Reachable(dist[city.RequirePlace(to)])
+            ? new(Graph.Route(prev, to), dist[to])
+            : throw AppError.Conflict("There is no road between these two areas.");
     }
 
-    /// <summary>The minimum spanning tree twice: Prim from the shop, and Kruskal.</summary>
     [HttpGet("network")]
     [Authorize(Roles = Roles.Leader)]
     public NetworkView Network() => new(Tree(city.Graph.Prim(MapData.Shop)), Tree(city.Graph.Kruskal()));
 
-    private static TreeView Tree(List<Edge> roads) => new(roads.Select(Road).ToList(), roads.Sum(r => r.Km));
-
-    private static RoadView Road(Edge edge) => new(edge.From, edge.To, edge.Km);
+    private static TreeView Tree(List<Edge> roads) => new(roads, roads.Sum(r => r.Km));
 }

@@ -4,11 +4,38 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-fourth update): #53 is live, at Seif's "انشر"._
+_2026-12-09 (sixty-fifth update): the code is cleaned up: no comments, nothing unused, shorter (Seif)._
+
+- **Why:** Seif asked for the code to be cleaned, every comment removed, and everything simplified and shortened, dropping any part the program does not need.
+- **Removed parts:**
+  - The "Request access" page (`/register`) and the link to it under the login form. It only said "ask your leader"; `/register` is now the 404 page.
+  - The build plans and the first design in `docs/superpowers/` (8,867 lines). The SRS stays.
+  - `frontend/scripts/make-icons.ps1`. The icons it made stay in `public/`.
+- **Kept on purpose:** Kruskal and `/api/v1/map/network`, the Swagger page, the calendar, and the tests. Claude asked Seif about these; the question was cut off, so Claude kept them, as it had recommended.
+- **Comments:** none left in the backend, the frontend, `deploy.ps1` or `api-check.ps1`. The EF migrations are generated files and are untouched.
+- **Backend:** 680 lines out, 243 in.
+  - The 7 files in `Data/Configurations/` are now one `OnModelCreating` in `AppDbContext.cs`; `Common/OpenApiSetup.cs` is now in `Program.cs`.
+  - Unused code removed: the `TripPlan` record, `CityMap.IsPlace`, the copied view classes, and the `EntityFrameworkCore.Tools` package (`dotnet ef` still works).
+  - Settings that never changed are now constants with the same values: the fee (15 + 2 × km), the token times (15 minutes, 7 days), the token issuer. `appsettings.json` keeps only logging. Secrets still come from user secrets and the deploy script.
+  - The database model is unchanged: EF finds no change against the last migration.
+- **Frontend:** 1,084 lines out, 492 in; `src/` went from 54 to 45 files.
+  - Small files merged into the files that use them (label, textarea, password input and skeleton into `ui/input.tsx` and `common.tsx`; loading, status badge, guard, watchers, vitest config).
+  - Unused props, exports, button variants, CSS variables and type fields removed. The toast CSS import went: the toast library already adds it. The CSS download is 60 KB instead of 77 KB.
+  - The look and every text stay the same.
+- **Checked:**
+  - `dotnet build`: 0 warnings. `api-check.ps1` against the local backend: all 50 checks pass. Swagger and `/openapi/v1.json` answer, with the same 30 paths and no route changed.
+  - `npm run check`: 32 tests pass. `npm run build` passes.
+  - Locally in the browser, as the leader: Today, Orders (date picker, new order form with the fee, form errors), Assign, Customers (add and delete a test customer, with the confirm dialog and toasts), Map, Reports.
+  - As a rider on a phone: log in, trip, history, account, change password.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Sixty-fourth update (2026-12-09): #53 is live
+
+_#53 is live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #53, with `deploy\deploy.ps1`: the login picture of a delivery rider.
 - **Checked over HTTPS, without logging in:** the served app has the new picture and not the drone view; the picture itself loads (200); open orders still need a login (401), and `http://` still sends to `https://`.
-- **Everything merged into `main` is on the live site.**
+- **Everything merged into `main` is on the live site** (until the sixty-fifth update).
 
 ### Sixty-third update (2026-12-09): the login picture shows a delivery rider
 
@@ -781,7 +808,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
   - [x] Login and accounts: two roles, first leader from the server settings, forced password change, disable, password reset. Exercised with curl and `api-check.ps1`
   - [x] Orders: assign (an order already with a rider is refused), cancel, "not delivered" with a reason, delivered with the money collected, prepaid, leader fixes. Every rule in the self-test; the API paths in `api-check.ps1`
   - [x] Money and sales: each rider's total for a chosen day, daily sales for a date range, the rider's own history. Exercised against the API
-  - [x] Delivery fee: 15 + 2 × km, stored with each order, settings in `appsettings.json`. In the self-test; the quote gives 97 for Makadi (41 km)
+  - [x] Delivery fee: 15 + 2 × km, stored with each order, constants in `Services/CityMap.cs` (settings in `appsettings.json` until the sixty-fifth update). In the self-test; the quote gives 97 for Makadi (41 km)
   - [x] Rider trip (`TripPlanner.cs`) and its brute-force check: 30 random sets, always between the best and twice the best
   - [x] Frontend: HHMS stack and look, rider pages for the phone, leader pages, the SVG map. 15 steps, each reviewed; 26 tests
   - [x] Checked in the browser, locally: the full walk-through against the API (see the update above)
@@ -843,6 +870,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The table colours on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] The login picture shows a delivery rider (Seif, 2026-12-09). Browser check, laptop and phone
     - [x] The login picture on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
+    - [x] Code cleanup (Seif, 2026-12-09): no comments, unused parts removed, shorter. API check, tests and every page checked locally
+    - [!] The cleanup on the live site — waiting for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
@@ -871,13 +900,13 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 |---|---|
 | `README.md` | What Wassal is, the folder map, how to run it |
 | `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
-| `backend/Program.cs` | Startup: settings, Identity, JWT, errors, Swagger, the forced-password-change rule |
+| `backend/Program.cs` | Startup: secrets, Identity, JWT, errors, Swagger, the forced-password-change rule |
 | `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
-| `backend/Data/` | `AppDbContext.cs`, the seed (`DbSeeder.cs`, `MapData.cs`), `Configurations/` (one EF configuration per table), `Migrations/` |
+| `backend/Data/` | `AppDbContext.cs` (the tables' lengths, indexes and keys), the seed (`DbSeeder.cs`, `MapData.cs`), `Migrations/` |
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
 | `backend/Services/` | `CityMap.cs`: the map loaded once from the database, and the fee quote. `TokenService.cs`: the login tokens |
-| `backend/Common/` | Errors, input rules, Cairo time, the Swagger setup |
+| `backend/Common/` | Errors, input rules, Cairo time |
 | `backend/Dtos/` | `OrderView.cs`: how an order is sent to the app |
 | `backend/Tests/` | `api-check.ps1`, the end-to-end check against the running API (local only) |
 | `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
@@ -888,7 +917,6 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 | `docs/SRS.md` | Requirements document for the team (the source) |
 | `docs/SRS.pdf` | The same document as a 14-page PDF, made from `docs/SRS.md` by `docs/srs/build-pdf.py` |
 | `docs/srs/` | The SRS diagrams and the script that makes the PDF |
-| `docs/superpowers/` | The design and the two build plans |
 
 ## Deliberately left out
 

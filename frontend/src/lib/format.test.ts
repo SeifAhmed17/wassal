@@ -3,7 +3,6 @@ import { addDaysYmd, cairoYmd, fmtEGP, fmtTime } from "./format";
 
 describe("format", () => {
   it("counts a day in Cairo time, not UTC", () => {
-    // 23:30 in Cairo on 7 December is 21:30 UTC; 00:30 on the 8th is 22:30 UTC.
     expect(cairoYmd(new Date("2026-12-07T21:30:00Z"))).toBe("2026-12-07");
     expect(cairoYmd(new Date("2026-12-07T22:30:00Z"))).toBe("2026-12-08");
   });

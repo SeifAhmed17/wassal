@@ -18,17 +18,18 @@ import {
   FiX as X,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { LeaderWatcher, RiderWatcher } from "@/components/app/watchers";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+import { gainedOrder, openOrderIds } from "@/lib/news";
+import { myTripQuery, todayQuery } from "@/lib/queries";
 import type { Me, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type NavItem = { to: string; label: string; icon: IconType };
-
-const NAV: Record<Role, NavItem[]> = {
+const NAV: Record<Role, { to: string; label: string; icon: IconType }[]> = {
   Rider: [
     { to: "/trip", label: "My trip", icon: Navigation },
     { to: "/history", label: "History", icon: HistoryIcon },
@@ -45,13 +46,31 @@ const NAV: Record<Role, NavItem[]> = {
   ],
 };
 
-function Brand({
-  onClick,
-  compact = false,
-}: {
-  onClick?: (() => void) | undefined;
-  compact?: boolean;
-}) {
+function RiderWatcher() {
+  const { data } = useQuery(myTripQuery);
+  const seen = useRef<number[] | undefined>(undefined);
+  useEffect(() => {
+    if (!data) return;
+    const ids = openOrderIds(data);
+    if (gainedOrder(seen.current, ids)) toast.info("New order for you");
+    seen.current = ids;
+  }, [data]);
+  return null;
+}
+
+function LeaderWatcher() {
+  const { data } = useQuery(todayQuery);
+  const seen = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!data) return;
+    if (seen.current !== undefined && data.sentBack > seen.current)
+      toast.warning("An order was sent back");
+    seen.current = data.sentBack;
+  }, [data]);
+  return null;
+}
+
+function Brand({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
   return (
     <Link
       to="/"
@@ -100,7 +119,6 @@ function NavMenu({
           </NavLink>
         ))}
       </nav>
-      {/* Only Log out here; Change password is in the account menu (and the rider's Account page). */}
       <div className="mt-6 border-t border-border pt-4">
         <Button
           variant="ghost"
@@ -203,7 +221,6 @@ function ProfileMenu({ user, logout }: { user: Me; logout: () => Promise<void> }
   );
 }
 
-/** The frame of every page after login: a sidebar on a computer, a menu button and side menu on a phone. */
 export function Shell() {
   const { user, logout } = useAuth();
   const location = useLocation();

@@ -15,16 +15,59 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Trip> Trips => Set<Trip>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
-    {
-        // Every time is stored in UTC; reading it back marks it as UTC so the JSON ends in "Z".
+    protected override void ConfigureConventions(ModelConfigurationBuilder configuration) =>
         configuration.Properties<DateTime>().HaveConversion<UtcConverter>();
-    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCreating(builder); // Identity's own tables first
-        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly); // one class per entity, in Data/Configurations
+        base.OnModelCreating(builder);
+
+        builder.Entity<AppUser>().Property(u => u.FullName).HasMaxLength(60);
+
+        builder.Entity<Place>(place =>
+        {
+            place.Property(p => p.Id).ValueGeneratedNever();
+            place.Property(p => p.Name).HasMaxLength(40);
+        });
+
+        builder.Entity<Road>(road =>
+        {
+            road.HasOne<Place>().WithMany().HasForeignKey(r => r.FromPlaceId).OnDelete(DeleteBehavior.Restrict);
+            road.HasOne<Place>().WithMany().HasForeignKey(r => r.ToPlaceId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Customer>(customer =>
+        {
+            customer.Property(c => c.Name).HasMaxLength(60);
+            customer.Property(c => c.Phone).HasMaxLength(15);
+            customer.HasIndex(c => c.Phone).IsUnique();
+            customer.Property(c => c.Address).IsRequired().HasMaxLength(200);
+            customer.HasOne<Place>().WithMany().HasForeignKey(c => c.PlaceId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Trip>().HasOne<AppUser>().WithMany().HasForeignKey(t => t.RiderId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Order>(order =>
+        {
+            order.Property(o => o.Address).HasMaxLength(200);
+            order.Property(o => o.Description).HasMaxLength(200);
+            order.Property(o => o.NotDeliveredReason).HasMaxLength(200);
+            order.Property(o => o.RowVersion).IsRowVersion();
+            order.HasOne(o => o.Customer).WithMany().HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne<Place>().WithMany().HasForeignKey(o => o.PlaceId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne(o => o.Rider).WithMany().HasForeignKey(o => o.RiderId).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne(o => o.SentBackBy).WithMany().HasForeignKey(o => o.SentBackById).OnDelete(DeleteBehavior.Restrict);
+            order.HasOne<Trip>().WithMany().HasForeignKey(o => o.TripId).OnDelete(DeleteBehavior.Restrict);
+            order.HasIndex(o => o.CreatedAt);
+            order.HasIndex(o => o.DeliveredAt);
+        });
+
+        builder.Entity<RefreshToken>(token =>
+        {
+            token.Property(t => t.TokenHash).HasMaxLength(64);
+            token.HasIndex(t => t.TokenHash).IsUnique();
+            token.HasOne<AppUser>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     internal sealed class UtcConverter() : ValueConverter<DateTime, DateTime>(

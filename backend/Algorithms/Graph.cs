@@ -1,49 +1,26 @@
 namespace Wassal.Algorithms;
 
-/// <summary>A road between two places, with its length in km.</summary>
 public record Edge(int From, int To, int Km);
 
-/// <summary>
-/// The map: an undirected weighted graph stored as an adjacency matrix.
-/// km[a, b] is the road length between place a and place b, 0 means "no road".
-/// Lecture 4: shortest paths (Dijkstra) and minimum spanning trees (Prim, Kruskal).
-/// </summary>
-public class Graph
+public class Graph(string[] names)
 {
     private const int Infinity = int.MaxValue;
-    private readonly int[,] km;
+    private readonly int[,] km = new int[names.Length, names.Length];
 
-    public string[] Names { get; }
-
-    public Graph(string[] names)
-    {
-        Names = names;
-        km = new int[names.Length, names.Length];
-    }
-
-    /// <summary>Order = number of vertices |V|.</summary>
+    public string[] Names { get; } = names;
     public int Order => Names.Length;
 
-    public void AddRoad(int a, int b, int distance)
-    {
-        km[a, b] = distance;
-        km[b, a] = distance;
-    }
+    public void AddRoad(int a, int b, int distance) => km[a, b] = km[b, a] = distance;
 
     public List<Edge> Edges()
     {
         var edges = new List<Edge>();
         for (int a = 0; a < Order; a++)
             for (int b = a + 1; b < Order; b++)
-                if (km[a, b] != 0) edges.Add(new Edge(a, b, km[a, b]));
+                if (km[a, b] != 0) edges.Add(new(a, b, km[a, b]));
         return edges;
     }
 
-    /// <summary>
-    /// Dijkstra, the table method from lecture 4: every round, select the closest place
-    /// that is not finished yet, then try to improve its neighbours through it.
-    /// dist[i] is the shortest distance from source to i, prev[i] is the place before i on that route.
-    /// </summary>
     public (int[] dist, int[] prev) ShortestPaths(int source)
     {
         var dist = new int[Order];
@@ -59,18 +36,14 @@ public class Graph
             for (int i = 0; i < Order; i++)
                 if (!finished[i] && dist[i] != Infinity && (selected == -1 || dist[i] < dist[selected]))
                     selected = i;
-            if (selected == -1) break; // the rest cannot be reached
+            if (selected == -1) break;
 
             finished[selected] = true;
             for (int next = 0; next < Order; next++)
             {
                 if (km[selected, next] == 0 || finished[next]) continue;
-                int throughSelected = dist[selected] + km[selected, next];
-                if (throughSelected < dist[next])
-                {
-                    dist[next] = throughSelected;
-                    prev[next] = selected;
-                }
+                int through = dist[selected] + km[selected, next];
+                if (through < dist[next]) (dist[next], prev[next]) = (through, selected);
             }
         }
         return (dist, prev);
@@ -78,7 +51,6 @@ public class Graph
 
     public static bool Reachable(int distance) => distance != Infinity;
 
-    /// <summary>Walks prev[] backwards from the target to rebuild the route, source first.</summary>
     public static List<int> Route(int[] prev, int target)
     {
         var route = new List<int>();
@@ -87,18 +59,12 @@ public class Graph
         return route;
     }
 
-    /// <summary>
-    /// Prim: start from one place, and keep adding the cheapest road that leaves
-    /// the tree built so far. Each edge goes From a place in the tree To the new place.
-    /// </summary>
     public List<Edge> Prim(int start)
     {
         var tree = new List<Edge>();
         var inTree = new bool[Order];
         inTree[start] = true;
 
-        // ponytail: scans the whole matrix for every edge added, O(V^3). Fine for a
-        // city of 15 places; keep a "cheapest road to each place" array if it grows.
         while (tree.Count < Order - 1)
         {
             Edge? cheapest = null;
@@ -107,28 +73,21 @@ public class Graph
                 if (!inTree[a]) continue;
                 for (int b = 0; b < Order; b++)
                     if (!inTree[b] && km[a, b] != 0 && (cheapest == null || km[a, b] < cheapest.Km))
-                        cheapest = new Edge(a, b, km[a, b]);
+                        cheapest = new(a, b, km[a, b]);
             }
-            if (cheapest == null) break; // the map is not connected
+            if (cheapest == null) break;
             inTree[cheapest.To] = true;
             tree.Add(cheapest);
         }
         return tree;
     }
 
-    /// <summary>
-    /// Kruskal: sort all roads from cheapest to most expensive, and take each one
-    /// unless it would close a cycle.
-    /// </summary>
     public List<Edge> Kruskal()
     {
         List<Edge> sorted = Edges();
         sorted.Sort((x, y) => x.Km.CompareTo(y.Km));
 
-        // group[i] says which group place i belongs to. Two places in the same group
-        // are already connected, so a road between them would make a cycle.
-        var group = new int[Order];
-        for (int i = 0; i < Order; i++) group[i] = i;
+        int[] group = Enumerable.Range(0, Order).ToArray();
         int GroupOf(int place)
         {
             while (group[place] != place) place = group[place];

@@ -14,7 +14,7 @@ import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/ap
 import { Modal } from "@/components/app/modal";
 import { Input } from "@/components/ui/input";
 import { ApiError, api, errorMessage, get } from "@/lib/api";
-import { fmtEGP } from "@/lib/format";
+import { fmtEGP, plural } from "@/lib/format";
 import { amountSchema, cleanPhone, editOrderSchema, newOrderSchema } from "@/lib/schemas";
 import type { CustomerView, OrderView, Place, Quote } from "@/lib/types";
 
@@ -29,30 +29,28 @@ type OrderFieldValues = {
 
 type NewOrderValues = OrderFieldValues & { phone: string; customerId: number | null; name: string };
 
-/** Puts the fee for an area in the form, from GET /orders/quote. It stays editable. */
 function useFee(setFee: (fee: string) => void, startKm: number | null) {
   const [km, setKm] = useState<number | null>(startKm);
   const latest = useRef(0);
   const load = async (placeId: string) => {
     const mine = ++latest.current;
     setKm(null);
-    setFee(""); // no fee can be submitted while the quote loads
+    setFee("");
     if (placeId === "") return;
     try {
       const quote = await get<Quote>("/orders/quote", { placeId });
-      if (mine !== latest.current) return; // a newer area was chosen meanwhile
+      if (mine !== latest.current) return;
       setKm(quote.distanceKm);
       setFee(String(quote.deliveryFee));
     } catch (error) {
       if (mine !== latest.current) return;
-      setFee(""); // never leave the previous area's fee in place
+      setFee("");
       toast.error(errorMessage(error));
     }
   };
   return { km, load };
 }
 
-/** Area, address, description, price, fee and prepaid: shared by the new and edit forms. */
 function OrderFields<T extends OrderFieldValues>({
   form,
   places,
@@ -135,12 +133,11 @@ function OrderFields<T extends OrderFieldValues>({
   );
 }
 
-/** New order: the mobile first. A known customer fills in; a new one is completed here. */
 export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: () => void }) {
   const [lookup, setLookup] = useState<"idle" | "looking" | "found" | "new">("idle");
   const [orderCount, setOrderCount] = useState(0);
   const create = useMutation({
-    mutationFn: (body: object) => api.post<OrderView>("/orders", body),
+    mutationFn: (body: object) => api.post("/orders", body),
     onSuccess: () => {
       toast.success("Order added.");
       onClose();
@@ -180,7 +177,6 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
   });
   const fee = useFee((value) => void form.setFieldValue("deliveryFee", value), null);
 
-  // Customers whose mobile starts with what is typed so far (or whose name contains it).
   const typed = form.values.phone.trim();
   const matches = useQuery({
     queryKey: ["customers", typed],
@@ -232,7 +228,7 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
   };
 
   return (
-    <Modal open onOpenChange={onClose} title="New order" className="max-w-2xl">
+    <Modal onClose={onClose} title="New order" className="max-w-2xl">
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <Field form={form} name="phone" label="Customer's mobile">
           <div className="flex gap-2">
@@ -297,9 +293,7 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
           ))}
 
         {lookup === "found" && (
-          <InlineAlert
-            title={`${form.values.name} · ${orderCount} earlier order${orderCount === 1 ? "" : "s"}`}
-          >
+          <InlineAlert title={`${form.values.name} · ${plural(orderCount, "earlier order")}`}>
             The area and address come from the customer's record. Change them here for this order
             only.
           </InlineAlert>
@@ -346,7 +340,7 @@ export function EditOrderDialog({
   onClose: () => void;
 }) {
   const save = useMutation({
-    mutationFn: (body: object) => api.put<OrderView>(`/orders/${order.id}`, body),
+    mutationFn: (body: object) => api.put(`/orders/${order.id}`, body),
     onSuccess: () => {
       toast.success("Order saved.");
       onClose();
@@ -377,8 +371,7 @@ export function EditOrderDialog({
 
   return (
     <Modal
-      open
-      onOpenChange={onClose}
+      onClose={onClose}
       title={`Edit the order for ${order.customer.name}`}
       className="max-w-2xl"
     >
@@ -401,11 +394,10 @@ export function EditOrderDialog({
   );
 }
 
-/** The leader's fix when a rider typed the wrong amount. */
 export function FixAmountDialog({ order, onClose }: { order: OrderView; onClose: () => void }) {
   const fix = useMutation({
     mutationFn: (collectedAmount: number) =>
-      api.put<OrderView>(`/orders/${order.id}/amount`, { collectedAmount }),
+      api.put(`/orders/${order.id}/amount`, { collectedAmount }),
     onSuccess: () => {
       toast.success("Amount fixed.");
       onClose();
@@ -418,7 +410,7 @@ export function FixAmountDialog({ order, onClose }: { order: OrderView; onClose:
   });
 
   return (
-    <Modal open onOpenChange={onClose} title={`Fix the amount for ${order.customer.name}`}>
+    <Modal onClose={onClose} title={`Fix the amount for ${order.customer.name}`}>
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <p className="text-sm leading-6 text-muted-foreground">
           {order.rider?.name ?? "The rider"} recorded {fmtEGP(order.collectedAmount ?? 0)}. The

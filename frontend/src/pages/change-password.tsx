@@ -6,7 +6,7 @@ import { AuthCard } from "@/components/app/auth-card";
 import { SkeletonRows, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/field";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { PasswordInput } from "@/components/ui/password-input";
+import { PasswordInput } from "@/components/ui/input";
 import { api, errorMessage } from "@/lib/api";
 import { LANDING, useAuth } from "@/lib/auth";
 import { changePasswordSchema, NEW_PASSWORD_HINT } from "@/lib/schemas";
@@ -20,7 +20,6 @@ export function ChangePasswordPage() {
     validationSchema: changePasswordSchema,
     onSubmit: async ({ currentPassword, newPassword }) => {
       try {
-        // The server clears "must change", logs out every other device and returns a fresh pair.
         const { data } = await api.post<TokenResponse>("/auth/change-password", {
           currentPassword,
           newPassword,

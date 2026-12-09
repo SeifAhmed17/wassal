@@ -5,15 +5,8 @@ import { PLACES_AT, roadKey } from "@/lib/map-layout";
 import type { Place, Road } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export type MapStop = { placeId: number; number: number; done: boolean };
-
 const ALL = Object.keys(PLACES_AT).map(Number);
 
-/**
- * Our areas and roads on a real street map of Hurghada (OpenStreetMap), each area at its exact
- * point. Highlighted roads are thick in the primary colour; stops carry their number, done ones
- * grey; the shop is amber. The view fits the highlighted roads, or every area when none are.
- */
 export function CityMap({
   places,
   roads,
@@ -24,7 +17,7 @@ export function CityMap({
   places: Place[];
   roads: Road[];
   highlight?: string[] | undefined;
-  stops?: MapStop[] | undefined;
+  stops?: { placeId: number; number: number; done: boolean }[] | undefined;
   className?: string | undefined;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -113,7 +106,6 @@ export function CityMap({
         .addTo(layer);
     }
 
-    // A road too short on screen for its length label hides the label until you zoom in.
     const roomy = () => {
       for (const [line, a, b] of lines) {
         const length = map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b));

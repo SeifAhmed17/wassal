@@ -1,9 +1,3 @@
-# Builds Wassal (API + app) and publishes it to MonsterASP with Web Deploy.
-#   .\deploy\deploy.ps1             build and publish
-#   .\deploy\deploy.ps1 -BuildOnly  build into %TEMP%\wassal-site and stop, to try it locally
-# Publishing needs deploy\api-settings.json (copy api-settings.example.json and fill it in) and the
-# site's .publishsettings file from the MonsterASP panel in deploy\. Both hold passwords: git
-# ignores them, and they are never handed in or sent to anyone.
 param([switch]$BuildOnly)
 $ErrorActionPreference = 'Stop'
 
@@ -19,10 +13,8 @@ $repo = Split-Path $here
 $out = Join-Path $env:TEMP 'wassal-site'
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 
-# 1. The API
 Invoke-Step { dotnet publish (Join-Path $repo 'backend') -c Release -o $out } 'dotnet publish failed'
 
-# 2. The app, served from the API's wwwroot
 Push-Location (Join-Path $repo 'frontend')
 try {
     if (-not (Test-Path node_modules)) { Invoke-Step { npm ci } 'npm ci failed' }
@@ -34,10 +26,8 @@ $wwwroot = Join-Path $out 'wwwroot'
 New-Item -ItemType Directory -Force $wwwroot | Out-Null
 Copy-Item (Join-Path $repo 'frontend\dist\*') $wwwroot -Recurse -Force
 
-# 3. Stop here to try the site locally
 if ($BuildOnly) { Write-Host "Built in $out"; return }
 
-# 4. Check everything that can fail before any secret is written
 $settingsPath = Join-Path $here 'api-settings.json'
 if (-not (Test-Path $settingsPath)) {
     throw "Missing $settingsPath. Copy api-settings.example.json to api-settings.json and fill it in."
@@ -53,7 +43,6 @@ $server = $publish.publishUrl
 if ($server -notmatch ':\d+$') { $server = "${server}:8172" }
 $site = $publish.msdeploySite
 
-# 5. The server's secrets, written only into the publish folder and always removed afterwards
 $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json
 foreach ($key in 'ConnectionString', 'FirstLeaderName', 'FirstLeaderEmail', 'FirstLeaderPassword') {
     if (-not $settings.$key) { throw "api-settings.json: $key is empty." }
@@ -80,7 +69,6 @@ $production = @{
 }
 $productionFile = Join-Path $out 'appsettings.Production.json'
 
-# 6. Web Deploy with the MonsterASP publish profile
 try {
     $production | ConvertTo-Json -Depth 4 | Set-Content $productionFile -Encoding utf8
     Invoke-Step {

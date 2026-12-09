@@ -8,11 +8,10 @@ import {
 } from "react-icons/fi";
 import { useState } from "react";
 import { CityMap } from "@/components/app/city-map";
-import { EmptyState, PageHeader, Panel, SubmitButton } from "@/components/app/common";
-import { Loading } from "@/components/app/loading";
+import { EmptyState, Loading, PageHeader, Panel, SubmitButton } from "@/components/app/common";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { fmtEGP } from "@/lib/format";
+import { fmtEGP, plural } from "@/lib/format";
 import { routeRoads } from "@/lib/map-layout";
 import { myTripQuery, useMapData } from "@/lib/queries";
 import type { OrderView, Trip } from "@/lib/types";
@@ -23,8 +22,6 @@ const mapsUrl = (order: OrderView) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${order.address}, ${order.placeName}, Hurghada, Egypt`,
   )}`;
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function TripPage() {
   const query = useQuery(myTripQuery);
@@ -42,41 +39,38 @@ export function TripPage() {
 function NoTrip({ waiting }: { waiting: OrderView[] }) {
   const start = useMutation({ mutationFn: () => api.post("/my/trip") });
 
-  if (waiting.length === 0)
-    return (
-      <>
-        <PageHeader title="My trip" />
+  return (
+    <>
+      <PageHeader title="My trip" />
+      {waiting.length === 0 ? (
         <Panel>
           <EmptyState
             title="No orders right now"
             description="When your leader hands you orders, they show up here."
           />
         </Panel>
-      </>
-    );
-
-  return (
-    <>
-      <PageHeader title="My trip" />
-      <SubmitButton
-        size="lg"
-        className="h-14 w-full text-base"
-        loading={start.isPending}
-        animatedLabel="Start trip"
-        onClick={() => start.mutate()}
-      >
-        <Navigation aria-hidden />
-      </SubmitButton>
-      <div className="mt-6">
-        <OrderList orders={waiting} />
-      </div>
+      ) : (
+        <>
+          <SubmitButton
+            size="lg"
+            className="h-14 w-full text-base"
+            loading={start.isPending}
+            animatedLabel="Start trip"
+            onClick={() => start.mutate()}
+          >
+            <Navigation aria-hidden />
+          </SubmitButton>
+          <div className="mt-6">
+            <OrderList orders={waiting} />
+          </div>
+        </>
+      )}
     </>
   );
 }
 
 function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
   const map = useMapData();
-  // The backend sends no trip once every stop is done, so a next stop always exists here.
   const next = trip.stops.find((stop) => !stop.done);
   const completedStops = trip.stops.filter((stop) => stop.done).length;
   const progress = Math.round((completedStops / trip.stops.length) * 100);
@@ -186,7 +180,6 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
   );
 }
 
-/** One order of the next stop, with everything the rider needs at the door. */
 function OrderCard({ order }: { order: OrderView }) {
   const [dialog, setDialog] = useState<"deliver" | "not" | null>(null);
   const close = () => setDialog(null);

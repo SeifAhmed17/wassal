@@ -2,10 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FiMapPin, FiNavigation } from "react-icons/fi";
 import { CityMap } from "@/components/app/city-map";
-import { PageHeader, Panel, SkeletonRows } from "@/components/app/common";
+import { Loading, PageHeader, Panel, SkeletonRows } from "@/components/app/common";
 import { PlaceOptions, selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui/input";
 import { errorMessage, get } from "@/lib/api";
 import { routeRoads } from "@/lib/map-layout";
 import { useMapData } from "@/lib/queries";
@@ -21,7 +20,6 @@ export function MapPage() {
   );
 }
 
-/** The shortest route between service areas, highlighted on the Hurghada area map. */
 function Distance({ map }: { map: MapView }) {
   const [from, setFrom] = useState("0");
   const [to, setTo] = useState("13");

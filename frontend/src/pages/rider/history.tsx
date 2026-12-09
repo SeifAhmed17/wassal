@@ -5,9 +5,7 @@ import {
   FiTruck as Truck,
   FiXCircle as XCircle,
 } from "react-icons/fi";
-import { EmptyState, PageHeader, Panel } from "@/components/app/common";
-import { Loading } from "@/components/app/loading";
-import { StatusBadge } from "@/components/app/status-badge";
+import { EmptyState, Loading, PageHeader, Panel, StatusBadge } from "@/components/app/common";
 import { Table, Td, Th } from "@/components/app/table";
 import { get } from "@/lib/api";
 import { fmtDay, fmtEGP, fmtTime } from "@/lib/format";
@@ -36,7 +34,6 @@ export function HistoryPage() {
           );
           const deliveredOrders = records.filter(({ order }) => order.status === "Delivered");
           const delivered = deliveredOrders.length;
-          // The rider's own money: the fee of every order he delivered, prepaid ones included.
           const fees = deliveredOrders.reduce((sum, { order }) => sum + order.deliveryFee, 0);
           const cancelled = records.filter(({ order }) => order.status === "Cancelled").length;
           const collected = days.reduce((sum, day) => sum + day.collected, 0);

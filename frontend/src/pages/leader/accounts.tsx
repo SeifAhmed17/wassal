@@ -8,14 +8,12 @@ import {
 } from "react-icons/fi";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { ConfirmDialog, PageHeader, Panel } from "@/components/app/common";
+import { ConfirmDialog, Loading, PageHeader, Panel } from "@/components/app/common";
 import { DialogButtons, Field, selectClass } from "@/components/app/field";
-import { Loading } from "@/components/app/loading";
 import { Modal } from "@/components/app/modal";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
+import { Input, PasswordInput } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usersQuery } from "@/lib/queries";
@@ -132,18 +130,12 @@ export function AccountsPage() {
       {resetting && <NewPasswordDialog account={resetting} onClose={() => setResetting(null)} />}
       {disabling && (
         <ConfirmDialog
-          open
-          onOpenChange={() => setDisabling(null)}
+          onClose={() => setDisabling(null)}
           title={`Disable ${disabling.name}?`}
           description="The account is logged out within 15 minutes and cannot log in until you enable it again. Its orders stay with it: move them on the Assign page."
           confirmLabel="Disable account"
           confirmIcon={<Slash aria-hidden />}
-          onConfirm={() =>
-            setActive.mutateAsync({ account: disabling, active: false }).then(
-              () => undefined,
-              () => undefined,
-            )
-          }
+          onConfirm={() => setActive.mutateAsync({ account: disabling, active: false })}
         />
       )}
     </>
@@ -152,9 +144,9 @@ export function AccountsPage() {
 
 function AddAccountDialog({ onClose }: { onClose: () => void }) {
   const add = useMutation({
-    gcTime: 0, // the typed password must not outlive the dialog
+    gcTime: 0,
     mutationFn: (body: { name: string; email: string; role: string; password: string }) =>
-      api.post<UserView>("/users", body),
+      api.post("/users", body),
     onSuccess: (_data, body) => {
       toast.success(`${body.name} added. Hand over the email and the first password.`);
       onClose();
@@ -173,7 +165,7 @@ function AddAccountDialog({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <Modal open onOpenChange={onClose} title="Add an account">
+    <Modal onClose={onClose} title="Add an account">
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <Field form={form} name="name" label="Full name">
           <Input id="name" autoFocus placeholder="Full name" {...form.getFieldProps("name")} />
@@ -229,7 +221,7 @@ function NewPasswordDialog({ account, onClose }: { account: UserView; onClose: (
   });
 
   return (
-    <Modal open onOpenChange={onClose} title={`New password for ${account.name}`}>
+    <Modal onClose={onClose} title={`New password for ${account.name}`}>
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <p className="text-sm leading-6 text-muted-foreground">
           The account is logged out on every device and must choose its own password at the next

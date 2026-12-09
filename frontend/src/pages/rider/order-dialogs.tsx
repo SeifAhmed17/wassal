@@ -4,14 +4,12 @@ import { FiCheck as Check, FiCornerUpLeft as CornerUpLeft } from "react-icons/fi
 import { toast } from "react-toastify";
 import { DialogButtons, Field } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Input, Textarea } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { fmtEGP } from "@/lib/format";
 import { amountSchema, notDeliveredSchema } from "@/lib/schemas";
 import type { OrderView } from "@/lib/types";
 
-/** "Delivered": the total is filled in and can be changed. A prepaid order collects nothing. */
 export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: () => void }) {
   const deliver = useMutation({
     mutationFn: (collectedAmount: number) =>
@@ -28,7 +26,7 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
   });
 
   return (
-    <Modal open onOpenChange={onClose} title={`Delivered to ${order.customer.name}`}>
+    <Modal onClose={onClose} title={`Delivered to ${order.customer.name}`}>
       {order.prepaid ? (
         <form
           onSubmit={(event) => {
@@ -74,7 +72,6 @@ export function DeliverDialog({ order, onClose }: { order: OrderView; onClose: (
   );
 }
 
-/** "Not delivered": the order goes back to the leader with a reason, which is required. */
 export function NotDeliveredDialog({ order, onClose }: { order: OrderView; onClose: () => void }) {
   const sendBack = useMutation({
     mutationFn: (reason: string) => api.post(`/my/orders/${order.id}/not-delivered`, { reason }),
@@ -90,7 +87,7 @@ export function NotDeliveredDialog({ order, onClose }: { order: OrderView; onClo
   });
 
   return (
-    <Modal open onOpenChange={onClose} title={`Not delivered to ${order.customer.name}`}>
+    <Modal onClose={onClose} title={`Not delivered to ${order.customer.name}`}>
       <form onSubmit={form.handleSubmit} noValidate className="space-y-4">
         <p className="text-sm text-muted-foreground">
           The order goes back to your leader with your reason.

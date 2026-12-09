@@ -6,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Wassal.Common;
 
-/// <summary>
-/// A rule broken by a request, for example "this order is already delivered".
-/// AppErrorHandler turns it into a ProblemDetails answer with this status code.
-/// </summary>
 public class AppError(int status, string title, string detail) : Exception(detail)
 {
     public int Status { get; } = status;
@@ -24,18 +20,15 @@ public class AppError(int status, string title, string detail) : Exception(detai
 
 public static class IdentityResultExtensions
 {
-    /// <summary>Identity reports failures as a result, not an exception; this makes them a 400.</summary>
     public static void ThrowIfFailed(this IdentityResult result)
     {
-        if (!result.Succeeded)
-            throw AppError.BadRequest(string.Join(" ", result.Errors.Select(e => e.Description)));
+        if (!result.Succeeded) throw AppError.BadRequest(string.Join(" ", result.Errors.Select(e => e.Description)));
     }
 }
 
-/// <summary>Writes AppError, and two database conflicts, as ProblemDetails. Anything else stays a 500.</summary>
 public class AppErrorHandler(IProblemDetailsService problems) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
+    public ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
         AppError? error = exception switch
         {
@@ -45,13 +38,13 @@ public class AppErrorHandler(IProblemDetailsService problems) : IExceptionHandle
                 AppError.Conflict("This value is already used by another record."),
             _ => null,
         };
-        if (error is null) return false;
+        if (error is null) return ValueTask.FromResult(false);
 
         context.Response.StatusCode = error.Status;
-        return await problems.TryWriteAsync(new ProblemDetailsContext
+        return problems.TryWriteAsync(new()
         {
             HttpContext = context,
-            ProblemDetails = new ProblemDetails { Status = error.Status, Title = error.Title, Detail = error.Message },
+            ProblemDetails = new() { Status = error.Status, Title = error.Title, Detail = error.Message },
             Exception = exception,
         });
     }

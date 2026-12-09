@@ -8,9 +8,9 @@ export function AccountPage() {
   const { user, logout } = useAuth();
   if (!user) return null;
 
-  const facts: [string, string][] = [
+  const facts = [
     ["Sign-in email", user.email],
-    ["Account type", user.role === "Rider" ? "Driver" : user.role],
+    ["Account type", "Driver"],
   ];
   const initials = user.name
     .trim()

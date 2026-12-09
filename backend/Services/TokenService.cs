@@ -7,39 +7,25 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Wassal.Services;
 
-/// <summary>
-/// Access tokens: short JWTs the frontend keeps in memory and sends with every request.
-/// Refresh tokens: random strings in an HttpOnly cookie; the database keeps only their hash.
-/// </summary>
-public class TokenService(IConfiguration config)
+public class TokenService(SymmetricSecurityKey key)
 {
-    public const string RefreshCookie = "wassal_refresh";
-    public const string RefreshPath = "/api/v1/auth";
-
-    public int RefreshDays => config.GetValue("Auth:RefreshTokenDays", 7);
+    public const string Issuer = "Wassal";
 
     public (string Token, DateTime ExpiresAt) CreateAccessToken(AppUser user, string role)
     {
-        DateTime expiresAt = DateTime.UtcNow.AddMinutes(config.GetValue("Auth:AccessTokenMinutes", 15));
-        var claims = new List<Claim>
-        {
-            new("sub", user.Id.ToString()),
-            new("role", role),
-            new("name", user.FullName),
-            new("email", user.Email ?? ""),
-        };
-        if (user.MustChangePassword) claims.Add(new("mcp", "true")); // read by the middleware in Program.cs
+        DateTime expiresAt = DateTime.UtcNow.AddMinutes(15);
+        List<Claim> claims = [new("sub", user.Id.ToString()), new("role", role), new("name", user.FullName), new("email", user.Email ?? "")];
+        if (user.MustChangePassword) claims.Add(new("mcp", "true"));
 
-        var descriptor = new SecurityTokenDescriptor
+        string token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = config["Jwt:Issuer"],
-            Audience = config["Jwt:Audience"],
+            Issuer = Issuer,
+            Audience = Issuer,
             Subject = new ClaimsIdentity(claims),
             Expires = expiresAt,
-            SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!)), SecurityAlgorithms.HmacSha256),
-        };
-        return (new JsonWebTokenHandler().CreateToken(descriptor), expiresAt);
+            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
+        });
+        return (token, expiresAt);
     }
 
     public static string NewRefreshToken() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
@@ -49,6 +35,5 @@ public class TokenService(IConfiguration config)
 
 public static class UserExtensions
 {
-    /// <summary>The logged-in user's id, from the token's "sub" claim.</summary>
     public static Guid Id(this ClaimsPrincipal user) => Guid.Parse(user.FindFirst("sub")!.Value);
 }
