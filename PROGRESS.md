@@ -4,7 +4,19 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-fifth update): the code is cleaned up: no comments, nothing unused, shorter (Seif)._
+_2026-12-09 (sixty-sixth update): #55 is live, at Seif's "publish"._
+
+- **Deployed:** `main` at the merge of #55, with `deploy\deploy.ps1`: the code cleanup.
+- **Checked over HTTPS, without logging in:**
+  - The served app has no "Request access" page any more, and still has the login picture and the "New order for you" and "An order was sent back" toasts.
+  - The API started on the live database: a wrong login is refused (401), and open orders still need a login (401).
+  - Swagger answers, and `/openapi/v1.json` has the same 30 paths. `http://` still sends to `https://`.
+- **Not seen live:** a real login and the fees on the live pages, because Claude does not log in to the live site.
+- **Everything merged into `main` is on the live site.**
+
+### Sixty-fifth update (2026-12-09): the code is cleaned up: no comments, nothing unused, shorter
+
+_The code is cleaned up: no comments, nothing unused, shorter (Seif)._
 
 - **Why:** Seif asked for the code to be cleaned, every comment removed, and everything simplified and shortened, dropping any part the program does not need.
 - **Removed parts:**
@@ -27,7 +39,7 @@ _2026-12-09 (sixty-fifth update): the code is cleaned up: no comments, nothing u
   - `npm run check`: 32 tests pass. `npm run build` passes.
   - Locally in the browser, as the leader: Today, Orders (date picker, new order form with the fee, form errors), Assign, Customers (add and delete a test customer, with the confirm dialog and toasts), Map, Reports.
   - As a rider on a phone: log in, trip, history, account, change password.
-- **Not live yet:** waits for Seif's "انشر".
+- **Not live yet:** waits for Seif's "انشر" (live in the sixty-sixth update).
 
 ### Sixty-fourth update (2026-12-09): #53 is live
 
@@ -35,7 +47,7 @@ _#53 is live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #53, with `deploy\deploy.ps1`: the login picture of a delivery rider.
 - **Checked over HTTPS, without logging in:** the served app has the new picture and not the drone view; the picture itself loads (200); open orders still need a login (401), and `http://` still sends to `https://`.
-- **Everything merged into `main` is on the live site** (until the sixty-fifth update).
+- **Everything merged into `main` is on the live site** (until the sixty-fifth update; live again in the sixty-sixth).
 
 ### Sixty-third update (2026-12-09): the login picture shows a delivery rider
 
@@ -871,7 +883,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The login picture shows a delivery rider (Seif, 2026-12-09). Browser check, laptop and phone
     - [x] The login picture on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] Code cleanup (Seif, 2026-12-09): no comments, unused parts removed, shorter. API check, tests and every page checked locally
-    - [!] The cleanup on the live site — waiting for Seif's "انشر"
+    - [x] The cleanup on the live site (deployed 2026-12-09, at Seif's "publish"). Checked over HTTPS without logging in
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
