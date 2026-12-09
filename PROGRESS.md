@@ -4,7 +4,27 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (fifty-sixth update): the map's road lengths are real driving distances from Google Maps (Seif)._
+_2026-12-09 (fifty-seventh update): the map is a real street map with every area at its exact point, and Hurghada University is where it really is (Seif)._
+
+- **Hurghada University moved north (Seif's "yes"):** Google puts it beside El Ahyaa, so its three roads to the south (Mubarak 6, the Airport, Senzo Mall) are gone. It now has two roads, measured on Google Maps: El Ahyaa 7 km and El Gouna 18 km.
+  - From the shop it is now 26 km, so the fee is 67 EGP (it was 41 km, 97 EGP). No other area's distance changed.
+  - The city has 21 roads now. The cheapest network (Prim and Kruskal) is 14 roads and 106 km.
+- **The map is a real map (Seif):** both the leader's Map page and the rider's trip show the real street map of Hurghada (OpenStreetMap, through the small Leaflet library).
+  - Each area sits at the exact point its distances were measured from.
+  - Each road is a straight line between two areas, with its km. A km label hides while its road is too short on the screen, and comes back when you zoom in.
+  - The map fits the route on show (or the rider's trip), and you can zoom in and drag.
+  - The OpenStreetMap button and the "Map center" line are gone: the map itself is now OpenStreetMap.
+- **The database follows the road list:** on every start the app compares its roads with `MapData.cs` and replaces them when they differ (added, removed or re-measured). Nothing else points at a road, so nothing is lost.
+- **Checked, locally:**
+  - The app took the new roads: 21 roads, and the university at 26 km and 67 EGP.
+  - The full API check passed, and `npm run check` passes 32 tests (the old drawing tests went with the drawing).
+  - In the browser, as the local leader: Shop to Marina fits the city streets, and Shop to Makadi fits the whole route.
+  - As the local test rider: a trip of three stops shows numbered stops, on a laptop and on a phone.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Fifty-sixth update (2026-12-09): the map's road lengths are real driving distances from Google Maps
+
+_The map's road lengths are real driving distances from Google Maps (Seif)._
 
 - **The 22 roads:** each length is now the distance Google Maps gives by car for its suggested route, rounded to whole km. Before, they were made-up numbers.
   - The shop is Salta3 Burger (Seif's Google Maps link), 220 m from El-Dahar Square, written as 1 km.
@@ -22,7 +42,7 @@ _2026-12-09 (fifty-sixth update): the map's road lengths are real driving distan
   | Airport | 16 | 47 | | Makadi | 55 | 125 |
 
 - **The database follows:** on every start the app copies the lengths from `MapData.cs` into the database, so the live site gets them at the next deploy. Old orders keep their fee; new orders use the new distances.
-- **Open question:** Google puts Hurghada University in the north, about 3 km from El Ahyaa, but the map joins it only to Mubarak 6, the Airport and Senzo Mall in the south. So its fee is 97 EGP (41 km), while the real drive from the shop is about 22 km. Waiting for Seif's decision.
+- **Open question (settled in the fifty-seventh update):** Google puts Hurghada University in the north, beside El Ahyaa, but the map joined it only to areas in the south.
 - **Checked:**
   - `npm run check` passes 38 tests; the drawing test still finds no label over a road or a name with the new numbers.
   - The API check passed on the local database, with Makadi at 55 km and a fee of 125 EGP; the spanning tree is 14 roads and 124 km.
@@ -748,8 +768,9 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Orders table: one line per cell, details on hover (Seif, 2026-12-08). Browser check
     - [x] Rider's History: a Delivery fees box (Seif, 2026-12-08). Browser check as a test rider
     - [x] The 22 road lengths are Google Maps driving distances; the database takes them on every start (Seif, 2026-12-09). API check and browser check, locally
-    - [ ] Hurghada University placed where Google puts it (north, beside El Ahyaa) — waiting for Seif's decision
-    - [!] The Google distances on the live site — waiting for Seif's "انشر"
+    - [x] Hurghada University placed where Google puts it, joined to El Ahyaa (7 km) and El Gouna (18 km); 21 roads (Seif, 2026-12-09). API check, locally
+    - [x] The map is the real street map (OpenStreetMap), each area at its exact point, on the Map page and the rider's trip (Seif, 2026-12-09). Browser check as the leader and as a test rider, laptop and phone
+    - [!] The Google distances and the real map on the live site — waiting for Seif's "انشر"
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
@@ -788,7 +809,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 | `backend/Tests/` | `api-check.ps1`, the end-to-end check against the running API (local only) |
 | `frontend/src/pages/` | The pages: `rider/` for the phone, `leader/` for the desk, plus login and password |
 | `frontend/src/lib/` | The API client (token in memory only), login state, form rules, queries, the map layout, the toasts' logic |
-| `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the SVG city map |
+| `frontend/src/components/` | Shared pieces: the shell and menu, dialogs, tables, the city map (Leaflet over OpenStreetMap) |
 | `deploy/deploy.ps1` | Builds the API and the app together and publishes them to MonsterASP (`-BuildOnly` to build without publishing) |
 | `deploy/api-settings.example.json` | The shape of the production settings; the real `api-settings.json` stays out of git |
 | `docs/SRS.md` | Requirements document for the team (the source) |

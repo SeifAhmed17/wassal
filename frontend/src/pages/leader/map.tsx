@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { FiExternalLink, FiMapPin, FiNavigation } from "react-icons/fi";
+import { FiMapPin, FiNavigation } from "react-icons/fi";
 import { CityMap } from "@/components/app/city-map";
 import { PageHeader, Panel, SkeletonRows } from "@/components/app/common";
 import { PlaceOptions, selectClass } from "@/components/app/field";
 import { Loading } from "@/components/app/loading";
-import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { errorMessage, get } from "@/lib/api";
-import { MAP_CENTER, OPEN_STREET_MAP_URL, routeRoads } from "@/lib/map-layout";
+import { routeRoads } from "@/lib/map-layout";
 import { useMapData } from "@/lib/queries";
 import type { MapView, RouteView } from "@/lib/types";
 
@@ -105,32 +104,18 @@ function Distance({ map }: { map: MapView }) {
       </Panel>
 
       <Panel className="overflow-hidden p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
-              <FiMapPin className="size-5" aria-hidden />
-            </span>
-            <h2 className="font-semibold">Hurghada delivery areas</h2>
-          </div>
-          <a
-            href={OPEN_STREET_MAP_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            OpenStreetMap
-            <FiExternalLink aria-hidden />
-          </a>
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
+            <FiMapPin className="size-5" aria-hidden />
+          </span>
+          <h2 className="font-semibold">Hurghada delivery areas</h2>
         </div>
         <CityMap
           places={map.places}
           roads={map.roads}
           highlight={shown ? routeRoads(shown.places) : []}
-          className="mt-4 max-w-[500px]"
+          className="mt-4"
         />
-        <p className="border-t border-border pt-3 text-center text-xs text-muted-foreground">
-          Map center: {MAP_CENTER.latitude}, {MAP_CENTER.longitude} · zoom {MAP_CENTER.zoom}
-        </p>
       </Panel>
     </div>
   );

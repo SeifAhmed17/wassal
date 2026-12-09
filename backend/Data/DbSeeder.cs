@@ -24,18 +24,20 @@ public static class DbSeeder
         if (!await db.Places.AnyAsync())
         {
             db.Places.AddRange(MapData.Places.Select((name, id) => new Place { Id = id, Name = name }));
-            db.Roads.AddRange(MapData.Roads.Select(r => new Road { FromPlaceId = r.From, ToPlaceId = r.To, Km = r.Km }));
             await db.SaveChangesAsync();
         }
 
-        // MapData holds the lengths: a road measured again there gets its new length here too.
-        foreach (Road road in await db.Roads.ToListAsync())
+        // MapData holds the roads: when the database's differ (a road added, removed or measured
+        // again), they are replaced. Nothing else points at a road, so this loses nothing.
+        List<Road> roads = await db.Roads.ToListAsync();
+        bool same = roads.Count == MapData.Roads.Length && roads.All(road => MapData.Roads.Any(e => e.Km == road.Km &&
+            ((e.From == road.FromPlaceId && e.To == road.ToPlaceId) || (e.From == road.ToPlaceId && e.To == road.FromPlaceId))));
+        if (!same)
         {
-            Edge? edge = MapData.Roads.FirstOrDefault(e =>
-                (e.From == road.FromPlaceId && e.To == road.ToPlaceId) || (e.From == road.ToPlaceId && e.To == road.FromPlaceId));
-            if (edge is not null) road.Km = edge.Km;
+            db.Roads.RemoveRange(roads);
+            db.Roads.AddRange(MapData.Roads.Select(r => new Road { FromPlaceId = r.From, ToPlaceId = r.To, Km = r.Km }));
+            await db.SaveChangesAsync();
         }
-        await db.SaveChangesAsync();
 
         if ((await users.GetUsersInRoleAsync(Roles.Leader)).Count == 0)
         {

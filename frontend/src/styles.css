@@ -257,3 +257,73 @@ body *:hover {
   font-size: 13px;
   font-feature-settings: "zero" 1;
 }
+
+/* The city map (components/app/city-map.tsx) drawn over OpenStreetMap. Outside the layers, so it
+   wins over leaflet.css. */
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+.map-road {
+  stroke: var(--fg-secondary);
+  stroke-opacity: 0.6;
+}
+.map-road-on {
+  stroke: var(--primary);
+  stroke-opacity: 1;
+}
+.map-place {
+  stroke: var(--fg-secondary);
+  fill: var(--card);
+}
+.map-shop {
+  fill: var(--accent);
+}
+.leaflet-tooltip.map-name,
+.leaflet-tooltip.map-km {
+  border: 0;
+  box-shadow: none;
+  color: var(--fg-secondary);
+  font-weight: 600;
+}
+.leaflet-tooltip.map-name::before,
+.leaflet-tooltip.map-km::before {
+  display: none;
+}
+.leaflet-tooltip.map-name {
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 4px #fff,
+    0 0 5px #fff;
+}
+.leaflet-tooltip.map-name-shop {
+  color: var(--primary);
+}
+.leaflet-tooltip.map-km {
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9999px;
+  background: var(--card);
+  font-size: 11px;
+  line-height: 16px;
+}
+.leaflet-tooltip.map-km-on {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.map-stop {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+.map-stop-done {
+  background: var(--disabled);
+}

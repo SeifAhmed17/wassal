@@ -14,7 +14,7 @@ This document explains what Wassal does and how it is built, so that every team 
 
 Wassal (وصّل, "deliver it") is an online app for a shop in Hurghada that delivers its own orders: a pharmacy, a restaurant or a supermarket. The shop has a **leader**, who takes the orders by phone and hands them out, and several **riders**, who deliver them and use Wassal on their phones.
 
-Every delivery starts at the shop. Wassal knows the city as a map of 15 areas joined by 22 roads, and it runs the graph algorithms of the course on that map: Dijkstra sets the delivery fee and draws routes, and Prim's spanning tree with a preorder walk decides the order in which a rider visits his stops.
+Every delivery starts at the shop. Wassal knows the city as a map of 15 areas joined by 21 roads, and it runs the graph algorithms of the course on that map: Dijkstra sets the delivery fee and draws routes, and Prim's spanning tree with a preorder walk decides the order in which a rider visits his stops.
 
 ### 1.3 Terms
 
@@ -22,7 +22,7 @@ Every delivery starts at the shop. Wassal knows the city as a map of 15 areas jo
 |---|---|
 | Shop | Area number 0 on the map. Every delivery starts and ends there |
 | Area | One of the 15 places on the map, for example El Dahar or Makadi. Every address has one |
-| Road | A direct connection between two areas, with a length in km. There are 22. Each length is the driving distance Google Maps gives between the two areas (measured on 9 December 2026, rounded to whole km); the shop is Salta3 Burger in El Dahar |
+| Road | A direct connection between two areas, with a length in km. There are 21. Each length is the driving distance Google Maps gives between the two areas (measured on 9 December 2026, rounded to whole km); the shop is Salta3 Burger in El Dahar |
 | Leader | The person at the shop who takes the orders, hands them to riders and follows the money. Creates the accounts |
 | Rider | Delivers the orders and collects the money |
 | Customer | Someone who orders, known by a unique mobile number |
@@ -61,7 +61,7 @@ There is no sign-up and no app for customers: customers order by phone, and the 
 | Backend | C# on .NET 10, ASP.NET Core Web API with controllers |
 | Database | SQL Server, through Entity Framework Core with migrations |
 | Accounts | ASP.NET Core Identity, JWT access tokens and refresh tokens |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, TanStack Query 5, Formik and Yup |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, TanStack Query 5, Formik and Yup, Leaflet (the map, over OpenStreetMap) |
 | Hosting | MonsterASP: one site serves both the app and the API |
 | API documentation | Swagger, at `/swagger` |
 | Code | GitHub, `SeifAhmed17/wassal` (private) |
@@ -169,11 +169,11 @@ Every order the rider has delivered, and every order of his that the leader canc
 
 ### FR12 — The map (leader)
 
-One page with the drawing of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
+One page with the map of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
 
 The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend, and the API gives the cheapest network (Prim and Kruskal) (section 5).
 
-The drawing is a diagram with north at the top: El Gouna in the north, Makadi in the south, the Red Sea to the east. The order of the areas and which of them lie on the coast follow the real city. It is not drawn to scale; the numbers on the roads are the real driving distances.
+The map is the real street map of Hurghada (OpenStreetMap). Each area sits at the exact point its distances were measured from on Google Maps, and each road is a straight line between two areas, labelled with its real driving distance; a label hides while its road is too short on the screen, and comes back when you zoom in. The map fits the route on show, or the whole city. The rider's trip uses the same map, with his stops numbered.
 
 ### FR13 — On the phone
 
@@ -217,7 +217,7 @@ This is the course part of the project, and all of it lives in the map.
 
 | Structure or algorithm | Its job in Wassal | Lecture | File |
 |---|---|---|---|
-| Graph (adjacency matrix) | The city: 15 areas and 22 roads | 4 | `Algorithms/Graph.cs` |
+| Graph (adjacency matrix) | The city: 15 areas and 21 roads | 4 | `Algorithms/Graph.cs` |
 | Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
 | Prim | The spanning tree that orders a rider's stops; the cheapest network (API only) | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
 | Kruskal | The cheapest network, side by side with Prim (API only) | 4 | `Algorithms/Graph.cs` |
@@ -250,7 +250,7 @@ The very shortest round through many stops is the travelling salesman problem, w
 
 ### 5.3 The cheapest network: Prim and Kruskal
 
-The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 124 km.
+The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 106 km.
 
 ### 5.4 What was removed, and why
 
@@ -261,7 +261,7 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 | Table | What it holds |
 |---|---|
 | `Places` | The 15 areas. The id (0 to 14) is the graph's matrix index, and 0 is the shop |
-| `Roads` | The 22 roads: two place ids and the km |
+| `Roads` | The 21 roads: two place ids and the km. At every start the app makes them match `Data/MapData.cs` |
 | `Customers` | Name, mobile (unique), area and address |
 | `Orders` | Customer, area, address, description, price, distance, fee, prepaid, rider, trip and stop number, amount collected, who sent it back and why, and the times it was made, delivered and cancelled |
 | `Trips` | One row each time a rider presses "Start trip": the rider and the time |
@@ -335,7 +335,7 @@ The rider's pages are designed for a phone screen. The leader's pages are design
 | Check | How to run it | What it covers |
 |---|---|---|
 | API check | `backend/Tests/api-check.ps1`, against a running server | The money and security paths end to end: accounts, the forced password change, orders, assigning, the trip, delivering, the reports, the leader's fixes, refresh tokens |
-| Frontend tests | `npm test` in `frontend/` (33 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map's drawing, money and day formatting, the new-order detection |
+| Frontend tests | `npm test` in `frontend/` (32 tests; `npm run check` runs them with the format, lint and type checks) | Keeping the user logged in, the form rules, the map's areas and routes, money and day formatting, the new-order detection |
 | In the browser | By hand, locally and then online | One leader and two riders go through a full day, including adding Wassal to a phone's home screen |
 
 ## 10. Out of scope
