@@ -16,7 +16,7 @@ public class MyController(AppDbContext db, CityMap city) : ControllerBase
     public record HistoryDay(DateOnly Date, List<OrderView> Orders, int Collected);
 
     [HttpGet("trip")]
-    public async Task<MyTripView> GetTrip() => await BuildAsync(User.Id());
+    public Task<MyTripView> GetTrip() => BuildAsync(User.Id());
 
     [HttpPost("trip")]
     public async Task<MyTripView> StartTrip()
@@ -84,9 +84,7 @@ public class MyController(AppDbContext db, CityMap city) : ControllerBase
         TripView? trip = null;
         if (latest is not null && open.Any(o => o.TripId == latest.Id))
         {
-            List<Order> inTrip = await OrderView.Query(db)
-                .Where(o => o.TripId == latest.Id && o.RiderId == me && o.CancelledAt == null)
-                .ToListAsync();
+            List<Order> inTrip = await OrderView.Query(db).Where(o => o.TripId == latest.Id).ToListAsync();
             List<StopView> stops = inTrip
                 .GroupBy(o => o.TripStop!.Value)
                 .OrderBy(stop => stop.Key)

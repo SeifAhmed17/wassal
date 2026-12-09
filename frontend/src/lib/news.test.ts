@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { gainedOrder, openOrderIds } from "./news";
 import type { MyTrip, OrderView } from "./types";
 
@@ -6,7 +5,7 @@ const order = (id: number, status: OrderView["status"]): OrderView => ({
   id,
   createdAt: "2026-12-07T08:00:00Z",
   status,
-  customer: { id: 1, name: "Mona Ali", phone: "01000000000" },
+  customer: { name: "Mona Ali", phone: "01000000000" },
   placeId: 1,
   placeName: "El Dahar",
   address: "Street 5",
@@ -16,7 +15,7 @@ const order = (id: number, status: OrderView["status"]): OrderView => ({
   total: 121,
   distanceKm: 3,
   prepaid: false,
-  rider: { id: "r1", name: "Rider One" },
+  rider: { name: "Rider One" },
   collectedAmount: null,
   deliveredAt: null,
   cancelledAt: null,

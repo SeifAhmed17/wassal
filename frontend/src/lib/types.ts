@@ -33,7 +33,7 @@ export type OrderView = {
   id: number;
   createdAt: string;
   status: OrderStatus;
-  customer: { id: number; name: string; phone: string };
+  customer: { name: string; phone: string };
   placeId: number;
   placeName: string;
   address: string;
@@ -43,12 +43,12 @@ export type OrderView = {
   total: number;
   distanceKm: number;
   prepaid: boolean;
-  rider: { id: string; name: string } | null;
+  rider: { name: string } | null;
   collectedAmount: number | null;
   deliveredAt: string | null;
   cancelledAt: string | null;
   notDeliveredReason: string | null;
-  sentBackBy: { id: string; name: string } | null;
+  sentBackBy: { name: string } | null;
 };
 
 export type Quote = { distanceKm: number; deliveryFee: number };

@@ -21,9 +21,6 @@ builder.Services.AddIdentityCore<AppUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 8;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireDigit = true;
         options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole<Guid>>()
@@ -48,7 +45,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = signingKey,
             ClockSkew = TimeSpan.FromMinutes(1),
             RoleClaimType = "role",
-            NameClaimType = "sub",
         };
     });
 
@@ -62,8 +58,7 @@ builder.Services.AddOpenApi(options =>
     {
         document.Info.Title = "Wassal API";
         document.Info.Description = "Log in with POST /api/v1/auth/login, copy the accessToken, then press Authorize and paste it.";
-        document.Components ??= new();
-        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components!.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" };
         return Task.CompletedTask;
     });

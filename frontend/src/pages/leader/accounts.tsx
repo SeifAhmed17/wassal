@@ -9,11 +9,11 @@ import {
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { ConfirmDialog, Loading, PageHeader, Panel } from "@/components/app/common";
-import { DialogButtons, Field, selectClass } from "@/components/app/field";
+import { DialogButtons, Field } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
 import { Table, Td, Th } from "@/components/app/table";
 import { Button } from "@/components/ui/button";
-import { Input, PasswordInput } from "@/components/ui/input";
+import { Input, PasswordInput, selectClass } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usersQuery } from "@/lib/queries";

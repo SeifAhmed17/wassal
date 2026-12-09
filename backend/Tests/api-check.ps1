@@ -42,9 +42,10 @@ function Login([string] $Email, [string] $Password) {
 
 $run = Get-Random -Minimum 1000000 -Maximum 9999999
 
-$leader = Login $LeaderEmail $LeaderPassword
-$me = (Call GET '/auth/me' $leader).Body
-Expect ($me.role -eq 'Leader' -and -not $me.mustChangePassword) 'the leader is logged in and has changed his first password'
+$r = Call POST '/auth/login' $null @{ email = $LeaderEmail; password = $LeaderPassword }
+$me = $r.Body.user
+Expect ($r.Status -eq 200 -and $me.role -eq 'Leader' -and -not $me.mustChangePassword) 'the leader is logged in and has changed his first password'
+$leader = $r.Body.accessToken
 
 $riders = @()
 foreach ($n in 1, 2) {

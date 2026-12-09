@@ -18,12 +18,12 @@ function Stat({
   value,
   icon: Icon,
   to,
-  warn = false,
+  warn,
 }: {
   label: string;
   value: number;
   icon: IconType;
-  to?: string | undefined;
+  to?: string;
   warn?: boolean;
 }) {
   const body = (
@@ -45,7 +45,7 @@ function Stat({
   return to ? (
     <Link
       to={to}
-      className="rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/40"
+      className="rounded-2xl border bg-card p-5 shadow-sm transition hover:border-primary/40"
     >
       {body}
     </Link>
@@ -80,7 +80,7 @@ export function TodayPage() {
               <Stat label="With riders" value={today.withRiders} icon={Truck} />
               <Stat label="Delivered today" value={today.deliveredToday} icon={CheckCircle} />
             </div>
-            <h2 className="mb-3 mt-10 text-xl font-semibold">Riders</h2>
+            <h2 className="mb-3 mt-10 text-xl">Riders</h2>
             <Panel>
               {today.riders.length === 0 ? (
                 <EmptyState

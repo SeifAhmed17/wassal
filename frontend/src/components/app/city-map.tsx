@@ -16,9 +16,9 @@ export function CityMap({
 }: {
   places: Place[];
   roads: Road[];
-  highlight?: string[] | undefined;
-  stops?: { placeId: number; number: number; done: boolean }[] | undefined;
-  className?: string | undefined;
+  highlight?: string[];
+  stops?: { placeId: number; number: number; done: boolean }[];
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map | null>(null);

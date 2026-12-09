@@ -23,7 +23,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
                       join role in db.Roles on userRole.RoleId equals role.Id
                       orderby role.Name, user.FullName
                       select new UserView(user.Id, user.FullName, user.Email!, role.Name!,
-                          !(user.LockoutEnd != null && user.LockoutEnd > now)))
+                          !(user.LockoutEnd > now)))
             .ToListAsync();
     }
 
@@ -47,9 +47,7 @@ public class UsersController(AppDbContext db, UserManager<AppUser> users) : Cont
     public async Task<IActionResult> Disable(Guid id)
     {
         if (id == User.Id()) throw AppError.Conflict("You cannot disable your own account.");
-        AppUser user = await FindAsync(id);
-        (await users.SetLockoutEnabledAsync(user, true)).ThrowIfFailed();
-        (await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue)).ThrowIfFailed();
+        (await users.SetLockoutEndDateAsync(await FindAsync(id), DateTimeOffset.MaxValue)).ThrowIfFailed();
         await db.RefreshTokens.Where(t => t.UserId == id).ExecuteDeleteAsync();
         return NoContent();
     }

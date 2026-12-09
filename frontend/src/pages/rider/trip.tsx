@@ -114,7 +114,7 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
           <p className="text-sm font-semibold text-primary">
             Next stop · {next.number === 0 ? "near the shop" : `stop ${next.number}`}
           </p>
-          <h2 id="next-stop" className="text-3xl font-semibold sm:text-4xl">
+          <h2 id="next-stop" className="text-3xl sm:text-4xl">
             {next.placeName}
           </h2>
           <div className="mt-4 space-y-4">
@@ -126,8 +126,8 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Route stops</h2>
-        <Panel className="divide-y divide-border">
+        <h2 className="mb-3 text-lg">Route stops</h2>
+        <Panel className="divide-y">
           {trip.stops.map((stop) => (
             <div
               key={stop.number}
@@ -160,14 +160,14 @@ function OnTrip({ trip, waiting }: { trip: Trip; waiting: OrderView[] }) {
 
       {waiting.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-semibold">Waiting for your next trip</h2>
+          <h2 className="mb-3 text-lg">Waiting for your next trip</h2>
           <OrderList orders={waiting} />
         </section>
       )}
 
       {map.data && (
         <section>
-          <h2 className="mb-3 text-lg font-semibold">Map</h2>
+          <h2 className="mb-3 text-lg">Map</h2>
           <Panel className="p-3">
             <CityMap
               places={map.data.places}
@@ -243,7 +243,7 @@ function OrderCard({ order }: { order: OrderView }) {
 
 function OrderList({ orders }: { orders: OrderView[] }) {
   return (
-    <Panel className="divide-y divide-border">
+    <Panel className="divide-y">
       {orders.map((order) => (
         <div key={order.id} className="flex items-start justify-between gap-3 p-4">
           <div className="min-w-0">

@@ -8,7 +8,7 @@ import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/field";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { ApiError, errorMessage } from "@/lib/api";
-import { LANDING, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { loginSchema } from "@/lib/schemas";
 
 export function LoginPage() {
@@ -18,7 +18,6 @@ export function LoginPage() {
     initialValues: { email: "", password: "" },
     validationSchema: loginSchema,
     onSubmit: async ({ email, password }) => {
-      setRefused(null);
       try {
         await login(email.trim(), password);
         toast.success("Welcome back.");
@@ -29,10 +28,7 @@ export function LoginPage() {
     },
   });
 
-  if (ready && user)
-    return (
-      <Navigate to={user.mustChangePassword ? "/change-password" : LANDING[user.role]} replace />
-    );
+  if (ready && user) return <Navigate to="/" replace />;
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     form.handleChange(event);

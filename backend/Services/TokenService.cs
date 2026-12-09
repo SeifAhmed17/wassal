@@ -11,21 +11,19 @@ public class TokenService(SymmetricSecurityKey key)
 {
     public const string Issuer = "Wassal";
 
-    public (string Token, DateTime ExpiresAt) CreateAccessToken(AppUser user, string role)
+    public string CreateAccessToken(AppUser user, string role)
     {
-        DateTime expiresAt = DateTime.UtcNow.AddMinutes(15);
-        List<Claim> claims = [new("sub", user.Id.ToString()), new("role", role), new("name", user.FullName), new("email", user.Email ?? "")];
+        List<Claim> claims = [new("sub", user.Id.ToString()), new("role", role)];
         if (user.MustChangePassword) claims.Add(new("mcp", "true"));
 
-        string token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Issuer,
             Audience = Issuer,
             Subject = new ClaimsIdentity(claims),
-            Expires = expiresAt,
+            Expires = DateTime.UtcNow.AddMinutes(15),
             SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
         });
-        return (token, expiresAt);
     }
 
     public static string NewRefreshToken() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));

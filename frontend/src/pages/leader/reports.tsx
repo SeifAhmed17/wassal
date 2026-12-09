@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { EmptyState, InlineAlert, Loading, PageHeader, Panel } from "@/components/app/common";
 import { DatePicker } from "@/components/app/date-picker";
-import { selectClass } from "@/components/app/field";
 import { Table, Td, Th } from "@/components/app/table";
-import { Label } from "@/components/ui/input";
+import { Label, selectClass } from "@/components/ui/input";
 import { get } from "@/lib/api";
 import { addDaysYmd, cairoYmd, fmtDay, fmtEGP } from "@/lib/format";
 import { useMapData, useRiders } from "@/lib/queries";
@@ -58,7 +57,7 @@ export function ReportsPage() {
 
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl font-semibold">Rider money</h2>
+          <h2 className="text-xl">Rider money</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <DayRange id="money" days={moneyDays} today={today} onChange={setMoneyDays} />
             <Filter
@@ -81,7 +80,7 @@ export function ReportsPage() {
 
       <section className="mt-12">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl font-semibold">Daily sales</h2>
+          <h2 className="text-xl">Daily sales</h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <DayRange id="sales" days={salesDays} today={today} onChange={setSalesDays} />
             <Filter
@@ -127,9 +126,7 @@ function DayRange({
   return (
     <>
       <div className="flex items-center gap-1">
-        <Label htmlFor={`${id}-from`} className="shrink-0">
-          From
-        </Label>
+        <Label htmlFor={`${id}-from`}>From</Label>
         <DatePicker
           id={`${id}-from`}
           value={days.from}
@@ -139,9 +136,7 @@ function DayRange({
         />
       </div>
       <div className="flex items-center gap-1">
-        <Label htmlFor={`${id}-to`} className="shrink-0">
-          To
-        </Label>
+        <Label htmlFor={`${id}-to`}>To</Label>
         <DatePicker
           id={`${id}-to`}
           value={days.to}
@@ -169,9 +164,7 @@ function Filter({
 }) {
   return (
     <div className="flex items-center gap-1">
-      <Label htmlFor={id} className="shrink-0">
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <select
         id={id}
         className={cn(selectClass, "w-auto")}

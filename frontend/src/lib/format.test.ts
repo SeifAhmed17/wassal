@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { addDaysYmd, cairoYmd, fmtEGP, fmtTime } from "./format";
 
 describe("format", () => {

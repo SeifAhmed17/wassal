@@ -10,9 +10,9 @@ import {
 import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
-import { DialogButtons, Field, PlaceOptions, selectClass } from "@/components/app/field";
+import { DialogButtons, Field, PlaceOptions } from "@/components/app/field";
 import { Modal } from "@/components/app/modal";
-import { Input } from "@/components/ui/input";
+import { Input, selectClass } from "@/components/ui/input";
 import { ApiError, api, errorMessage, get } from "@/lib/api";
 import { fmtEGP, plural } from "@/lib/format";
 import { amountSchema, cleanPhone, editOrderSchema, newOrderSchema } from "@/lib/schemas";
@@ -120,7 +120,7 @@ function OrderFields<T extends OrderFieldValues>({
       <label className="flex items-center gap-3 text-sm font-medium">
         <input
           type="checkbox"
-          className="size-5 accent-primary"
+          className="size-5"
           {...form.getFieldProps({ name: "prepaid", type: "checkbox" })}
         />
         Prepaid: the rider collects nothing
@@ -216,7 +216,6 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
           name: "",
           placeId: "",
           address: "",
-          deliveryFee: "",
         });
         setLookup("new");
         void fee.load("");
@@ -266,7 +265,7 @@ export function NewOrderDialog({ places, onClose }: { places: Place[]; onClose: 
           (matches.data.length > 0 ? (
             <ul
               aria-label="Matching customers"
-              className="divide-y divide-border overflow-hidden rounded-xl border border-border"
+              className="divide-y overflow-hidden rounded-xl border"
             >
               {matches.data.slice(0, 6).map((customer) => (
                 <li key={customer.id}>

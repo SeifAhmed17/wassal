@@ -54,7 +54,7 @@ function Guard({ role }: { role: Role }) {
       <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-destructive-tint text-destructive">
         <ShieldX className="size-6" aria-hidden />
       </span>
-      <h1 className="mt-4 text-2xl font-semibold">This page is not for your account</h1>
+      <h1 className="mt-4 text-2xl">This page is not for your account</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Ask your leader if you think you need it.
       </p>
@@ -124,7 +124,7 @@ export function App() {
           </Routes>
         </BrowserRouter>
         <ToastContainer
-          toastClassName="!rounded-xl !border !border-border !bg-card !text-foreground !shadow-lg"
+          toastClassName="!rounded-xl !border !bg-card !text-foreground !shadow-lg"
           progressClassName="!bg-primary"
         />
       </AuthProvider>

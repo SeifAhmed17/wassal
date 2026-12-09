@@ -23,13 +23,13 @@ export function Table({
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="border-b border-border bg-primary text-left text-xs uppercase tracking-wide text-primary-foreground">
+          <thead className="border-b bg-primary text-left text-xs uppercase tracking-wide text-primary-foreground">
             <tr>{head}</tr>
           </thead>
-          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-teal/50">
+          <tbody className="divide-y [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-teal/50">
             {rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
           </tbody>
-          {footer && <tfoot className="border-t border-border">{footer}</tfoot>}
+          {footer && <tfoot className="border-t">{footer}</tfoot>}
         </table>
       </div>
       {pagination && (
@@ -55,10 +55,5 @@ export function Th({ right, className, ...props }: ComponentProps<"th"> & { righ
 }
 
 export function Td({ right, className, ...props }: ComponentProps<"td"> & { right?: boolean }) {
-  return (
-    <td
-      className={cn("px-4 py-3 align-middle", right && "text-right tnum", className)}
-      {...props}
-    />
-  );
+  return <td className={cn("px-4 py-3", right && "text-right tnum", className)} {...props} />;
 }

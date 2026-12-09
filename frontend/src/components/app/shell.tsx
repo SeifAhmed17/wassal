@@ -70,7 +70,7 @@ function LeaderWatcher() {
   return null;
 }
 
-function Brand({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
+function Brand({ onClick, compact }: { onClick?: () => void; compact?: boolean }) {
   return (
     <Link
       to="/"
@@ -85,13 +85,7 @@ function Brand({ onClick, compact = false }: { onClick?: () => void; compact?: b
   );
 }
 
-function NavMenu({
-  onNavigate,
-  collapsed = false,
-}: {
-  onNavigate: () => void;
-  collapsed?: boolean;
-}) {
+function NavMenu({ onNavigate, collapsed }: { onNavigate: () => void; collapsed?: boolean }) {
   const { user, logout } = useAuth();
   if (!user) return null;
   return (
@@ -119,11 +113,11 @@ function NavMenu({
           </NavLink>
         ))}
       </nav>
-      <div className="mt-6 border-t border-border pt-4">
+      <div className="mt-6 border-t pt-4">
         <Button
           variant="ghost"
           size="sm"
-          className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="w-full text-destructive hover:bg-destructive/10"
           animatedLabel={collapsed ? undefined : "Log out"}
           title={collapsed ? "Log out" : undefined}
           aria-label={collapsed ? "Log out" : undefined}
@@ -166,12 +160,11 @@ function ProfileMenu({ user, logout }: { user: Me; logout: () => Promise<void> }
   }, [open]);
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative hidden lg:block" ref={menuRef}>
       <Button
         ref={triggerRef}
-        type="button"
         variant="ghost"
-        className="h-auto gap-2 px-2 py-1.5"
+        className="h-auto px-2 py-1.5"
         aria-label={`Account options for ${user.name}`}
         aria-expanded={open}
         aria-haspopup="true"
@@ -184,29 +177,25 @@ function ProfileMenu({ user, logout }: { user: Me; logout: () => Promise<void> }
           <span className="block max-w-48 truncate text-sm font-semibold">{user.name}</span>
           <span className="block text-xs text-muted-foreground">{user.role}</span>
         </span>
-        <ChevronDown
-          className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
-          aria-hidden
-        />
+        <ChevronDown className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </Button>
       {open && (
         <div
-          className="absolute right-0 top-full z-40 mt-2 w-56 rounded-2xl border border-border bg-card p-2 shadow-lg"
+          className="absolute right-0 top-full z-40 mt-2 w-56 rounded-2xl border bg-card p-2 shadow-lg"
           role="group"
           aria-label="Account actions"
         >
           <Link
             to="/change-password"
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-primary-tint"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-primary-tint"
             onClick={() => setOpen(false)}
           >
             <KeyRound aria-hidden className="size-4 text-primary" />
             Change password
           </Link>
           <Button
-            type="button"
             variant="ghost"
-            className="w-full justify-start px-3 py-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="w-full justify-start px-3 text-destructive hover:bg-destructive/10"
             animatedLabel="Log out"
             onClick={() => {
               setOpen(false);
@@ -226,13 +215,14 @@ export function Shell() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  if (!user) return null;
   const closeMenu = () => setMenuOpen(false);
-  const currentPage = user && NAV[user.role].find(({ to }) => to === location.pathname);
+  const currentPage = NAV[user.role].find(({ to }) => to === location.pathname);
 
   return (
     <div className="flex min-h-dvh flex-col">
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden flex-col gap-8 border-r border-border bg-card py-6 transition-[width] duration-300 ease-in-out lg:flex ${
+        className={`fixed inset-y-0 left-0 z-40 hidden flex-col gap-8 border-r bg-card py-6 transition-[width] duration-300 ease-in-out lg:flex ${
           sidebarOpen ? "w-[272px] px-4" : "w-[72px] px-2"
         }`}
       >
@@ -264,7 +254,7 @@ export function Shell() {
           sidebarOpen ? "lg:pl-[272px]" : "lg:pl-[72px]"
         }`}
       >
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-card/95 px-4 backdrop-blur sm:px-6 lg:px-10">
           <div className="lg:hidden">
             <Brand />
           </div>
@@ -283,27 +273,23 @@ export function Shell() {
               {currentPage?.label ?? "Dashboard"}
             </p>
           </div>
-          <div className="hidden items-center gap-3 lg:flex">
-            {user && <ProfileMenu user={user} logout={logout} />}
-          </div>
-          <div className="flex items-center gap-2 lg:hidden">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Open menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(true)}
-            >
-              <Menu aria-hidden />
-            </Button>
-          </div>
+          <ProfileMenu user={user} logout={logout} />
+          <Button
+            variant="outline"
+            size="icon"
+            className="lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu aria-hidden />
+          </Button>
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
           <Outlet />
         </main>
       </div>
-      {user?.role === "Rider" && <RiderWatcher />}
-      {user?.role === "Leader" && <LeaderWatcher />}
+      {user.role === "Rider" ? <RiderWatcher /> : <LeaderWatcher />}
     </div>
   );
 }

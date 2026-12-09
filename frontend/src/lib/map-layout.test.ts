@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import { PLACES_AT, roadKey, routeRoads } from "./map-layout";
 
 describe("map layout", () => {

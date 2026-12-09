@@ -3,8 +3,8 @@ import { useState } from "react";
 import { FiMapPin, FiNavigation } from "react-icons/fi";
 import { CityMap } from "@/components/app/city-map";
 import { Loading, PageHeader, Panel, SkeletonRows } from "@/components/app/common";
-import { PlaceOptions, selectClass } from "@/components/app/field";
-import { Label } from "@/components/ui/input";
+import { PlaceOptions } from "@/components/app/field";
+import { Label, selectClass } from "@/components/ui/input";
 import { errorMessage, get } from "@/lib/api";
 import { routeRoads } from "@/lib/map-layout";
 import { useMapData } from "@/lib/queries";
@@ -31,7 +31,6 @@ function Distance({ map }: { map: MapView }) {
     refetchInterval: false,
   });
   const name = (id: number) => map.places.find((p) => p.id === id)?.name ?? `Area ${id}`;
-  const shown = from !== to ? route.data : undefined;
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,0.8fr)_minmax(0,1.2fr)]">
@@ -40,7 +39,7 @@ function Distance({ map }: { map: MapView }) {
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
             <FiNavigation className="size-5" aria-hidden />
           </span>
-          <h2 className="font-semibold">Distance planner</h2>
+          <h2>Distance planner</h2>
         </div>
         <div className="mt-6 space-y-4">
           <div className="space-y-1.5">
@@ -75,20 +74,20 @@ function Distance({ map }: { map: MapView }) {
             <p className="text-sm text-destructive" role="alert">
               {errorMessage(route.error)}
             </p>
-          ) : shown ? (
+          ) : route.data ? (
             <>
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Shortest distance
               </p>
               <p className="mt-1 text-4xl font-semibold tracking-tight text-primary tnum">
-                {shown.distanceKm} <span className="text-xl">km</span>
+                {route.data.distanceKm} <span className="text-xl">km</span>
               </p>
-              <div className="mt-4 border-t border-border pt-3">
+              <div className="mt-4 border-t pt-3">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Areas along the route
                 </p>
                 <p className="mt-2 text-sm leading-6 text-fg-secondary">
-                  {shown.places.map(name).join(" → ")}
+                  {route.data.places.map(name).join(" → ")}
                 </p>
               </div>
             </>
@@ -106,12 +105,12 @@ function Distance({ map }: { map: MapView }) {
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary-tint text-primary">
             <FiMapPin className="size-5" aria-hidden />
           </span>
-          <h2 className="font-semibold">Hurghada delivery areas</h2>
+          <h2>Hurghada delivery areas</h2>
         </div>
         <CityMap
           places={map.places}
           roads={map.roads}
-          highlight={shown ? routeRoads(shown.places) : []}
+          highlight={route.data ? routeRoads(route.data.places) : []}
           className="mt-4"
         />
       </Panel>

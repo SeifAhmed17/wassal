@@ -28,7 +28,7 @@ export function AccountPage() {
             {initials}
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-xl font-semibold">{user.name}</h2>
+            <h2 className="truncate text-xl">{user.name}</h2>
             <p className="mt-1 text-sm text-fg-secondary">Driver account</p>
           </div>
         </div>
@@ -40,7 +40,7 @@ export function AccountPage() {
             </div>
           ))}
         </dl>
-        <div className="flex flex-col gap-4 border-t border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex flex-col gap-4 border-t p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <p className="font-semibold">Password and access</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link to="/change-password" className={buttonVariants({ variant: "outline" })}>

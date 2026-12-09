@@ -37,17 +37,16 @@ export function Modal({
           onClose();
       }}
       className={cn(
-        "backdrop:bg-foreground/45 backdrop:backdrop-blur-sm fixed left-1/2 top-1/2 m-0 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 border-0 bg-transparent p-0",
+        "backdrop:bg-foreground/45 backdrop:backdrop-blur-sm left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 bg-transparent",
         className,
       )}
     >
-      <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-foreground/20">
+      <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-3xl border bg-card shadow-2xl shadow-foreground/20">
         <div className="flex items-start justify-between gap-4 border-b px-6 py-5">
-          <h2 id={titleId} className="text-xl font-semibold tracking-tight">
+          <h2 id={titleId} className="text-xl tracking-tight">
             {title}
           </h2>
           <button
-            type="button"
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-primary-tint hover:text-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
             aria-label="Close dialog"
             onClick={onClose}
