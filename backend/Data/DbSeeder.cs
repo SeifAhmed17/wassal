@@ -47,39 +47,6 @@ public static class DbSeeder
             Ensure(await users.CreateAsync(leader, Need("FirstLeader:Password")), "first leader");
             Ensure(await users.AddToRoleAsync(leader, Roles.Leader), "first leader's role");
         }
-
-        if (!await db.Customers.AnyAsync())
-        {
-            var city = scope.ServiceProvider.GetRequiredService<CityMap>();
-            (string name, string place, int price, string description)[] demo =
-            [
-                ("Ahmed Hassan", "El Dahar", 120, "2 pizza + Pepsi"),
-                ("Mona Ali", "Sakkala", 85, "Panadol + vitamin C"),
-                ("Youssef Adel", "El Gouna", 300, "Weekly groceries"),
-                ("Sara Mahmoud", "Hurghada University", 60, "Koshary for two"),
-                ("Karim Nabil", "Makadi", 450, "Party order"),
-                ("Nour Ibrahim", "El Mamsha", 150, "Shawarma meal"),
-                ("Hana Samir", "Senzo Mall", 210, "Baby milk + diapers"),
-            ];
-            for (int i = 0; i < demo.Length; i++)
-            {
-                int placeId = Array.IndexOf(MapData.Places, demo[i].place);
-                var (km, fee) = city.Quote(placeId);
-                string address = $"Street {10 + i}, Building {i + 1}";
-                db.Orders.Add(new Order
-                {
-                    Customer = new Customer { Name = demo[i].name, Phone = "0100000000" + i, PlaceId = placeId, Address = address },
-                    PlaceId = placeId,
-                    Address = address,
-                    Description = demo[i].description,
-                    Price = demo[i].price,
-                    DistanceKm = km,
-                    DeliveryFee = fee,
-                    CreatedAt = DateTime.UtcNow,
-                });
-            }
-            await db.SaveChangesAsync();
-        }
     }
 
     private static void Ensure(IdentityResult result, string what)
