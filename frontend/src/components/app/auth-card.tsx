@@ -16,10 +16,10 @@ export function AuthCard({
     <main className="grid min-h-dvh place-items-center bg-background px-3 py-5 sm:px-6 sm:py-8">
       <div className="grid w-full max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl shadow-foreground/10 lg:min-h-[700px] lg:grid-cols-2">
         <aside className="relative min-h-56 overflow-hidden bg-foreground sm:min-h-72 lg:min-h-full">
-          {/* Bahaa Mourad on Unsplash (Unsplash License: free to use, no credit required). */}
+          {/* Rowan Freeman on Unsplash (Unsplash License: free to use, no credit required). */}
           <img
-            src="https://images.unsplash.com/photo-1722264219947-725d4e20ef23?fm=jpg&q=70&w=1280&auto=format&fit=crop"
-            alt="A drone view over Hurghada and the Red Sea"
+            src="https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?fm=jpg&q=70&w=1280&auto=format&fit=crop"
+            alt="A delivery rider on a red scooter with a delivery box"
             className="absolute inset-0 size-full object-cover"
             referrerPolicy="no-referrer"
           />
@@ -35,7 +35,7 @@ export function AuthCard({
               <p className="mt-3 hidden text-3xl font-semibold leading-tight tracking-tight sm:block sm:text-4xl">
                 Every delivery starts with a better route.
               </p>
-              <p className="mt-3 max-w-sm text-sm leading-6 text-white/80 sm:text-base">
+              <p className="mt-3 hidden max-w-sm text-sm leading-6 text-white/80 sm:block sm:text-base">
                 Keep your team, orders and delivery areas moving together.
               </p>
             </div>
