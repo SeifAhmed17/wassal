@@ -24,10 +24,10 @@ export function Table({
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="border-b border-border bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="border-b border-border bg-border-strong/70 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>{head}</tr>
           </thead>
-          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-primary-tint/60">
+          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-accent/20">
             {rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
           </tbody>
           {footer && <tfoot className="border-t border-border">{footer}</tfoot>}
