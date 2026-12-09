@@ -4,7 +4,18 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-ninth update): Kruskal is removed; Prim does the same job (Seif)._
+_2026-12-09 (seventieth update): #59 is live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #59, with `deploy\deploy.ps1`: Kruskal and `/api/v1/map/network` removed.
+- **Checked over HTTPS, without logging in:**
+  - The API description has 29 paths, with no network endpoint and no Kruskal; the route endpoint is still there.
+  - `/api/v1/map/network` answers 404, while `/api/v1/map/route` still answers 401 without a login, so only the network endpoint is gone.
+  - A wrong login is refused (401), Swagger answers, and `http://` still sends to `https://`.
+- **Everything merged into `main` is on the live site.**
+
+### Sixty-ninth update (2026-12-09): Kruskal is removed; Prim does the same job
+
+_Kruskal is removed; Prim does the same job (Seif)._
 
 - **Why:** Seif: "شيل kruskal طالما prim بيعمل نفس الحاجة". Both gave the same tree of the whole city (14 roads, 106 km).
 - **Removed:**
@@ -13,7 +24,7 @@ _2026-12-09 (sixty-ninth update): Kruskal is removed; Prim does the same job (Se
 - **Stays:** Prim, which builds the tree that orders the rider's stops, and Dijkstra.
 - **SRS:** Kruskal and the network endpoint are out of section 5, FR12 and the API table; section 5.3 ("What was removed") says why. The PDF is made again.
 - **Checked:** `dotnet build` with 0 warnings; `api-check.ps1` against the local backend passes all 50 checks; the API description has 29 paths, and `/map/network` answers 404; the route from the shop to Makadi is still 55 km.
-- **Not live yet:** waits for Seif's "انشر".
+- **Not live yet:** waits for Seif's "انشر" (live in the seventieth update).
 
 ### Sixty-eighth update (2026-12-09): #57 is live
 
@@ -24,7 +35,7 @@ _#57 is live, at Seif's "انشر"._
   - The served app has the three new address lines: under each route stop, in the order lists, and in History.
   - The API answers: a wrong login is refused (401), and open orders still need a login (401). `http://` still sends to `https://`.
 - **Not seen live:** a rider's real trip page, because Claude does not log in to the live site.
-- **Everything merged into `main` is on the live site** (until the sixty-ninth update).
+- **Everything merged into `main` is on the live site** (until the sixty-ninth update; live again in the seventieth).
 
 ### Sixty-seventh update (2026-12-09): the rider sees the address on every order
 
@@ -924,7 +935,7 @@ The table above is the console version. The web app keeps lecture 4 without Krus
     - [x] The rider sees the address on every order: order list, route stops, waiting orders, History (Seif, 2026-12-09). Browser check on a phone
     - [x] The addresses on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] Kruskal and `/map/network` removed, Prim kept (Seif, 2026-12-09). API check passes locally
-    - [!] Kruskal's removal on the live site — waiting for Seif's "انشر"
+    - [x] Kruskal's removal on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
