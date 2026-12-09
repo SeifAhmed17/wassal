@@ -171,7 +171,7 @@ Every order the rider has delivered, and every order of his that the leader canc
 
 One page with the map of the city. The leader picks two areas and sees how far apart they are in km, with the way between them drawn on the map.
 
-The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend, and the API gives the cheapest network (Prim and Kruskal) (section 5).
+The app shows no algorithm names, graph facts or other technical details. The algorithms stay in the backend (section 5).
 
 The map is the real street map of Hurghada (OpenStreetMap). Each area sits at the exact point its distances were measured from on Google Maps, and each road is a straight line between two areas, labelled with its real driving distance; a label hides while its road is too short on the screen, and comes back when you zoom in. The map fits the route on show, or the whole city. The rider's trip uses the same map, with his stops numbered.
 
@@ -219,11 +219,10 @@ This is the course part of the project, and all of it lives in the map.
 |---|---|---|---|
 | Graph (adjacency matrix) | The city: 15 areas and 21 roads | 4 | `Algorithms/Graph.cs` |
 | Dijkstra | The distance from the shop, which sets the fee; the shortest route; the road between two trip stops | 4 | `Algorithms/Graph.cs` |
-| Prim | The spanning tree that orders a rider's stops; the cheapest network (API only) | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
-| Kruskal | The cheapest network, side by side with Prim (API only) | 4 | `Algorithms/Graph.cs` |
+| Prim | The spanning tree that orders a rider's stops | 4 | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs` |
 | Preorder traversal | Walking Prim's tree gives the order of the stops | 1 | `Algorithms/TripPlanner.cs` |
 
-The graph and its algorithms are the team's own code, carried over from the console program. Kruskal now sorts the roads with .NET's `List.Sort`, since our own sorting algorithms are gone.
+The graph and its algorithms are the team's own code, carried over from the console program.
 
 ### 5.1 The delivery fee: Dijkstra
 
@@ -248,13 +247,9 @@ The very shortest round through many stops is the travelling salesman problem, w
 - Walking all the way around the tree uses each tree edge twice.
 - Going straight to the next stop not yet visited never adds distance, because shortest distances obey the triangle inequality.
 
-### 5.3 The cheapest network: Prim and Kruskal
+### 5.3 What was removed, and why
 
-The API (`GET /api/v1/map/network`) gives the minimum spanning tree of the whole city; the app does not show it. It is the shortest set of roads that still joins every area. Prim grows one tree out from the shop. Kruskal takes the roads from shortest to longest and skips any road that would close a cycle. Both give 14 roads and 106 km.
-
-### 5.4 What was removed, and why
-
-On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. On 8 December 2026 density (lecture 6) went too: the map is set once and never changes, so its density was always the same 0.21 and served no purpose. The course topics that remain are lecture 4 in full, and lecture 1 through the preorder walk.
+On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash table (lecture 5) and the five sorting algorithms (lecture 3). An online app must show fresh data on every page, even when several copies of the server run at once, so the database now searches and sorts. On 8 December 2026 density (lecture 6) went too: the map is set once and never changes, so its density was always the same 0.21 and served no purpose. On 9 December 2026 Kruskal went as well: it gave the same tree as Prim, and only an API that nothing used called it; Prim stays, because it orders the rider's stops. The course topics that remain are lecture 4 (the graph, Dijkstra and Prim), and lecture 1 through the preorder walk.
 
 ## 6. Database
 
@@ -284,7 +279,7 @@ Every path starts with `/api/v1`. Answers are JSON. An error is `{status, title,
 | Customers | Leader | `GET /customers?search=`, `GET /customers/by-phone?phone=`, `POST /customers`, `PUT /customers/{id}`, `DELETE /customers/{id}` |
 | Orders | Leader | `GET /orders?date=&status=&riderId=`, `GET /orders/open`, `GET /orders/quote?placeId=`, `POST /orders`, `PUT /orders/{id}`, `DELETE /orders/{id}`, `POST /orders/assign`, `POST /orders/{id}/cancel`, `POST /orders/{id}/undeliver`, `PUT /orders/{id}/amount` |
 | Rider | Rider | `GET /my/trip`, `POST /my/trip` (start), `POST /my/orders/{id}/deliver`, `POST /my/orders/{id}/not-delivered`, `GET /my/history` |
-| Map | Both / leader | `GET /map` (both); `GET /map/route?from=&to=`, `GET /map/network` (leader) |
+| Map | Both / leader | `GET /map` (both); `GET /map/route?from=&to=` (leader) |
 | Reports | Leader | `GET /reports/today`, `GET /reports/riders?from=&to=&placeId=`, `GET /reports/daily-sales?from=&to=&riderId=&placeId=` |
 
 Status codes: 400 wrong input, 401 not logged in, 403 not allowed, 404 not found, 409 not possible now (for example, the order is in the wrong state).
@@ -353,7 +348,7 @@ The project splits into five areas, one per team member or pair. Backend paths a
 
 | Area | Files | Be ready to explain |
 |---|---|---|
-| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim against Kruskal, the trip method and why it is at most twice the best |
+| Map and trip | `Algorithms/Graph.cs`, `Algorithms/TripPlanner.cs`, `Services/CityMap.cs`, `Data/MapData.cs`, `Controllers/MapController.cs` | The adjacency matrix, Dijkstra round by round, Prim, the trip method and why it is at most twice the best |
 | Orders and customers | `Models/Order.cs` (the order rules), `Models/Customer.cs`, `Dtos/OrderView.cs`, `Controllers/OrdersController.cs`, `Controllers/CustomersController.cs`, `Controllers/MyController.cs` | The four states and each move, the fee, why assigning is all or nothing, how a trip is saved and shown |
 | Accounts and security | `Program.cs`, `Models/AppUser.cs`, `Services/TokenService.cs`, `Controllers/AuthController.cs`, `Controllers/UsersController.cs`, `Common/AppError.cs`, `Common/Input.cs` | Logging in, the access and refresh tokens, the forced password change, roles, errors and input rules |
 | Data and reports | `Models/`, `Data/AppDbContext.cs`, `Data/DbSeeder.cs`, `Data/Migrations/`, `Common/EgyptTime.cs`, `Controllers/ReportsController.cs` | The tables (one class per table in `Models/`, their database rules in `Data/AppDbContext.cs`), the migration, the first-start data, Egypt's days, how the reports add up |

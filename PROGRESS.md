@@ -4,14 +4,27 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-eighth update): #57 is live, at Seif's "انشر"._
+_2026-12-09 (sixty-ninth update): Kruskal is removed; Prim does the same job (Seif)._
+
+- **Why:** Seif: "شيل kruskal طالما prim بيعمل نفس الحاجة". Both gave the same tree of the whole city (14 roads, 106 km).
+- **Removed:**
+  - `Graph.Kruskal()` in `backend/Algorithms/Graph.cs`.
+  - `GET /api/v1/map/network`, which only showed Prim and Kruskal side by side. No page and no check called it.
+- **Stays:** Prim, which builds the tree that orders the rider's stops, and Dijkstra.
+- **SRS:** Kruskal and the network endpoint are out of section 5, FR12 and the API table; section 5.3 ("What was removed") says why. The PDF is made again.
+- **Checked:** `dotnet build` with 0 warnings; `api-check.ps1` against the local backend passes all 50 checks; the API description has 29 paths, and `/map/network` answers 404; the route from the shop to Makadi is still 55 km.
+- **Not live yet:** waits for Seif's "انشر".
+
+### Sixty-eighth update (2026-12-09): #57 is live
+
+_#57 is live, at Seif's "انشر"._
 
 - **Deployed:** `main` at the merge of #57, with `deploy\deploy.ps1`: the rider sees the address on every order.
 - **Checked over HTTPS, without logging in:**
   - The served app has the three new address lines: under each route stop, in the order lists, and in History.
   - The API answers: a wrong login is refused (401), and open orders still need a login (401). `http://` still sends to `https://`.
 - **Not seen live:** a rider's real trip page, because Claude does not log in to the live site.
-- **Everything merged into `main` is on the live site.**
+- **Everything merged into `main` is on the live site** (until the sixty-ninth update).
 
 ### Sixty-seventh update (2026-12-09): the rider sees the address on every order
 
@@ -815,7 +828,7 @@ Source: `Data Structures II / Lectures` on Google Drive, read 2026-11-25.
 | 5 | Hashing: separate chaining, linear, quadratic, double hashing | `HashTable.cs`: separate chaining only |
 | 6 | Graph density: size, order, max edges, sparse vs dense | `Graph.cs` |
 
-The table above is the console version. The web app keeps lecture 4, and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lecture 6 (density) was removed on 2026-12-08: the map never changes, so the number was always 0.21. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07.
+The table above is the console version. The web app keeps lecture 4 without Kruskal (removed 2026-12-09: Prim gives the same tree), and lecture 1 only through the preorder walk of the spanning tree in the rider's trip. Lecture 6 (density) was removed on 2026-12-08: the map never changes, so the number was always 0.21. Lectures 2 (AVL), 3 (sorting) and 5 (hashing) are removed, by Seif's choice on 2026-12-07.
 
 ## Plan
 
@@ -910,6 +923,8 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The cleanup on the live site (deployed 2026-12-09, at Seif's "publish"). Checked over HTTPS without logging in
     - [x] The rider sees the address on every order: order list, route stops, waiting orders, History (Seif, 2026-12-09). Browser check on a phone
     - [x] The addresses on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
+    - [x] Kruskal and `/map/network` removed, Prim kept (Seif, 2026-12-09). API check passes locally
+    - [!] Kruskal's removal on the live site — waiting for Seif's "انشر"
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
@@ -939,7 +954,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
 | `README.md` | What Wassal is, the folder map, how to run it |
 | `Wassal.slnx` | The Visual Studio solution: the backend project, the README, PROGRESS and the SRS |
 | `backend/Program.cs` | Startup: secrets, Identity, JWT, errors, Swagger, the forced-password-change rule |
-| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim, Kruskal (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
+| `backend/Algorithms/` | `Graph.cs`: adjacency matrix, Dijkstra, Prim (moved from the console version). `TripPlanner.cs`: the rider's trip, Prim's tree from the shop walked in preorder |
 | `backend/Models/` | One class per table; `Order.cs` holds the order rules |
 | `backend/Data/` | `AppDbContext.cs` (the tables' lengths, indexes and keys), the seed (`DbSeeder.cs`, `MapData.cs`), `Migrations/` |
 | `backend/Controllers/` | Auth, Users, Map, Customers, Orders, My (the rider), Reports |
