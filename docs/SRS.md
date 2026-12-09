@@ -265,7 +265,7 @@ On 7 December 2026 the team dropped the AVL tree (lectures 1 and 2), the hash ta
 
 - Times are stored in UTC and shown in Egypt's time.
 - Each order has a version stamp (`RowVersion`). If two saves of the same order clash at the same instant, the second is refused with 409: "This order was changed by someone else. Reload and try again." The stamp is not sent to the browser and back, so it does not catch two leaders who open the Edit form at different times: the last save wins. The moves that carry money (deliver, not delivered, cancel, undo delivered, fix amount, assign) do not depend on the form: the server checks the order's current state, and a move that no longer fits (delivering a cancelled order, undoing a delivery twice) is refused with 409. An order that is already with a rider cannot be assigned again, and a second Fix amount replaces the first. The version stamp only catches saves that clash in the same instant.
-- Two EF Core migrations: `InitialCreate` makes the tables, and `SentBackBy` adds who sent an order back. On its first start the app adds the two roles, the map and the first leader. It adds no sample customers or orders.
+- Two EF Core migrations: `InitialCreate` makes the tables, and `SentBackBy` adds who sent an order back. On its first start the app adds the two roles, the map, the first leader, and 7 demo customers with one order each (fake mobiles `01000000000` to `01000000006`).
 - One SQL Server database on MonsterASP is shared by the live site and every teammate, so whatever a teammate adds while trying the app shows on the live site at once. Until that database exists, development uses a local one.
 
 ## 7. API
