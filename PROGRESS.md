@@ -4,7 +4,21 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (fifty-seventh update): the map is a real street map with every area at its exact point, and Hurghada University is where it really is (Seif)._
+_2026-12-09 (fifty-eighth update): #46 and #47 are live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #47, with `deploy\deploy.ps1`. Two changes went live:
+  - #46: the 22 road lengths are Google Maps driving distances.
+  - #47: the real street map with every area at its exact point; Hurghada University in the north (21 roads).
+- **Checked over HTTPS, without logging in:**
+  - The served app has the OpenStreetMap map and its styles, and no "Map center" line.
+  - The app started after the deploy (the API answers, and `/api/v1/map` needs a login: 401). The roads are replaced at start-up, before the app answers, so the live database now has the 21 new roads.
+  - The API description is complete, open orders still need a login (401), and `http://` still sends to `https://`.
+- **Not seen on the live site:** the new fees and the map itself, because Claude does not log in there. Seif can open the Map page to see them: Shop to Makadi should be 55 km.
+- **Everything merged into `main` is on the live site.**
+
+### Fifty-seventh update (2026-12-09): a real street map, every area at its exact point; Hurghada University in the north
+
+_The map is a real street map with every area at its exact point, and Hurghada University is where it really is (Seif)._
 
 - **Hurghada University moved north (Seif's "yes"):** Google puts it beside El Ahyaa, so its three roads to the south (Mubarak 6, the Airport, Senzo Mall) are gone. It now has two roads, measured on Google Maps: El Ahyaa 7 km and El Gouna 18 km.
   - From the shop it is now 26 km, so the fee is 67 EGP (it was 41 km, 97 EGP). No other area's distance changed.
@@ -20,7 +34,7 @@ _2026-12-09 (fifty-seventh update): the map is a real street map with every area
   - The full API check passed, and `npm run check` passes 32 tests (the old drawing tests went with the drawing).
   - In the browser, as the local leader: Shop to Marina fits the city streets, and Shop to Makadi fits the whole route.
   - As the local test rider: a trip of three stops shows numbered stops, on a laptop and on a phone.
-- **Not live yet:** waits for Seif's "انشر".
+- **Not live yet:** waits for Seif's "انشر" (live in the fifty-eighth update).
 
 ### Fifty-sixth update (2026-12-09): the map's road lengths are real driving distances from Google Maps
 
@@ -770,7 +784,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] The 22 road lengths are Google Maps driving distances; the database takes them on every start (Seif, 2026-12-09). API check and browser check, locally
     - [x] Hurghada University placed where Google puts it, joined to El Ahyaa (7 km) and El Gouna (18 km); 21 roads (Seif, 2026-12-09). API check, locally
     - [x] The map is the real street map (OpenStreetMap), each area at its exact point, on the Map page and the rider's trip (Seif, 2026-12-09). Browser check as the leader and as a test rider, laptop and phone
-    - [!] The Google distances and the real map on the live site — waiting for Seif's "انشر"
+    - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
     - [ ] Not seen: the 15-minute logout without a reload, and actually closing the browser (the cookie lasts 7 days)
