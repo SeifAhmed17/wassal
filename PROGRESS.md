@@ -4,12 +4,22 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (sixty-first update): the hovered row is a bright mint, unlike the pale group rows (Seif)._
+_2026-12-09 (sixty-second update): #49 to #51 are live, at Seif's "انشر"._
+
+- **Deployed:** `main` at the merge of #51, with `deploy\deploy.ps1`. The table colours went live: a solid green header with white text, and a bright mint row under the mouse (#49 to #51; #49 and #50 were the steps on the way).
+- **Checked over HTTPS, without logging in:**
+  - The served app has the green header and the mint hover, and none of the earlier tries (the lime hover, the grey-green header).
+  - Open orders still need a login (401), and `http://` still sends to `https://`.
+- **Everything merged into `main` is on the live site.**
+
+### Sixty-first update (2026-12-09): the hovered row is a bright mint, unlike the pale group rows
+
+_The hovered row is a bright mint, unlike the pale group rows (Seif)._
 
 - **Why:** on Assign, the area rows (El Gouna · 1 order …) are pale green, and the green hover at 18% looked the same next to them (Seif's screenshot).
 - **Now:** the row under the mouse is the theme's teal at 50%, a bright mint of the same hue as the app's green. The header stays solid green, and the area rows and Reports totals stay pale green, so all three differ.
 - **Checked:** on the local Assign page with the mouse over an order row under an open area; `npm run check` passes 32 tests.
-- **Not live yet:** waits for Seif's "انشر".
+- **Not live yet:** waits for Seif's "انشر" (live in the sixty-second update).
 
 ### Sixtieth update (2026-12-09): tables get a solid green header and a clear green hover
 
@@ -812,7 +822,7 @@ The table above is the console version. The web app keeps lecture 4, and lecture
     - [x] Hurghada University placed where Google puts it, joined to El Ahyaa (7 km) and El Gouna (18 km); 21 roads (Seif, 2026-12-09). API check, locally
     - [x] The map is the real street map (OpenStreetMap), each area at its exact point, on the Map page and the rider's trip (Seif, 2026-12-09). Browser check as the leader and as a test rider, laptop and phone
     - [x] Table header and hovered row in different colours: a solid green header, a bright mint hover (teal at 50%) unlike the pale area rows (Seif, 2026-12-09). Browser check on the local Customers, Orders and Assign pages
-    - [!] The table colours on the live site — waiting for Seif's "انشر"
+    - [x] The table colours on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
