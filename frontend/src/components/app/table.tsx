@@ -27,7 +27,7 @@ export function Table({
           <thead className="border-b border-border bg-primary text-left text-xs uppercase tracking-wide text-primary-foreground">
             <tr>{head}</tr>
           </thead>
-          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-primary/18">
+          <tbody className="divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-200 [&>tr:hover]:bg-teal/50">
             {rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
           </tbody>
           {footer && <tfoot className="border-t border-border">{footer}</tfoot>}
