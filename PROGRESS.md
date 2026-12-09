@@ -4,7 +4,23 @@ Marks: `[x]` done and verified · `[~]` in progress · `[ ]` not started · `[!]
 
 ## 🆕 What changed in this update
 
-_2026-12-09 (seventy-first update): a second line-by-line cleanup, and the graph written like Seif's CP notebook (Seif)._
+_2026-12-09 (seventy-second update): the app no longer adds sample customers; wiping the live data waits on two answers from Seif._
+
+- **Why:** Seif: "امسح كل الseed data ما عدا حساب الليدر و 3 حسابات drivers: Seif Ahmed, Mohammed Hany, Marwan Saber".
+- **Code:** `DbSeeder` no longer adds the 7 sample customers and their orders. It still adds the roles, the map (15 areas, 21 roads) and the first leader. The SRS says so.
+- **Checked:** the backend was started on a new, empty local database. It holds 0 customers, 0 orders, 15 areas, 21 roads and 1 account (the leader). That database was then dropped.
+- **The live database now (read only, nothing changed):**
+  - 14 customers, 21 orders, 21 trips and 19 login sessions.
+  - 5 accounts: Shop Leader, and the riders Hama Hany, Marwan Saber, Mohamed Ali and Walkthrough Rider.
+  - There is no "Seif Ahmed" and no "Mohammed Hany".
+- **Waits on Seif:**
+  - Which riders stay.
+  - A yes to delete every customer, order and trip on the live site. They cannot be brought back.
+  - "انشر" first: otherwise the old code adds the 7 sample customers again the next time the site restarts.
+
+### Seventy-first update (2026-12-09): a second line-by-line cleanup, and the graph written like Seif's CP notebook
+
+_A second line-by-line cleanup, and the graph written like Seif's CP notebook (Seif)._
 
 - **Second cleanup (Seif: "check all the codes, line by line, remove any unnecessary code"):** every file read again, line by line.
   - Backend: 22 files, 128 lines out and 93 in (the graph rewrite included).
@@ -980,6 +996,8 @@ The table above is the console version. The web app keeps lecture 4 without Krus
     - [x] Second line-by-line cleanup (Seif, 2026-12-09); `GET /auth/me` and `expiresAt` removed (Seif). API check, tests, build and a browser walk-through as leader and rider, locally
     - [x] `Graph.cs` in the style of Seif's CP notebook: adjacency list, Dijkstra and Prim with a priority queue (Seif, 2026-12-09). Same distances and tree weights as before on the city and 300 random graphs; API check passes locally
     - [ ] The second cleanup and the new `Graph.cs` on the live site: waits for Seif's "انشر"
+    - [x] The app adds no sample customers or orders on a new database (Seif, 2026-12-09). Checked on a new empty local database
+    - [!] The live data wiped, except the leader and three riders: blocked on Seif (which riders stay, a yes to delete, and "انشر" first)
     - [x] The Google distances and the real map on the live site (deployed 2026-12-09, at Seif's "انشر"). Checked over HTTPS without logging in; the fees on the live Map page not seen yet
     - [x] These on the live site (deployed 2026-12-08; the served app and API description checked over HTTPS)
     - [x] "New order for you" during a trip; the order waits for the next trip
