@@ -6,6 +6,23 @@ Live at https://wassal.tryasp.net/. The API document (Swagger, every endpoint, w
 
 The full description is the SRS: [docs/SRS.md](docs/SRS.md) (also as [PDF](docs/SRS.pdf)). Where the project stands: [PROGRESS.md](PROGRESS.md).
 
+## Screenshots
+
+The leader's day, the Hurghada map, and the rider's trip on a phone.
+
+![The leader's day](frontend/public/screenshots/leader-today.png)
+
+![The Hurghada map](frontend/public/screenshots/map.png)
+
+<img src="frontend/public/screenshots/rider-trip.png" alt="The rider's trip on a phone" width="330" />
+
+### A short GIF
+
+A 15–20 second recording of the leader assigning an order and the rider delivering it would sit
+here. Record it, save it as `frontend/public/screenshots/trip.gif`, and uncomment the line:
+
+<!-- ![Assigning an order and delivering it](frontend/public/screenshots/trip.gif) -->
+
 ## Folder map
 
 ```
