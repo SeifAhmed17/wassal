@@ -9,6 +9,7 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { AuthProvider, LANDING, useAuth } from "@/lib/auth";
 import type { Role } from "@/lib/types";
 import { ChangePasswordPage } from "@/pages/change-password";
+import { LandingPage } from "@/pages/landing";
 import { LoginPage } from "@/pages/login";
 import { AccountsPage } from "@/pages/leader/accounts";
 import { AssignPage } from "@/pages/leader/assign";
@@ -68,7 +69,7 @@ function Guard({ role }: { role: Role }) {
 function Home() {
   const { user, ready } = useAuth();
   if (!ready) return waiting;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <LandingPage />;
   return (
     <Navigate to={user.mustChangePassword ? "/change-password" : LANDING[user.role]} replace />
   );
